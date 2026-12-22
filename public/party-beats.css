@@ -1,0 +1,53 @@
+/* Follow the descending pick to the live drumhead. The drum stays the
+   entire touch target, even when the note is crossing another strike. */
+#tapRace.liveBeat .raceArea{position:relative;isolation:isolate}
+#tapRace.liveBeat #raceBoard .fallBeat{
+ position:absolute;z-index:5;pointer-events:none;transform:translate(-50%,-50%);
+ display:grid;place-items:center;width:min(13cqw,16cqh);aspect-ratio:1;
+ border-radius:50%;font:1000 min(8.4cqw,10.2cqh)/1 system-ui;color:white;
+ border:min(.85cqw,1cqh) solid white;box-shadow:0 .066em #35106f,0 .12em .4em #2304529c,inset 0 .07em .1em #fffc;
+ background:linear-gradient(145deg,var(--tone),#451669);text-shadow:0 .07em #180635
+}
+#tapRace.liveBeat #raceBoard .fallBeat[hidden]{display:none}
+.liveBeat .pad0{--tone:#ff9500}.liveBeat .pad1{--tone:#ff1788}
+.liveBeat .pad2{--tone:#127cff}.liveBeat .pad3{--tone:#00d495}
+#tapRace.liveBeat #raceBoard .doubleBeat{background:linear-gradient(155deg,#fff485,#ffab16);color:#932459;text-shadow:0 .04em white}
+#tapRace.liveBeat #raceBoard .land{border-color:#fff983;box-shadow:0 0 .15em .06em #ffec54,0 0 .48em #ffbd05}
+#tapRace.liveBeat #raceBoard.starHit button.hit:after{content:'+4'}
+#tapRace.liveBeat #raceBoard button.lit b{color:white;text-shadow:0 .06em .08em #26045c}
+#tapRace.liveBeat #raceBoard button.lit:before{border-radius:50%;background:#ffdf1666}
+#tapRace.liveBeat #raceBoard button:active{transform:scale(.94)}
+#tapRace.liveBeat #beatSteps{gap:min(.34em,1vw)}
+#tapRace.liveBeat #beatSteps i{width:min(1.67em,7vw)}
+#tapRace.liveBeat #raceLine{white-space:normal}
+#tapRace.liveBeat .riff{gap:1.5%}
+#tapRace.liveBeat .riff i{font-size:min(5.6cqw,5.65cqh)}
+#tapRace.liveBeat .riff .nowBeat{color:white;font-style:normal;border-color:var(--tone);box-shadow:0 0 0 .095em #fff,0 0 .38em #ffea17}
+#tapRace.liveBeat .riff .nowBeat:not(.held0,.held1,.both){background:linear-gradient(145deg,var(--tone),#451669)}
+#tapRace.liveBeat.flat:not(.showdown) .raceArea{justify-content:flex-end}
+#tapRace.liveBeat.flat:not(.showdown) #tapActor{position:absolute;top:14%}
+#tapRace.liveBeat.flat #raceBoard{height:31%;width:min(98cqw,123cqh);grid-template:1fr/repeat(4,1fr);aspect-ratio:auto}
+#tapRace.liveBeat.flat #raceBoard button b{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:auto;font-size:min(9cqw,11cqh);background:none}
+#tapRace.liveBeat .beatFans{display:flex;position:absolute;inset:0 1% auto;height:13%;z-index:3;pointer-events:none;justify-content:space-between}
+.liveBeat .beatFans>div{display:flex;align-items:flex-start;justify-content:space-evenly;width:39%;color:#ff508c}
+.liveBeat .beatFans>div+div{color:#36cfff}
+.liveBeat .beatFans i{
+ position:relative;display:block;border-radius:50%;background:currentColor;
+ width:min(2.7cqw,4.3cqh);aspect-ratio:1;box-shadow:0 .05em #22064f,inset 0 -.08em #40115999;
+ transform:translateY(63%);transition:transform .11s var(--wave),filter .14s
+}
+.liveBeat .beatFans i:nth-child(even){transform:translateY(84%);filter:brightness(.8)}
+.liveBeat .beatFans i:after{content:'';position:absolute;inset:29% 28% 43%;border-inline:min(.37cqw,.58cqh) solid white}
+.liveBeat .beatFans i:before{content:'';position:absolute;inset:40% -19% 5%;border-radius:.2em;border-inline:min(.36cqw,.55cqh) solid}
+.liveBeat .beatFans .jump i{transform:translateY(7%);filter:brightness(1.25)}
+.liveBeat .beatFans .roar i{filter:brightness(1.25);box-shadow:0 0 .35em #fff267}
+.liveBeat .beatFans .jump i:before{top:0}
+#tapRace.liveBeat.showdown .beatFans>div{width:40%}
+#tapRace.liveBeat.showdown .beatFans i{width:min(2.7cqw,3.1cqh)}
+@media(prefers-reduced-motion:no-preference){
+ .partyDemo .pd-dropBeat{animation:dropBeat 1.2s linear infinite}
+ @keyframes dropBeat{0%{opacity:0;transform:translateY(-48px)}15%{opacity:1}65%,83%{opacity:1;transform:translateY(0)}100%{opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){
+ .liveBeat .beatFans i,.liveBeat .beatFans .jump i{transform:none;transition:none}
+}

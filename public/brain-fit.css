@@ -1,0 +1,73 @@
+/* One-screen puzzles. Hubs and rankings keep their normal document flow. */
+html:has(body.brain-playing),body.brain-playing{height:100%;overflow:hidden;overscroll-behavior:none}
+body.brain-playing #hub{box-sizing:border-box;height:var(--brain-height,100dvh);min-height:0;max-width:720px;margin:0 auto;padding:max(8px,var(--arc-safe-top,env(safe-area-inset-top))) 12px max(8px,var(--arc-safe-bottom,env(safe-area-inset-bottom)));overflow:hidden}
+body.brain-playing #brain-play{height:100%;min-height:0;display:flex;flex-direction:column;padding:0;gap:8px}
+.brain-playing .brain-play-nav{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center;flex:none}
+.brain-playing .brain-play-nav button{min-height:44px;padding:8px 10px;font-size:13px;border-radius:12px;white-space:nowrap}
+.brain-playing #brain-badge{font-size:10px;letter-spacing:.05em;text-align:center;line-height:1.3}
+.brain-playing #brain-title{font-size:24px;line-height:1.1;margin:0;flex:none;letter-spacing:-.03em}
+.brain-playing .brain-hud{gap:0;flex:none;border:1px solid #344257;border-radius:12px;background:#111c2c;overflow:hidden}
+.brain-playing .brain-hud>div{display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:0;padding:9px 4px;background:none}
+.brain-playing .brain-hud>div+div{border-left:1px solid #344257}.brain-playing .brain-hud small{font-size:10px;letter-spacing:.06em}.brain-playing .brain-hud strong{font-size:20px;line-height:1.2;margin:0;white-space:nowrap}
+.brain-playing .brain-timer{height:3px;margin:0;flex:none}.brain-playing #brain-stage{flex:1;min-height:0;display:flex}
+.brain-playing .brain-stage-card{box-sizing:border-box;display:flex;flex-direction:column;gap:10px;width:100%;min-width:0;min-height:0;padding:14px;border-radius:18px;background:linear-gradient(145deg,#141d31,#19172e);overflow:hidden}
+.brain-playing .brain-stage-card h2{flex:none;font-size:20px;line-height:1.25;margin:0;letter-spacing:-.02em}.brain-playing .brain-stage-card p{font-size:14px;line-height:1.4;margin:0}.brain-playing .brain-stage-card .fit-instructions{display:none}
+.brain-playing .brain-play-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:none;margin-top:auto}
+.brain-playing .brain-play-actions>button{margin:0;min-height:44px;padding:8px;font-size:14px;line-height:1.2;border-radius:11px}
+.brain-playing .brain-play-actions>button:last-child:nth-child(odd){grid-column:1/-1}
+.brain-playing .brain-play-actions>button:only-child{grid-column:1/-1}
+.brain-playing #brain-message:empty{display:none}.brain-playing #brain-message{font-size:12px;line-height:1.3;margin:0;flex:none}
+.brain-playing .fit-board,.brain-playing .brain-grid:not(.brain-sequence).fit-board,.brain-playing .extra-maze.fit-board{flex:none;align-self:center;max-width:none;max-height:none;aspect-ratio:1;margin:0 auto;gap:4px}
+.brain-playing .extra-maze.fit-board{gap:0}.brain-playing .fit-board button,.brain-playing .fit-board .brain-tile{min-height:0;min-width:0;padding:0;font-size:clamp(16px,4vw,25px)}
+.brain-playing .extra-maze button{border-width:2px}.brain-playing .extra-maze~.brain-play-actions{margin-top:auto}
+.brain-playing .brain-stage-card form{display:grid;gap:7px;min-height:0}.brain-playing .brain-label{font-size:14px;margin:0;line-height:1.3}.brain-playing .brain-input{min-height:44px;padding:8px 12px;font-size:16px;margin:0}.brain-playing form .brain-main-action{margin:4px 0 0;min-height:44px;padding:8px}
+.brain-playing .brain-options{gap:8px;margin:4px 0;flex:1;align-content:center}.brain-playing .brain-options button{min-height:52px;font-size:16px;padding:10px;line-height:1.3}
+.brain-playing .brain-letters{margin:6px 0;gap:5px}.brain-playing .brain-letters span{width:32px;height:38px;font-size:22px}.brain-playing .brain-pattern{font-size:24px!important;margin:12px 0!important}.brain-playing .brain-ladder-ends{margin:0;padding:8px 12px;font-size:22px}
+.brain-playing .brain-sequence{width:100%;max-width:320px;margin:8px auto;gap:8px}.brain-playing .brain-sequence button{min-height:44px;max-height:82px}.brain-playing .brain-entry{font-size:20px;letter-spacing:5px;min-height:28px;margin:0}
+.brain-playing .extra-reference{height:90px;max-width:150px;margin:0 auto}.brain-playing .extra-rotations{gap:8px;margin:0;flex:1;min-height:0;grid-template-rows:1fr 1fr}.brain-playing .extra-rotations button{height:auto;min-height:44px;max-height:150px;padding:8px}.brain-playing .extra-rotations svg{height:100%;max-height:110px}
+.brain-playing .extra-code-history{padding:0;margin:0;list-style:none;display:grid;gap:4px}.brain-playing .extra-code-history li{margin:0;display:flex;align-items:center;gap:8px}.brain-playing .extra-code-history small{font-size:11px;line-height:1.2}.brain-playing .extra-code-history .code-tile{min-width:30px;height:30px;padding:3px;font-size:16px}.brain-playing .code-tiles{gap:4px}.brain-playing .code-entry{margin:0;min-height:36px}.brain-playing .code-entry .code-tile{height:36px;min-width:44px;padding:4px;font-size:22px}
+.brain-playing .extra-keypad,.brain-playing .extra-number-keys,.brain-playing .extra-operator-keys{margin:0;gap:6px}.brain-playing .extra-keypad button,.brain-playing .extra-number-keys button,.brain-playing .extra-operator-keys button{min-height:44px;padding:6px;font-size:19px}
+.brain-playing .extra-expression{min-height:48px;padding:10px;margin:0;font-size:21px}.brain-playing .extra-color-word{padding:20px 0;margin:0;font-size:clamp(32px,7vw,50px)}.brain-playing .extra-clash-options{margin:0;gap:8px;flex:1;align-content:center}.brain-playing .extra-clash-options button{min-height:52px}
+.brain-playing .brain-result-score{font-size:36px;margin:0}.brain-playing .brain-result-list{margin:0;padding:0}.brain-playing .brain-result-list li{padding:7px 0;font-size:14px}.brain-playing .brain-result-actions{margin-top:auto;gap:7px}.brain-playing .brain-result-actions button{margin:0;min-height:44px;padding:8px;font-size:14px}.brain-playing .brain-answer-details{font-size:13px;line-height:1.3;margin:0;padding-left:18px}
+#brain-help{width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;background:#111d2c;color:#eaf6ff;border:1px solid #61708a;border-radius:18px;padding:20px}#brain-help::backdrop{background:#030713b8}#brain-help .brain-dialog-head{gap:12px}#brain-help h2{font-size:22px;margin:0}#brain-help button{min-height:44px;padding:8px 14px}#brain-help p{font-size:16px;line-height:1.5}#brain-help .brain-help-clock{font-size:13px;color:#c7aeec}
+@media(max-width:350px),(max-height:650px){body.brain-playing #hub{padding:6px 8px}.brain-playing #brain-play{gap:6px}.brain-playing #brain-title{font-size:21px}.brain-playing .brain-stage-card{padding:10px;gap:7px}.brain-playing .brain-stage-card h2{font-size:18px}.brain-playing .brain-hud>div{flex-direction:column;gap:0;padding:5px 2px}.brain-playing .brain-hud strong{font-size:18px}.brain-playing #brain-badge{font-size:9px}.brain-playing .brain-play-nav button{padding:6px 8px;font-size:12px}.brain-playing .brain-stage-card p{font-size:13px}.brain-playing .brain-stage-card[data-layout=message]{gap:7px}.brain-playing .extra-reference{height:64px}.brain-playing .extra-color-word{padding:10px}.brain-playing .extra-code-history .code-tile{height:25px;min-width:28px;font-size:14px;padding:2px}.brain-playing .extra-code-history small{font-size:10px}.brain-playing .extra-code-history{gap:3px}}
+body.brain-keyboard #brain-title,body.brain-keyboard .brain-hud,body.brain-keyboard .brain-timer{display:none}body.brain-keyboard .brain-stage-card{gap:5px}body.brain-keyboard .brain-stage-card h2{font-size:16px}
+
+/* Beat inherited ID-based control rules without shrinking touch targets. */
+#brain-play .brain-play-actions>button{margin:0;min-height:44px;padding:8px;font-size:14px}
+#brain-play .brain-play-nav button{padding:7px 8px;font-size:12px;min-height:44px}
+#brain-play .extra-keypad button,#brain-play .extra-number-keys button,#brain-play .extra-operator-keys button{padding:6px;min-height:44px}
+#brain-play .brain-play-nav{grid-template-columns:auto minmax(0,1fr) auto auto}
+#brain-play .brain-stage-card .brain-help{font-size:13px!important}
+#brain-play .fit-board{gap:4px}#brain-play .extra-maze.fit-board{gap:0}
+/* A full six-guess code history still leaves room to enter the next code. */
+body[data-brain-mode=code] .brain-stage-card[data-layout=puzzle]>h2{display:none}
+body[data-brain-mode=code] #brain-play .brain-play-actions{grid-template-columns:.8fr 1.2fr 1fr}
+body[data-brain-mode=code] #brain-play .brain-play-actions>button{grid-column:auto;font-size:12px;padding:6px}
+body[data-brain-mode=code] #brain-play .extra-keypad{grid-template-rows:44px 44px}
+body[data-brain-mode=code] #brain-play .extra-keypad button{height:44px;min-height:44px}
+@media(max-height:650px){body[data-brain-mode=code] #brain-play .brain-stage-card{gap:4px;padding:8px}body[data-brain-mode=code] #brain-play .extra-code-history .code-tile{height:24px}body[data-brain-mode=code] #brain-play .code-entry .code-tile{padding:3px}}
+/* Long words and editable arithmetic stay within the active card. */
+#brain-play .brain-letters{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+#brain-play .brain-letters span{width:26px;height:34px;font-size:20px;flex:none}
+#brain-play .expression-feedback{font-size:13px;color:#dcc6f5;min-height:18px;line-height:1.3}
+#brain-play .extra-expression{overflow-wrap:anywhere;font-size:19px;line-height:1.3}
+@media(max-height:650px){body[data-brain-mode=twentyfour] #brain-play .brain-stage-card{gap:6px}#brain-play .expression-feedback{font-size:12px}#brain-play .extra-expression{padding:8px;min-height:42px}}
+
+/* Keep long answers and review controls reachable with the keyboard open. */
+#brain-play .brain-stage-card{overflow-y:auto;overscroll-behavior:contain}
+#brain-play .brain-stage-card>form,#brain-play .brain-stage-card>.brain-result-actions{flex:none}
+#brain-play .brain-stage-card input{font-size:16px}
+#brain-play .brain-stage-card[data-layout=message] .brain-result-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:4px}
+#brain-play .brain-stage-card[data-layout=message] .brain-result-list li{display:flex;flex-wrap:wrap;font-size:13px;gap:4px;padding:5px 6px;background:#1f2c43;border-radius:6px}
+#brain-play .brain-stage-card[data-layout=message] .brain-result-list strong{color:#acf0de}
+#brain-play .brain-stage-card .brain-result-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#brain-play .brain-result-actions>button:first-child{grid-column:1/-1}
+#brain-play .brain-result-actions>button{min-height:44px;padding:8px;line-height:1.25;font-size:14px}
+
+#brain-play .final-answer{flex:none;color:#d4c4ff}
+#brain-play .final-answer summary{cursor:pointer;padding:12px 0;font-weight:700}
+#brain-play .final-answer .brain-result-list{margin-bottom:10px}
+#brain-play .final-answer .brain-grid{width:min(100%,210px);margin:10px auto;gap:4px}
+#brain-play .final-answer .brain-grid .brain-tile{min-height:0;min-width:0;font-size:16px}
+#brain-play .brain-stage-card:has(.final-answer) .brain-result-actions{margin-top:auto}

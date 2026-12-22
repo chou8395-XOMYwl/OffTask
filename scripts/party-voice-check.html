@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>OffTask local audio test</title>
+<style>
+body{font:18px system-ui;color:#ebf7ff;background:#21113e;margin:36px}
+a,button{border:1px solid #a8deff;background:#42277a;color:white;font:inherit;padding:10px 15px;border-radius:17px;cursor:pointer;display:inline-block;margin:4px}
+output{display:block;color:#aaffe4;margin:1em 0}pre{font-size:15px}
+</style>
+<h2>OffTask local voice check</h2>
+<p>Play short test tones between four WebRTC participants. No microphone input.</p>
+<button id="start">Test voice</button> <button id="end">Stop audio</button>
+<output id="result">Ready</output>
+<pre id="rows"></pre>
+<a href="/party.html">Party</a>
+<a href="/qa-party-phone">Phone layout</a>
+<a href="/qa-party-small">Small phone</a>
+<script src="/party-voice-audio.js"></script><script src="/party-voice-relay.js"></script><script src="/party-voice-mesh.js"></script>
+<script>
+const $=k=>document.getElementById(k),people=[],out=$('result');
+let code,generation=0;
+const packets={};
+function tally(key){packets[key]=(packets[key]||0)+1}
+
+async function post(path,key,payload){
+ const r=await fetch('/api/party'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,key,code})});
+ const data=await r.json();
+ for(const m of payload.out||[])tally('sent '+m.type);
+ for(const m of data.inbox||[])tally('received '+m.type);
+ if(!r.ok)tally('error '+r.status);
+ if(!r.ok)throw Object.assign(Error(data.error),{status:r.status});
+ return data
+}
+function stop(){
+ ++generation;
+ for(const p of people){
+  p.mesh.leave();
+  p.ctx.close();
+  if(code)post('',p.key,{action:'leave'}).catch(()=>{})
+ }
+ people.length=0;$('start').disabled=false
+}
+$('end').onclick=()=>{stop();out.textContent='Audio stopped'};
+$('start').onclick=async()=>{
+ for(const k in packets)delete packets[k];code=null;const n=4,token=++generation;
+ $('start').disabled=true;
+ try{
+  out.textContent='Starting four players';
+  for(let i=0;i<n;i++){
+   const ctx=new AudioContext(),source=ctx.createOscillator(),gain=ctx.createGain(),dest=ctx.createMediaStreamDestination();
+   const key=crypto.randomUUID();
+   ctx.resume();source.frequency.value=380+33*i;gain.gain.value=.075;
+   source.connect(gain);gain.connect(dest);source.start();
+   const mesh=PartyVoiceMesh.create({capture:async()=>dest.stream,exchange:payload=>post('/voice',key,payload)});
+   people.push({ctx,mesh,key})
+  }
+  for(const [i,p] of people.entries()){
+   if(generation!==token)return;
+   const r=await post('',p.key,{action:i?'join':'create',partyMode:'remote',name:'Player '+(i+1),char:i});
+   code=r.code
+  }
+  if(generation!==token)return;
+  await Promise.all(people.map(p=>p.mesh.join()));
+  const started=Date.now();
+  let stage=0,kind='';
+  const check=setInterval(()=>{
+   if(generation!==token)return clearInterval(check);
+   const snapshots=people.map(p=>p.mesh.state());
+   $('rows').textContent=snapshots.map((s,i)=>'P'+(1+i)+' '+s.status+' '+(s.error||'')+' · '+s.peers.filter(x=>x.connected).length+' of '+s.peers.length+' connections · '+s.peers.filter(p=>p.failed).length+' failed · '+s.peers.filter(x=>x.speaking).length+' incoming tones · '+(s.muted?'muted':'live')+(s.blocked?' · playback blocked':'')).join('\n')+'\n'+JSON.stringify(packets);
+   const all=snapshots.every(s=>s.peers.length===n-1&&s.peers.every(p=>p.connected&&p.speaking));
+   if(!stage&&all){kind=snapshots.some(s=>s.peers.some(p=>p.relayed))?'encrypted relay':'direct audio';stage=1;people[0].mesh.mute(true)}
+   else if(stage===1&&snapshots.slice(1).every(s=>s.peers.some(p=>p.id===snapshots[0].id&&p.muted&&!p.speaking))){stage=2;people[0].mesh.mute(false)}
+   else if(stage===2&&all){stage=3;people[0].mesh.leave()}
+   else if(stage===3&&snapshots.slice(1).every(s=>s.peers.length===n-2&&s.peers.every(p=>p.connected&&p.speaking))){
+    clearInterval(check);stop();out.textContent='Passed · 12 incoming audio streams, mute, unmute and one departure via '+kind;return
+   }
+   out.textContent=['Checking connections','Checking mute','Checking unmute','Checking leave'][stage];
+   if(Date.now()-started>32000){clearInterval(check);stop();out.textContent='Timed out · '+out.textContent}
+  },125)
+ }catch(e){stop();out.textContent='Test failed · '+e.message}
+}
+</script></html>

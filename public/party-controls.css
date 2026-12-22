@@ -1,0 +1,337 @@
+/* The six-game sampler is a shortcut. Keep the established rotation available too. */
+#dialog .playlists .newSixPick{
+ background:linear-gradient(155deg,#a8ffdf,#4cdcec 70%,#80bdff);
+ color:#271252;border-color:#e2fff9;text-shadow:none;box-shadow:inset 0 4px #ffffff8c,0 4px #3056ba
+}
+#dialog .playlists .newSixPick small{color:#391365}
+#dialog .playlists:has(button:nth-child(8)) button:nth-child(-n+6),
+#dialog .playlists:has(button:nth-child(5)):not(:has(button:nth-child(6))) button:nth-child(-n+3){grid-column:span 2}
+#dialog .playlists:has(button:nth-child(5)) button:nth-last-child(-n+2){grid-column:span 3}
+/* Native pointer capture keeps overlapping thumbs independent. */
+body.arena.live main #skills.extraPad{
+ display:flex;align-items:stretch;justify-content:center;flex-flow:row nowrap;
+ bottom:max(10.9%,calc(59px + env(safe-area-inset-bottom,0px)));height:clamp(54px,11dvh,105px);
+ width:min(94%,600px);left:50%;right:auto;transform:translateX(-50%);gap:clamp(7px,2.1vw,15px);
+ touch-action:none;user-select:none;-webkit-touch-callout:none;z-index:5
+}
+body.arena.live.handset main #skills.extraPad{height:21%;width:min(93%,680px);bottom:14%}
+body.arena.live main #skills.extraPad .arcKey{
+ /* The gap between the swim buttons can pass touches through to the board. */
+ pointer-events:auto;
+ padding:0 .15em;flex:1 1 0;min-width:0;min-height:0;height:100%;color:#fff;
+ border:3px solid #fff8ff;border-radius:clamp(13px,2.5vh,27px);touch-action:none;
+ font:1000 italic clamp(16px,min(5.5vw,3.7dvh),34px)/1 system-ui,sans-serif;
+ letter-spacing:-.045em;text-shadow:0 3px #430e6755;
+ background:linear-gradient(167deg,#34e3ff,#246ed9 80%);
+ box-shadow:inset 0 .23em #ffffff45,0 5px #342380,0 8px 14px #14084c94;
+ transition:filter .07s,transform .07s
+}
+body.arena.live main #skills.extraPad .arcKey:last-child{background:linear-gradient(165deg,#ff6caa,#d91266)}
+body.arena.live main #skills.extraPad .arcKey:nth-child(2):not(:last-child):not(.lit){background:linear-gradient(150deg,#bd8bff,#6744c4)}
+body.arena.live main #skills.extraPad .arcKey.lit{
+ background:linear-gradient(160deg,#fff590,#ffb62f 80%);color:#39144d;
+ border-color:#fffbd3;text-shadow:none;box-shadow:inset 0 .2em #fff7,0 5px #b24837,0 0 22px #ffcd61ab
+}
+body.arena.live main #skills.extraPad .arcKey.held{filter:brightness(1.24);transform:translateY(4px) scale(.97)}
+body.arena.live main #skills.extraPad.withStick{
+ width:min(54%,405px);right:3%;left:auto;transform:none;bottom:max(11%,60px);
+ height:clamp(55px,9dvh,94px);gap:9px
+}
+body.arena.live main #skills.extraPad.withStick .arcKey{font-size:clamp(14px,min(4.3vw,2.66dvh),26px)}
+body.arena.live main #skills.extraPad.withStick .arcKey:last-child.lit{
+ color:#311240;background:linear-gradient(#fffbc4,#ffd031 72%,#fa9d0e);text-shadow:none
+}
+body.arena.live[data-game="51"] #hint{display:none}
+body.arena.live[data-game="51"] #skills .arcKey:disabled{opacity:.54}
+body.arena.live[data-game="51"] #clock{min-width:4.58em}
+body.arena.live[data-game="51"]:not(.trying,.groupPractice) #clock:after{display:none}
+#roadView{display:none}
+body.arena.live[data-game="51"] main #world{
+ top:calc(var(--headerH) + clamp(29px,4.7dvh,45px));bottom:max(28%,141px);height:auto;width:100%;left:0;
+ border-block:2px solid #ffffff6e;background:#483582;overflow:hidden;transform:none
+}
+body.arena.live.display[data-game="51"] main #world{bottom:max(8.5%,49px)}
+body.arena.live[data-game="51"] #world :is(#stage,#guide,#labels,#fallback){display:none}
+body.arena.live[data-game="51"] #roadView{display:block;width:100%;height:100%;pointer-events:none}
+@media(orientation:portrait){
+ body.arena.live:is([data-game="49"],[data-game="51"]) main #pad{
+  width:min(29vw,14dvh);height:min(29vw,14dvh);bottom:max(10%,59px);left:5%
+ }
+}
+@media(orientation:landscape) and (max-height:540px){
+ body.arena.live main #skills.extraPad,body.arena.live.handset main #skills.extraPad{
+  bottom:max(14%,56px);height:clamp(44px,16%,86px);width:60%
+ }
+ body.arena.live main #skills.extraPad.withStick{bottom:max(14%,45px);height:14%;width:32%}
+ body.arena.live:not(.display)[data-game="51"] main #world{bottom:12%}
+ body.arena.live[data-game="51"] main #skills.extraPad.withStick{opacity:.86}
+}
+@media(prefers-reduced-motion:reduce){
+ body.arena.live main #skills.extraPad .arcKey.held{transition:none;transform:none}
+}
+
+/* The center button text stays still while the lower edge tracks the beat. */
+body.arena.live main #skills.extraPad .arcKey{position:relative;isolation:isolate}
+body.arena.live[data-game="51"] main #skills.extraPad .arcKey.sliding::after,
+body.arena.live:is([data-game="47"],[data-game="48"]) main #skills.extraPad .arcKey::after,
+body.arena.live main #skills.extraPad .arcKey.charging::after{
+ content:"";position:absolute;left:10%;bottom:10%;width:80%;height:clamp(4px,.9dvh,10px);border-radius:20px;
+ background:linear-gradient(90deg,#fff 0 var(--meter,0%),#29104d99 var(--meter,0%) 100%);pointer-events:none
+}
+body.arena.live main #skills.extraPad .arcKey.charging::after{
+ background:#ffeb55;transform-origin:left center;animation:chargeFist .28s linear both
+}
+@keyframes chargeFist{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+body.arena.live main #skills.extraPad .arcKey.charged{border-color:#ffef78;box-shadow:0 0 26px #ffdb51,0 4px #933830}
+body.arena.live[data-game="48"] main #skills.extraPad .arcKey.onBeat:not(.lit){
+ border-color:#93ffef;box-shadow:inset 0 0 0 3px #fff7,0 4px #41339e,0 0 24px #4efbc8
+}
+body.arena.live[data-game="47"] #arenaCue:not(.jumpNow){
+ background:#321656;color:white;border-color:#d7bfff
+}
+body.arena.live[data-game="47"] #arenaCue.jumpNow{box-shadow:0 3px #68245d,0 0 20px #ffdc5e}
+body.arena.live[data-game="47"] #arenaCue.starJump,
+body.arena.live main #skills.extraPad .arcKey.perfect,
+body.arena.live[data-game="50"] main #skills #ability.crewTap{
+ background:linear-gradient(#c1ffe6,#52f4bb);color:#221547;border-color:white;
+ text-shadow:none;box-shadow:0 4px #127865,0 0 20px #68ffbdab
+}
+body.arena.live.handset main #myAssignment{max-width:96%;text-wrap:balance;overflow-wrap:anywhere;line-height:1.2}
+body.arena.live.handset main #myRole{font-size:clamp(12px,min(4vw,2.05dvh),24px)}
+@media(orientation:landscape) and (max-height:530px){
+ body.handset:has(.choices) #controlSeat:has(#myAssignment){display:flex;top:49%}
+ body.handset:has(.choices) #myAssignment{display:flex;font-size:13px}
+ body.handset:has(.choices) #myAssignment+.padPlayer{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ body.arena.live main #skills.extraPad .arcKey.charging::after{animation:none}
+}
+@media(min-aspect-ratio:4/3) and (min-width:850px){
+ body.arena.display:is([data-game="46"],[data-game="47"],[data-game="48"],[data-game="49"],[data-game="50"],[data-game="51"]) #gameHeader #leaders{
+  width:52%;left:52%
+ }
+}
+body.arena.live:is([data-game="48"],[data-game="50"],[data-game="51"]) #leaders strong{white-space:nowrap;flex:none;font-size:1em}
+
+/* In a crew, the direction lives on the stick itself. A tap to boost
+   becomes available once the rider has started leaning the right way. */
+body.arena.live[data-game="50"][data-crew-stick="←"]{--crew-direction:"←"}
+body.arena.live[data-game="50"][data-crew-stick="→"]{--crew-direction:"→"}
+body.arena.live[data-game="50"][data-crew-stick="↑"]{--crew-direction:"↑"}
+body.arena.live[data-game="50"][data-crew-stick="↓"]{--crew-direction:"↓"}
+body.arena.live[data-game="50"] main #pad span{position:relative}
+body.arena.live[data-game="50"] main #pad span::after{
+ content:var(--crew-direction,none);position:absolute;inset:0;display:grid;place-items:center;
+ pointer-events:none;color:#181039;text-shadow:0 1px 1px white;font:1000 clamp(24px,min(9vw,7dvh),56px)/1 system-ui
+}
+body.arena.live[data-game="50"]:has(#ability:not(.crewTap))[data-crew-stick]:not([data-crew-stick=""]) #pad{
+ outline:3px solid #fff48b;outline-offset:3px
+}
+/* Keep both thumb targets close to their respective edges. In Remote
+   mode the central gap is a clear view down the length of the pool. */
+@media(orientation:landscape) and (min-aspect-ratio:3/2){
+ body.arena.live:not(.display)[data-game="48"] main #skills.extraPad{
+  width:94%;height:clamp(66px,25dvh,158px);bottom:25%;justify-content:space-between;
+  pointer-events:none;touch-action:auto
+ }
+ body.arena.live:not(.display)[data-game="48"] main #skills.extraPad .arcKey{
+  flex:0 0 min(18vw,31dvh);pointer-events:auto;touch-action:none;
+  font-size:clamp(18px,min(4vw,5.9dvh),38px);border-radius:min(4vw,6dvh)
+ }
+ body.arena.live.handset[data-game="48"] main #skills.extraPad .arcKey{flex-basis:min(26vw,50dvh)}
+ body.arena.live.handset[data-game="48"]:has(#skills.choices) main #controlSeat{max-width:40%}
+}
+body.arena.live[data-game="48"] main #skills.extraPad .arcKey:not(.onBeat,.held){
+ background:linear-gradient(#444095,#271e6b);border-color:#b3afe0
+}
+body.arena.live[data-game="48"] main #skills.extraPad .arcKey::after{
+ background:linear-gradient(90deg,#fff88d 0 var(--meter,0%),#0e154d66 var(--meter,0%) 100%)
+}
+@media(orientation:landscape) and (max-height:530px){
+ body.arena.live main #skills.extraPad,body.arena.live.handset main #skills.extraPad{
+  height:clamp(52px,20dvh,100px);width:min(82%,610px);bottom:max(17%,48px)
+ }
+ body.arena.live main #skills.extraPad.withStick{width:39%;height:clamp(50px,16dvh,78px);bottom:max(17%,48px)}
+ body.arena.live main #skills.extraPad.withStick .arcKey{font-size:clamp(13px,4dvh,20px)}
+}
+/* Give a permanent race number and the live result space before
+   truncating a long nickname. Keep rank medals visually distinct. */
+body.arena #gameHeader #leaders .racingNumber{
+ font-style:normal;font-weight:1000;color:#95fbff;letter-spacing:-.02em;white-space:nowrap;flex:none
+}
+body.arena #gameHeader #leaders .leader strong{
+ font-variant-numeric:tabular-nums;white-space:nowrap;flex:none
+}
+@media(orientation:landscape) and (max-width:1024px){
+ body.arena #gameHeader #leaders .leader{
+  gap:.2em;padding-inline:.20em .35em;max-width:16em
+ }
+ body.arena #gameHeader #leaders .leader strong{font-size:.97em}
+}
+@media(orientation:landscape) and (min-aspect-ratio:3/2) and (min-height:531px){
+ body.arena.live.handset[data-game="48"]:has(#skills.choices) main #hint{top:48%;max-width:37%}
+}
+
+/* Two big rapid-fire spring keys flank a narrower defensive pad. */
+body.arena.live[data-game="46"] main #skills.extraPad .arcKey:not(.key1){
+ flex:1.24 1 0;border-radius:42% 42% 32% 32% / 52% 52% 40% 40%;
+ background:linear-gradient(162deg,#ff8a96 1%,#ff274e 42%,#ae073d 93%);
+ box-shadow:inset 0 5px #ffffff6e,inset 0 -5px #63014566,0 5px #730e3c,0 9px 18px #12092d85;
+ transition:transform .05s,filter .05s
+}
+body.arena.live[data-game="46"] main #skills.extraPad .arcKey.key1{flex:.87 1 0;border-radius:18px}
+body.arena.live[data-game="46"] main #skills.extraPad .arcKey.key2{background:linear-gradient(162deg,#7ceeff,#219bff 42%,#122993 93%);box-shadow:inset 0 5px #ffffff6e,inset 0 -5px #301b8066,0 5px #302477,0 9px 18px #12092d85}
+body.arena.live[data-game="46"] main #skills.extraPad .arcKey:is(.lit,.charged){border-color:#fff795;box-shadow:inset 0 5px #ffffff61,0 4px #9c4b12,0 0 22px #fbb832;border-width:4px}
+@media(prefers-reduced-motion:no-preference){
+ body.arena.live[data-game="46"] main #skills.extraPad .arcKey.held{transform:translateY(5px) scale(.94);transition:none}
+}
+
+/* Feature the whole new set without squeezing a fourth card into a row. */
+#dialog .playlists .spotlightTenPick{
+ background:linear-gradient(155deg,#fff598,#ffc445 60%,#ff8e5c);
+ color:#37124f;border-color:#fffab5;text-shadow:none;
+ box-shadow:inset 0 4px #fff9,0 4px #b43969;
+}
+#dialog .playlists .spotlightTenPick small{color:#501052}
+#dialog .playlists:has(.spotlightTenPick):has(button:nth-child(10)) button:nth-child(-n+4){grid-column:span 3}
+#dialog .playlists:has(.spotlightTenPick):not(:has(button:nth-child(7))) button:nth-child(n){grid-column:span 2}
+#panel.results .randomNext{
+ margin:.32em auto .25em;padding:.22em .78em;color:#2d164a;
+ font-weight:900;background:linear-gradient(110deg,#91fff1,#d3ffac);width:fit-content;
+ max-width:98%;border-radius:1em;line-height:1.16;font-size:clamp(14px,2.5dvh,26px)
+}
+@media(prefers-reduced-motion:no-preference){
+ #panel.results .randomNext{animation:nextDraw .32s .55s backwards}
+ @keyframes nextDraw{from{opacity:0;transform:translateY(4px) scale(.9)}}
+}
+
+/* Keep the ring and lane status out from under the landscape buttons. */
+@media (orientation:landscape){
+ body.arena.live:not(.handset,.display):is([data-game="46"],[data-game="47"],[data-game="48"],[data-game="53"],[data-game="59"],[data-game="61"]) main #skills.extraPad.choices{
+  padding:0
+ }
+ body.arena.live:not(.handset,.display):is([data-game="46"],[data-game="47"],[data-game="48"],[data-game="53"],[data-game="59"],[data-game="61"]) main #hint{
+  top:auto;bottom:max(11%,64px);left:2%;transform:none;
+  font-size:clamp(13px,1.85dvh,22px);max-width:calc(46% - 300px);text-wrap:balance
+ }
+}
+@media (orientation:landscape) and (max-width:1000px){
+ body.arena.live:not(.handset,.display):is([data-game="46"],[data-game="47"],[data-game="48"],[data-game="53"],[data-game="59"],[data-game="61"]) main #hint{
+  display:none
+ }
+}
+/* Spot the chosen track by both color and the printed ticket mark. */
+body.arena.live[data-game="59"] main #skills.extraPad .arcKey:not(.lit){
+ background:linear-gradient(#ffffff33,transparent 40%,#19074177),var(--rail);
+ border-radius:18px;box-shadow:inset 0 5px #ffffff45,0 5px #2a185a;font-style:normal
+}
+body[data-game="59"] .key0{--rail:#ef2059}
+body[data-game="59"] .key1{--rail:#8050eb}
+body[data-game="59"] .key2{--rail:#1086d6}
+body.arena.live[data-game="59"] main #skills.extraPad .lockedIn{
+ color:#fff6a1;border-color:#fffb7a;outline:3px solid #592a13;outline-offset:1px
+}
+body.arena.live[data-game="61"] main #skills.extraPad .key0:after{
+ content:"";position:absolute;bottom:10%;left:10%;width:80%;height:10%;
+ border-radius:1em;background:linear-gradient(90deg,#fff374 var(--meter,0%),#14124a66 0);
+ box-shadow:0 0 0 1px #1f275977;pointer-events:none
+}
+body.arena.live[data-game="61"] #skills.extraPad .key1.lit{
+ background:linear-gradient(#ffe970,#ffb000);color:#3d1534;border-color:#fff7ad
+}
+body.arena.live[data-game="53"] main #skills.extraPad .arcKey{
+ max-width:440px;border-radius:70px
+}
+body.arena.live[data-game="53"] main #skills.extraPad .arcKey:not(.lit){
+ background:linear-gradient(#b4ed36 0%,#13af79 83%);text-shadow:0 2px 3px #02553b
+}
+body[data-game] #sky.venue{overflow:hidden;filter:none}
+body.arena[data-game]:not([data-game="-1"]) #sky.venue:before{display:none}
+body[data-game] #sky.venue svg{width:100%;height:100%;display:block}
+body[data-game]:not([data-game="-1"]) #sky.venue:after{
+ background:linear-gradient(180deg,#12092f85,transparent 23% 68%,#130d3d87),
+ radial-gradient(ellipse at center,#1c12361a 42%,#110c3835 100%)
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.handset) #sky.venue .float{animation:venueFloat 8s ease-in-out infinite alternate}
+ body:not(.handset) #sky.venue .glints{animation:venueGlow 2.7s ease-in-out infinite alternate}
+ @keyframes venueFloat{to{transform:translate(17px,-16px)}}
+ @keyframes venueGlow{from{opacity:.4}to{opacity:.97}}
+}
+
+/* The board and both renderers share one camera and reserve the same
+   space for controls. No second set of insets inside the canvas. */
+body.arena.live:is([data-spotlight="stick"],[data-spotlight="buttons"]) main #world:has(#fallback){
+ top:0;bottom:0;height:100%
+}
+body.arena.live[data-spotlight="stick"] main{touch-action:none}
+body.arena.live[data-spotlight="stick"] #pad[data-floating]{
+ opacity:.47;pointer-events:none;z-index:4
+}
+body.arena.live[data-spotlight="stick"] #pad{
+ border:3px solid #e6e7ffda;background:radial-gradient(circle,#14103c99 10%,#24144bdc 60%,#5a3c96);
+ box-shadow:inset 0 6px 11px #12032b9e,0 4px #160a3e96;
+ touch-action:none
+}
+body.arena.live[data-spotlight="stick"] #pad span{
+ background:radial-gradient(circle at 36% 23%,white,#aafaff 11%,#43d6ff 35%,#246aee 76%);
+ box-shadow:inset 0 4px #ffffff54,0 5px #1f339d,0 8px 14px #0e1245c2;
+ border:2px solid #b8fcff;z-index:1
+}
+body.arena.live[data-spotlight="stick"]:not(.handset) main #skills{
+ display:flex;align-items:center;justify-content:center;
+ width:clamp(86px,min(32vw,16dvh),156px);height:clamp(79px,min(29vw,14dvh),140px);
+ right:4%;bottom:max(10%,58px)
+}
+body.arena.live[data-spotlight="stick"]:not(.handset) main #pad{
+ width:clamp(81px,min(32vw,15dvh),150px);left:4%;bottom:max(10%,58px)
+}
+body.arena.live[data-spotlight="stick"] main #skills #ability{
+ position:relative;border:3px solid #fff7c8;overflow:hidden;line-height:1;
+ transition:none;font-weight:1000;letter-spacing:-.025em;white-space:nowrap;touch-action:none
+}
+body.arena.live[data-spotlight="stick"]:not(.handset) main #skills #ability{
+ width:100%;height:100%;min-width:0;min-height:0;padding:3px;border-radius:60%;
+ font-size:clamp(18px,min(5.8vw,3dvh),34px)
+}
+body.arena.live[data-spotlight="stick"] main #skills #ability.waiting{
+ background:linear-gradient(155deg,#5d478e,#30225c);color:white;filter:none;opacity:1;
+ text-shadow:0 2px #2e1849;box-shadow:inset 0 4px #19093670,0 3px #211437;border-color:#d1baf8
+}
+body.arena.live[data-spotlight="stick"] main #skills #ability.waiting:after,
+body.arena.live[data-game="53"] main #skills.extraPad .arcKey:after{
+ content:"";position:absolute;left:19%;width:62%;bottom:17%;height:8%;border-radius:1em;
+ background:linear-gradient(90deg,#ffeb60 var(--meter,0%),#140e37a1 0);pointer-events:none
+}
+body.arena.live[data-spotlight="stick"] main #skills #ability:active{
+ filter:brightness(1.28);transform:translateY(4px) scale(.93);
+ box-shadow:inset 0 5px #46155366,0 2px #541449
+}
+body.arena.live[data-game="53"] main #skills.extraPad .arcKey:not(.lit){
+ background:linear-gradient(#35c5ff,#1760d1);text-shadow:0 2px 3px #24205f
+}
+body.arena.live[data-game="53"] main #skills.extraPad .arcKey.lit:after{display:none}
+body.arena.live[data-game="61"] main #skills.extraPad .key1.empty{background:linear-gradient(#6d5696,#45316e);color:#e1d0ec}
+body.arena.live[data-game="56"] main #pad{
+ width:min(41vw,180px)!important;height:70px;aspect-ratio:auto;border-radius:65px
+}
+body.arena.live[data-game="56"] main #pad span{height:54px;width:54px}
+body.arena.live[data-game="56"] main #pad:before,
+body.arena.live[data-game="56"] main #pad:after{
+ content:"";position:absolute;inset:auto auto auto 8%;width:11%;height:40%;background:#b8fcff;
+ clip-path:polygon(67% 0,100% 14%,47% 50%,100% 86%,67% 100%,0 50%);transform:none
+}
+body.arena.live[data-game="56"] main #pad:after{left:auto;right:8%;transform:rotate(180deg)}
+@media(orientation:portrait){
+ body.arena.live[data-spotlight="stick"]:not(.handset) main #hint{top:67%;bottom:auto}
+ body.arena.live[data-spotlight="stick"]:not(.handset)[data-game="56"] main #pad{bottom:max(12%,64px)}
+ body.arena.live[data-spotlight="buttons"]:not(.handset) main #skills.extraPad{
+  width:94%;max-width:610px;bottom:max(10.9%,58px);height:clamp(62px,12.6dvh,120px)
+ }
+ body.arena.live[data-spotlight="buttons"]:not(.handset) main #hint{top:67%;bottom:auto}
+}
+@media(orientation:landscape) and (max-height:540px){
+ body.arena.live[data-spotlight="stick"]:not(.handset) main #skills{height:73px;width:83px}
+ body.arena.live[data-game="56"]:not(.handset) main #pad{width:min(22vw,147px)!important}
+ body.arena.live[data-spotlight="stick"]:not(.handset) main #hint{display:none}
+}

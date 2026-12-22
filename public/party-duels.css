@@ -1,0 +1,75 @@
+body.dueling #world:not(:has(#fallback)){visibility:visible;pointer-events:none;inset:0;height:100%;z-index:3}
+body.dueling #labels,body.dueling #guide{visibility:hidden}
+#duel.duel3D :is(.dbRunner .guestFace,.dbCandy,.dbStand .guestFace,.turfMark .guestFace,.pbTux,.pbReveal){visibility:hidden}
+#duel.duel3D .dbLifeline .dbRunner:before{display:none}
+body.dueling[data-game="14"] #sky{background:radial-gradient(ellipse at 50% 40%,#873ce6,#3a1a91 66%,#23134d)}
+body.dueling[data-game="21"] #sky{background:linear-gradient(#1360c4,#59bada 40%,#1278c0 61%,#1d1258)}
+body.dueling[data-game="26"] #sky{background:linear-gradient(#8d316a,#e07577 42%,#7b216c 77%,#380f57)}
+.dueling #duel .pbFloe{box-shadow:inset 0 4px #ffffff50,inset 0 -.85cqh #2082cc99,0 .75cqh #2ebbdb,0 1.3cqh #25458e,0 1.8cqh 3cqh #1c054b60}
+.dueling #duel .pbFloe button.pbBird:before{content:"";position:absolute;inset:55% 9% 5%;border-radius:50%;background:radial-gradient(ellipse at 50% 60%,#81c9f4 15%,#d4f8ff 49%,white 60%);box-shadow:0 .65cqh #71d7ff,0 1.15cqh #378bc7}
+#duel .pbFloe button.pbHit:before{background:#ffd13e}
+#duel .pbFloe button.pbBird svg{opacity:0}
+#duel:not(.duel3D) .pbFloe button.pbBird svg{opacity:1}
+#duel .dbStage .dbLane:before{inset:67% 3% 18%;border-radius:19%/60%;box-shadow:inset 0 .65cqh white,0 1.5cqh 0 #701875,0 2.7cqh 2.8cqh #35033b3b}
+#duel .dbTip,#duel .dbStatus,#duel .pbPrompt{text-shadow:0 .1em .15em #271249,0 0 .3em #271249}
+/* In the WebGL layer solid platforms, shadows, actual flying fish and
+   stars take the place of the no-WebGL illustrations. Preserve all inputs,
+   labels and role-specific feedback on the underlying native buttons. */
+#duel.duel3D .pbFloe button.pbBird:before,
+#duel.duel3D .pbBird :is(.pbFish,.pbRipple),
+#duel.duel3D .dbStage .dbLane:before,
+#duel.duel3D .dbShadow,
+#duel.duel3D .turfTile.turfStar:after{display:none}
+#duel.duel3D .pbBird>b{top:2%;bottom:auto}
+#duel.duel3D .turfStar .turfBlank{visibility:hidden}
+#duel.duel3D .dbName{bottom:1%;font-size:clamp(10px,min(8.6cqw,11.4cqh),30px)}
+#duel.duel3D .dbStand:after{top:-13%}
+#duel.duel3D .dbImpact{left:72%;top:6%}
+#duel .turfCrew{display:none}
+@container (min-aspect-ratio:1.4/1) and (min-height:310px){
+ .display #duel .turfSide:has(.turfCrew:not(:empty)){
+  display:flex;flex-flow:row wrap;row-gap:1cqh;border-radius:4cqh;padding:1cqh .4em;
+ }
+ .display #duel .turfCrew:not(:empty){display:flex;justify-content:center;gap:.45cqh;width:100%;min-width:0}
+ .display #duel .turfCrew>span{display:grid;justify-items:center;grid-template-columns:minmax(0,1fr);width:16%;min-width:0;gap:.45cqh}
+ .display #duel .turfCrew .guestFace{
+  width:min(100%,8cqh);display:block;aspect-ratio:1;background-color:#41149261;
+  border:2px solid #ffffff6b;border-radius:50%;font-size:4cqh
+ }
+ .display #duel .turfCrew .turfOwning .guestFace{border-color:#fff58d;background-color:#fff7b9;box-shadow:0 0 .6cqh #ffdf38}
+ .display #duel .turfCrew>span>span{
+  max-width:100%;display:block;overflow:hidden;text-overflow:ellipsis;
+  font-size:clamp(10px,min(2.45cqh,1.43cqw),24px);text-shadow:0 .08em .12em #260644
+ }
+}
+/* The thrower's power bar and the runners' controls stay local.
+   The TV handles the larger grid, so use the extra phone space for input. */
+.tvController #duel .dbControls{width:min(100%,760px)}
+.tvController #duel .dbControls button{
+ min-height:clamp(70px,17dvh,162px);font-size:clamp(20px,min(6.7vw,4.8dvh),42px)
+}
+.tvController #duel .dbControls button:not(:disabled){border-width:4px}
+@media(max-height:520px){
+ .tvController #duel .dbControls button{min-height:clamp(42px,14dvh,68px);font-size:17px}
+}
+/* Keep a separate footprint under the roller on browsers without WebGL.
+   The gap to the elevated blue candy is a second cue beside its color. */
+#duel:not(.duel3D) .dbStage:not(.dbIdle) .dbLane:after{
+ content:"";position:absolute;top:66%;left:var(--travel);width:min(27cqw,28cqh);height:6%;
+ transform:translate(-50%,-50%);border-radius:50%;background:#3c105a70;pointer-events:none
+}
+#duel:not(.duel3D) .dbStage.dbHigh .dbLane:after{width:min(18cqw,16cqh);opacity:.74}
+#duel .pbBird .pbEcho{position:absolute;bottom:5%;left:5%;z-index:3;border-radius:1em;font-size:clamp(14px,4cqh,42px);padding:.05em .28em;line-height:.85;color:white;background:#262256;box-shadow:0 .09em #193f83}
+#duel .pbHit .pbEcho{background:#6b245c;color:#fff362}
+#duel .turfResult .turfTile.turfCloser{outline:.65cqh dashed white;outline-offset:-1.2cqh;box-shadow:0 var(--bevel) #f8a40d,0 0 1.55em #fffd8c}
+#duel .dbControls button{position:relative}
+#duel .dbControls button .dbMark{position:absolute;top:8%;left:4%;width:min(14%,1.17em);height:35%;pointer-events:none}
+@media(max-height:490px){#duel .dbControls button .dbMark{top:28%;height:42%;width:10%}}
+@media(max-width:410px){#duel .dbControls button .dbMark{left:2%;width:11.5%;height:30%}}
+#duel .dbLane .dbMark{display:none;position:absolute;right:4%;top:4%;width:min(22cqw,24cqh);color:#fff;border-radius:23%;padding:2%;background:#90264c}
+#duel .dbLaunch:not(.dbHigh) .dbLane>.dbMark:first-child,#duel .dbLaunch.dbHigh .dbLane>.dbMark:nth-child(2){display:block}
+#duel .dbLaunch.dbHigh .dbLane .dbMark{background:#174894}
+@media(prefers-reduced-motion:no-preference){
+ #duel .pbHit .pbReveal{animation:pbEcho .46s .3s ease-in-out 2}
+ @keyframes pbEcho{20%{transform:rotate(-15deg)}70%{transform:rotate(15deg)}}
+}

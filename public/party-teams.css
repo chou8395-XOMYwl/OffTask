@@ -1,0 +1,29 @@
+/* The game clock, scores and Leave button stay outside the active play area. */
+#duel{position:absolute;inset:var(--headerH) 1.5% max(58px,8.3dvh);display:flex;min-height:0;overflow:clip;touch-action:none;z-index:2;user-select:none}
+.dueling #world{visibility:hidden}
+.dueling #sky{filter:blur(4px) brightness(.54) saturate(1.3)}
+.dueling.display #duel{bottom:max(48px,8%)}
+.teamScore{min-width:0;flex:1 1 0;display:flex;align-items:center;justify-content:space-between;gap:.3em;padding:.16em .7em;border-radius:2em;background:linear-gradient(#df2674,#ac004a);border:2px solid #ffc7e4;max-width:17em;height:var(--rowH);font-weight:900;text-shadow:0 2px #401239;color:white;box-shadow:0 3px #23054e}
+.teamScore.side1{background:linear-gradient(#067ecf,#1744b7);border-color:#a8f1ff}
+.teamScore.mine{border-color:#ffef62;box-shadow:0 0 0 1px #ffd017,0 3px #23054e}
+.teamScore span,.teamLineup b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.teamScore strong{font-size:1.24em;line-height:1}
+.endSides{display:flex;justify-content:center;gap:.6em;margin:.65em auto;font-size:clamp(12px,3.55vw,21px)}
+.teamLineup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em;font-size:clamp(10px,min(3.3vw,2.6dvh),19px)}
+.teamLineup>div{display:flex;align-content:center;justify-content:center;flex-wrap:wrap;border-radius:15px;background:#e417632e;padding:.4em 0}
+.teamLineup>div+div{background:#129ce339}
+.teamLineup>div>div{display:grid;justify-items:center;align-content:center;flex:1 0 32%;max-width:100%;min-width:0}
+.teamLineup .guestFace{width:clamp(23px,min(10.5vw,5.2dvh),85px)}
+.teamLineup b{width:100%;min-width:0;max-width:12em;justify-self:center;padding:0 2px}
+#dialog .seg.groups button{padding-inline:.18em;font-size:clamp(12px,3.65vw,17px)}
+#labels .tag.localPlayer{z-index:2;background:#ffed5c!important;color:#381149;text-shadow:none;font-weight:1000;border:2px solid white;padding:.18em .46em;letter-spacing:.015em}
+#panel.results:has(.teamLineup) .onDeck{margin-top:.35em;font-size:.95em}
+@media(max-width:640px){
+ .results:has(.teamLineup) .teamLineup{font-size:clamp(10px,1.67dvh,14px)}
+ .teamLineup>div>div{grid-template-columns:minmax(0,1fr);min-height:0}
+ .teamLineup>div:has(>:nth-child(8))>div{flex-basis:24%;max-width:25%}
+ .teamLineup>div:has(>:nth-child(8)) .guestFace{max-width:100%}
+ .results:has(.teamLineup) .endSides{margin:.35em auto}
+ .busy #panel.results:has(.teamLineup){padding-block:1.1dvh}
+ .results:has(.teamLineup) h2{font-size:1.36em}
+}

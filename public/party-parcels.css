@@ -1,0 +1,62 @@
+/* A parcel tray fills the touch area. Both the icon and the full tile
+   respond immediately, including the lower corners on compact phones. */
+#tapRace.parcelHunt #raceBoard{
+ width:min(97cqw,94cqh,630px);aspect-ratio:1;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));
+ padding:min(2.7cqw,2.7cqh);gap:4%;border-radius:9%;
+ background:repeating-linear-gradient(115deg,#242046 0 13px,#332863 13px 24px);
+ box-shadow:0 0 0 3px #aa89f4,0 8px #211448,0 11px 22px #1f06497d,inset 0 0 24px #0008
+}
+#tapRace.parcelHunt #raceBoard button[data-tap]{
+ --base:#187785;--sky:#91fff6;--rim:#c6ffff;
+ color:white;text-shadow:0 .09em .14em #0006;min-width:0;display:grid;place-items:center;overflow:visible;
+ margin:0;padding:0;line-height:1;opacity:1;font-size:5.6cqw;border-radius:18%;
+ background:radial-gradient(ellipse at 50% 7%,var(--sky),var(--base) 84%);
+ border:.78cqw solid var(--rim);box-shadow:0 1.1cqw color-mix(in srgb,var(--base) 70%,black),inset 0 1.1cqw #fff4;
+ touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent
+}
+#tapRace.parcelHunt #raceBoard button.g{--base:#e0770f;--sky:#fff499;--rim:#fff7aa}
+#tapRace.parcelHunt #raceBoard button.b{--base:#a20736;--sky:#ff6861;--rim:#ff8f8b}
+#tapRace.parcelHunt #raceBoard button.r{--base:#7523cb;--sky:#fa8bfc;--rim:#ffd4ff}
+#tapRace.parcelHunt #raceBoard button.b:before{
+ inset:0;border-radius:16%;z-index:0;
+ background:repeating-linear-gradient(135deg,transparent 0 3cqw,#53003029 3cqw 6cqw)
+}
+#tapRace.parcelHunt #raceBoard button svg{
+ position:absolute;width:83%;height:81%;top:0;pointer-events:none;
+ filter:drop-shadow(0 1.4cqw .5cqw #25062c39);animation:parcelLand .1s ease-out
+}
+#tapRace.parcelHunt #raceBoard button.b svg{animation:parcelWiggle .38s ease-in-out infinite alternate}
+#tapRace.parcelHunt #raceBoard button b{
+ position:absolute;bottom:3%;left:50%;transform:translateX(-50%);font:inherit;
+ font-weight:1000;letter-spacing:-.02em;border-radius:1em;background:#22103cd4;padding:.1em .48em
+}
+#tapRace.parcelHunt #raceBoard button.chosen{transform:scale(.95);filter:brightness(1.13)}
+#tapRace.parcelHunt #raceBoard button.chosen em{
+ position:absolute;z-index:2;color:#fff58d;font-size:1.9em;letter-spacing:-.045em;
+ text-shadow:0 .08em #4d1642,0 -.06em #4d1642,.06em 0 #4d1642,-.06em 0 #4d1642
+}
+#tapRace.parcelHunt #raceBoard button.burst em{
+ background:#ff4d11;box-shadow:0 0 0 1.5cqw #ffda13,0 0 0 2.5cqw #da1c16;
+ border-radius:48%;transform:rotate(-9deg);animation:parcelBang .3s ease-out;
+ padding:.55em .22em;font-size:1.55em
+}
+#tapRace.parcelHunt #raceBoard.blown button:not(.burst){filter:brightness(.56)}
+#tapRace.parcelHunt #raceBoard button[data-tap]:focus-visible{outline:4px solid white;outline-offset:1px}
+#tapRace.parcelHunt #raceCall{max-width:98%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#tapRace.parcelHunt #raceLine,#tapRace.parcelHunt #raceFoot{font-size:clamp(14px,min(4.1vw,2.6vh),26px)}
+.parcelHunt .heistCenter{position:absolute;inset:0 42%;display:grid;place-items:center;pointer-events:none;z-index:3}
+.parcelHunt .heistCenter svg{width:100%;filter:drop-shadow(0 1cqh 1cqh #25062c99)}
+.parcelHunt .heistCenter:is(.b,.r){animation:parcelBang .25s ease-out}
+.parcelHunt .act:is(.blasted,.robbed) em{background:#bd103c;color:white}
+.parcelHunt .act.blasted:after{
+ position:absolute;content:"";inset:8% 6% 23%;background:radial-gradient(#fff 3%,#ffec26 45%,#f43 70%);
+ clip-path:polygon(0 42%,22% 37%,9% 7%,40% 25%,57% 0,66% 31%,98% 18%,78% 54%,99% 86%,62% 75%,38% 100%,34% 71%,8% 80%,23% 58%);
+ animation:parcelBang .33s ease-out
+}
+@keyframes parcelLand{from{transform:translateY(-7%) scale(.93)}}
+@keyframes parcelBang{from{scale:.25}60%{scale:1.2}to{scale:1}}
+@keyframes parcelWiggle{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){
+ #tapRace.parcelHunt #raceBoard button svg,#tapRace.parcelHunt #raceBoard button.burst em,
+ #tapRace.parcelHunt .heistCenter,#tapRace.parcelHunt .act.blasted:after{animation:none}
+}

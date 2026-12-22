@@ -1,0 +1,148 @@
+/* The first button starts a full party. The smaller buttons are other playlists. */
+#dialog .everyoneLaunch{
+ background:radial-gradient(ellipse at 86% 118%,#ffb242 1%,#f6488c 31%,transparent 56%),linear-gradient(114deg,#8512af,#d32083 73%);
+ box-shadow:inset 0 4px #ffffff34,0 5px #630e73,0 7px 15px #1907444d;
+ padding:8px 13px;min-height:69px
+}
+#dialog .everyoneLaunch b{font-size:clamp(18px,5.6vw,25px);white-space:nowrap}
+#dialog .everyoneLaunch small{display:block;color:#fff2bf;margin-top:3px}
+#dialog .everyoneLaunch .tourArt{width:36%}
+#dialog .playlists:has(.tourPick) button{grid-column:span 2;white-space:nowrap}
+#dialog .playlists .tourPick{background:linear-gradient(#108ec0,#2053ab);border-color:#a0fdff}
+#dialog .playlists .mixPick{background:linear-gradient(#be43b9,#8f1985);border-color:#fba3dd}
+#dialog .playlists button{touch-action:manipulation}
+#dialog .playlists button small{font-weight:740;opacity:.91}
+.bestSeven{margin:5px auto 3px;color:#85fff1;font-weight:900;line-height:1.1;font-size:.86em}
+#panel.brief .tryNote{font-size:clamp(12px,1.7dvh,17px);font-weight:770;line-height:1.25;text-align:center;color:#bff9ff;margin:5px 0 0}
+#panel.brief .readyRow:has(.tryRound){display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#panel.brief .readyRow:has(.tryRound) button{padding:8px 4px;min-height:45px;line-height:1.05;font-size:clamp(17px,2.7dvh,24px);font-weight:950}
+#panel .tryRound{background:linear-gradient(#12b4ca,#006693);border-color:#adfff7;box-shadow:inset 0 3px #fff4,0 4px #170b53}
+#panel .tryRound:disabled{opacity:.48}
+body.trying #bar{display:flex;justify-content:center;gap:6px;align-items:center;flex-wrap:nowrap;z-index:9;padding:0 5px;pointer-events:none}
+body.trying #bar button{min-height:38px;min-width:0;padding:6px 12px;pointer-events:auto;font-size:clamp(14px,2dvh,20px)}
+#trialTime{white-space:nowrap;border-radius:28px;background:#085766;color:#affff2;box-shadow:0 3px #230b54;border:2px solid #64efd8;font-size:clamp(12px,1.86dvh,21px);padding:8px 12px;font-weight:950;font-variant-numeric:tabular-nums}
+body.trying #hud #clock:not(.practiceClock){opacity:.8}
+#trialTime::before{content:'Practice · '}
+@media(max-width:455px){
+ body.trying main:has(#voiceDock:not([hidden])) #bar:has([data-do="gameList"]) #trialTime::before{content:none}
+}
+@media(max-width:359px){
+ body.trying #bar:has([data-do="gameList"]) #trialTime::before,
+ body.trying main:has(#voiceDock:not([hidden])) #trialTime::before{content:none}
+}
+@media(max-height:735px),(max-width:355px){
+ #panel.brief:has(.tryNote){padding:10px 12px;max-height:calc(100% - var(--clockH) - 76px)}
+ #panel.brief:has(.tryNote) .rules{gap:6px}
+ #panel.brief:has(.tryNote) .rules h2{font-size:clamp(19px,3.35dvh,23px)}
+ #panel.brief:has(.tryNote) .rules div{font-size:clamp(13px,2.1dvh,16px);padding:.46em .6em;line-height:1.18}
+ #panel.brief:has(.tryNote) .rules b{display:inline;margin-right:5px}
+ #panel.brief:has(.tryNote) .readyRow{margin-top:7px}
+ #panel.brief:has(.tryNote) .readyRow button{min-height:39px}
+ #dialog:has(.playlists) .everyoneLaunch{min-height:54px;padding:4px 9px}
+ #dialog .playlists button{font-size:clamp(12px,3.65vw,16px)}
+ body.trying #bar button{font-size:14px;padding:5px 10px}
+ #trialTime{padding:6px 8px}
+}
+@media(max-height:670px){
+ #dialog:has(.playlists){padding:8px 11px}
+ #dialog:has(.playlists) :is(h2,p,.seg,.playlists){margin-block:3px 6px}
+ #dialog:has(.playlists) .playlists{gap:7px 6px}
+ #dialog:has(.playlists) button{font-size:14px;min-height:33px;padding:4px 1px}
+ #dialog:has(.playlists) .playlists button{font-size:clamp(12px,3.5vw,14px)}
+ #dialog:has(.playlists) .playlists small{font-size:11px}
+}
+#dialog .joinLink{overflow-wrap:anywhere;font-size:1rem;line-height:1.3;color:#affff2;cursor:text;-webkit-user-select:all;user-select:all;touch-action:auto}
+/* Kart numbers stay with their driver. Round medals still show current place. */
+#leaders .racingNumber{flex:none;color:#88fff5;font-weight:950;line-height:1;letter-spacing:-.025em}
+body[data-game="13"] #leaders .leader.self{border-color:#4bffed;box-shadow:inset 0 0 0 1px #4bffed}
+body[data-game="13"] #leaders .leader.self strong{color:#fff}
+body.arena[data-game="13"] #pad:after{content:"Steer (optional)";white-space:nowrap;position:absolute;top:103%;left:50%;transform:translateX(-50%);color:white;font-size:clamp(11px,min(3.3vw,1.64dvh),18px);font-weight:900;text-shadow:0 2px 2px #201046}
+@media(max-height:680px){body.arena[data-game="13"] #pad:after{display:none}}
+body[data-game="13"] #leaders .self span{display:block;color:#99fff5;font-weight:1000;flex-shrink:0}
+body[data-game="13"] #leaders strong{font-size:1em;white-space:nowrap}
+@media(min-width:1050px){
+ body.arena[data-game="13"] #gameHeader #leaders{width:min(55vw,1120px);font-size:clamp(14px,1.36vw,24px)}
+}
+#kartRoster{display:none}
+@media(min-width:920px) and (min-aspect-ratio:5/3){
+ body.arena.display[data-game="13"] #kartRoster:not([hidden]){
+  display:flex;pointer-events:none;position:absolute;top:49%;inset-inline:1.5%;transform:translateY(-50%);
+  justify-content:space-between;align-items:center;z-index:3;
+  font:900 clamp(14px,1.44vw,32px)/1.1 system-ui;font-variant-numeric:tabular-nums
+ }
+ #kartRoster section{width:14vw;display:grid;gap:.48em}
+ #kartRoster section div{background:#21103feb;color:white;border:1px solid #ffffff80;box-shadow:0 .16em #170a3799;display:flex;align-items:center;border-radius:2em;padding:.24em .6em .24em .28em;gap:.48em;min-width:0}
+ #kartRoster span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #kartRoster b{flex:none;background:#130a28;box-shadow:inset 0 0 0 .14em var(--paint);text-align:center;border-radius:2em;width:2.6em;padding:.37em 0}
+}
+body[data-game="13"] #leaders .leader.self{flex:0 0 auto}
+@media(min-width:920px) and (min-aspect-ratio:5/3){
+ body.arena.display[data-game="13"] #gameHeader #leaders{width:50%}
+}
+/* Shared rehearsals use the normal arena, helpers and paired controllers. */
+#panel.brief .readyRow:has(.practiceAll){display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:7px}
+#panel.brief .readyRow:has(.tryRound):has(.practiceAll){grid-template-columns:1fr 1.68fr 1fr}
+#panel.brief .readyRow .practiceAll{
+  min-width:0;min-height:46px;padding:7px 4px;line-height:1.04;font-size:clamp(15px,2.2dvh,21px);
+  border-color:#c5fff8;background:linear-gradient(#98fff2,#26d4c4);color:#17265d;
+  text-shadow:none;box-shadow:inset 0 3px #fffa,0 4px #08677a
+}
+#panel .practiceAll:disabled{opacity:.48}
+/* On short phones the instructions can scroll without taking Play or
+   Practice below the edge of the briefing card. */
+@media (max-height:540px) and (orientation:landscape){
+ #panel.brief:has(.readyRow button){display:flex;flex-direction:column;overflow:hidden}
+ #panel.brief:has(.readyRow button) .rules{
+  min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+  grid-auto-rows:max-content
+ }
+ #panel.brief .rules>*,#panel.brief .readyRow,#panel.brief .tryNote{flex-shrink:0}
+ #panel.brief .readyRow:has(.tryRound):has(.practiceAll){grid-template-columns:1fr 2.15fr 1fr;gap:5px}
+ #panel.brief .readyRow:has(.tryRound):has(.practiceAll) button{font-size:clamp(14px,1.8vw,16px);padding:5px 3px;min-height:44px}
+}
+@media (min-width:760px) and (min-aspect-ratio:6/5) and (max-height:435px){
+ /* A full-size demonstration is already playing beside the rules. */
+ .rehearsal #panel.brief:has(.readyRow button) .partyDemo{display:none}
+}
+@media (max-width:759px) and (max-height:395px) and (orientation:landscape){
+ #panel.brief:has(.readyRow button) .partyDemo{display:none}
+ #panel.brief:has(.readyRow button) .rules div{padding:.28em .42em}
+}
+body.groupPractice main #bar:has(#warmTimer):not(:has(#sprintBoost)){display:flex;flex-flow:row nowrap;gap:6px;align-items:center;z-index:9}
+body.groupPractice main #bar #warmTimer{
+ background:#085766;color:#cafffa;box-shadow:0 3px #230b54;border:2px solid #64efd8;
+ border-radius:28px;white-space:nowrap;font-weight:950;min-width:0;min-height:38px;
+ padding:8px 12px;font-size:clamp(13px,2.2dvh,21px);font-variant-numeric:tabular-nums
+}
+body.groupPractice.display main #bar #warmTimer{font-size:clamp(15px,2.7dvh,27px)}
+@media(max-width:520px),(max-height:580px){
+ body.groupPractice:not(.display) main #bar:has(#warmTimer){gap:4px}
+ body.groupPractice:not(.display) main #bar:has(#warmTimer)>button:not([hidden],#sprintBoost){
+  padding:6px 7px;min-width:0;min-height:39px;font-size:clamp(12px,3.55vw,15px);line-height:1.08;white-space:normal
+ }
+ body.groupPractice:not(.display) main #bar:has(#warmTimer)>button#warmTimer{padding:6px 4px}
+}
+
+#dialog .playlists .shufflePick{background:linear-gradient(165deg,#2861b9,#7534b3);border-color:#83f7ff;color:#fff}
+#dialog .shuffleGrid,#dialog .shuffleActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55em}
+#dialog .shuffleGrid{color:white;font-size:clamp(13px,3.35vw,18px);font-weight:820;text-align:left}
+#dialog .shuffleGrid>div{display:flex;align-items:center;gap:.5em;min-width:0;background:#1b0f47;border:1px solid #c3aeff6e;padding:.63em .45em;border-radius:.88em;line-height:1.15}
+#dialog .shuffleGrid b{border-radius:50%;background:#84ebff;color:#301560;display:grid;place-items:center;width:1.6em;flex-shrink:0;aspect-ratio:1}
+#dialog .shuffleGrid>div:last-child{color:#ffe383;border-color:#ffdf67}
+#dialog .shuffleGrid>div:last-child b{background:#ffdf67}
+#dialog .shuffleActions{margin-top:.84em}
+#dialog .shuffleActions button{min-height:44px;padding:.38em;font-size:clamp(14px,3.6vw,18px);line-height:1.1}
+#dialog .shuffleActions [aria-pressed=true]{color:#141635;background:#77f3e4;border-color:#c7fffc}
+
+#panel .roundPrints{display:flex;flex-wrap:wrap;justify-content:center;gap:.45em;margin:.52em auto .12em;font-size:clamp(12px,1.92dvh,24px)}
+#panel .roundPrints section{display:flex;align-items:center;gap:.55em;color:#fff;background:linear-gradient(110deg,#382068,#251349);border:1px solid #c9b6fa80;border-radius:1em;padding:.38em .78em;text-align:left;font-weight:730;line-height:1.25}
+#panel .roundPrints small{display:block;color:#85f4fa;letter-spacing:.025em;font-size:.92em;font-weight:900}
+#panel .roundPrints b{color:#ffdd6d}
+#panel .roundPrints .guestFace,#panel .partyPhoto i{background-image:var(--faces);background-size:500% 400%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex-shrink:0;width:2.35em;font-style:normal}
+#panel .partyPhoto{flex-shrink:0;position:relative;width:6em;aspect-ratio:1.42;transform:rotate(-4deg);border:.18em solid #fff;border-bottom-width:.45em;background:radial-gradient(ellipse at 50% 80%,#ffde83,#ff85aa 48%,#9562e3);overflow:hidden}
+#panel .partyPhoto i{position:absolute;transform:translate(-50%,-50%);width:27%;font-size:.9em}
+#panel .partyPhoto .posing{transform:translate(-50%,-50%) rotate(20deg)}
+#panel .partyPhoto .center{outline:2px solid #ffe96c;z-index:1;background-color:#ffe978}
+@media(prefers-reduced-motion:no-preference){#panel .partyPhoto{animation:partyPrint .45s ease-out backwards}}
+@keyframes partyPrint{from{opacity:0;transform:rotate(8deg) scale(.78)}}
+#dialog .playlists:has(.shufflePick):has(button:nth-child(9)) button:nth-child(n){grid-column:span 2}

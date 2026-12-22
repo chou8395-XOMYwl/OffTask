@@ -1,0 +1,8 @@
+# In-course shot planner
+
+- Replaced the daily golf map modal and its separate Motion aim/shape dialog with a planning surface inside the game viewport. Swing view returns to the same target, club and shape.
+- Tap or drag anywhere on the map to position the gold aim target. Live readouts show ball-to-target distance, target-to-pin distance, and target surface. Route and island shortcuts remain available. Arrow keys move the target; Shift provides finer control.
+- Draw, Straight, Fade and curve strength are inline. Centered-contact flight previews and recommended backswing use the selected target and shape. Guide solving is deferred until drag/slider release; yardages update during movement.
+- Existing ranked shape eligibility, physics, scores and penalties remain unchanged. Putts stay straight. Planning does not submit a shot. Controls lock without changing the touch canvas dimensions during a swing.
+- Mobile QA at 390×844 and 320×568 with safe areas: target dragging, route choice, curve strength, keyboard movement, return to swing and next-shot reset. Compact planner measured 475px client/scroll height and 320px client/scroll width, with no open dialog. Touch practice: 232yd target, 69° guide, Fade 35%; flushed result 231.7yd total and 239yd remaining. Physical iPhone motion sensor input was not tested; existing motion replay/permission/cancellation tests passed.
+- Passed targeted tests: aim/preview (including new target-distance/deferred-drag/replay invariants), golf view, motion shaping, all-golf motion, motion flow, strategic API, strategic courses, water guide, mini camera, flight HUD, portrait shell and unified shot review. Syntax checks and diff whitespace check passed.

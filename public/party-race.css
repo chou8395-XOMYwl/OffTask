@@ -1,0 +1,218 @@
+/* The phone bridge doubles as its touch surface. The solid, front-on
+   controls stay usable as the distant panes get smaller. */
+/* Leave a touch gap above the voice, controller and practice buttons.
+   The narrow layout can wrap its button captions onto a second line. */
+@media(max-width:680px) and (orientation:portrait){
+ body.tapping:not(.display) #tapRace:is(.tap11,.tap15,.tap28,.tap29,.tap45){
+  bottom:calc(74px + env(safe-area-inset-bottom,0px))
+ }
+}
+#tapRace.tap29.web #raceBoard{
+ background:none;border:0;box-shadow:none;overflow:visible
+}
+#tapRace.tap29.web #raceBoard:before{
+ inset:0 1%;border-radius:50%;z-index:-1;
+ background:radial-gradient(ellipse closest-side,#123b995e,#1845a741 69%,transparent 100%);
+ filter:blur(12px)
+}
+#tapRace.tap29.web #raceBoard .pane{
+ height:67%;align-self:center;transform:translateY(5%);border-radius:.25em;
+ font:1000 min(5.6cqw,calc(61cqh / var(--rows)),31px)/1 system-ui;
+ font-variant-numeric:tabular-nums;user-select:none
+}
+#tapRace.tap29.web #raceBoard .next{
+ outline:2px solid #fff;box-shadow:0 1px 0 2px #114e82,0 0 .4em #65ffff;
+ color:white;text-shadow:0 2px #005480
+}
+#tapRace.tap29.web #raceBoard .next.trail{color:#022f60;text-shadow:none;box-shadow:0 0 .6em #8dfff5}
+#tapRace.tap29.web #raceBoard .broken{
+ color:#ffcae5;background:radial-gradient(ellipse,#271556ca 0%,#27155699 32%,transparent 69%);
+ text-shadow:0 2px #471865,0 0 .18em #942949;border-radius:50%
+}
+#tapRace.tap29 #raceFoot{gap:2.4%;width:min(96%,109cqh,620px)}
+#tapRace.tap29 #raceFoot button{border:solid 2px #fff;box-shadow:0 4px #391e75,0 6px 10px #14226544,inset 0 4px #fff5;letter-spacing:-.02em}
+#tapRace.tap29.playing #raceFoot button:not(.miss,.trail){
+ box-shadow:0 4px #143fac,0 7px #102b7499,inset 0 4px #ffffff61;
+ color:white;background:linear-gradient(175deg,#49cbff,#158fee 42%,#2461df);
+ text-shadow:0 .11em #134592
+}
+#tapRace.tap29.playing #raceFoot button:active{transform:translateY(3px)}
+#tapRace.tap29.tapTV:not(.showdown) #raceBoard{max-width:54cqw}
+#tapRace.tap29.tapTV:not(.showdown) #raceRanks{max-width:40cqw}
+#rivalField.skyRun .competitor{
+ justify-content:center;background:linear-gradient(#284e93,#18266f);
+ border:2px solid #9ce9fb;border-radius:.22em;box-shadow:inset 0 .05em #ffffff30;
+ z-index:3
+}
+#rivalField.skyRun .competitor.topRival{background:linear-gradient(#ffde40,#ffad10);color:#401052;border-color:#fffb9d;box-shadow:0 0 .13em #ffd21e}
+#rivalField.skyRun .competitor.topRival :is(span,strong){color:inherit}
+#rivalField.skyRun .competitor.slip{border-color:#ff9cce;background:#8b1142;color:#fff}
+#rivalField.skyRun .rivalTrack,#rivalField.skyRun .competitor:after{display:none}
+#rivalField.skyRun .rivalName{width:100%;gap:.03em;font-size:clamp(12px,.328em,34px)}
+#rivalField.skyRun .rivalName span{max-width:93%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#rivalField.skyRun .competitor .rivalPop{
+ inset:auto auto 85% 74%;font-size:clamp(10px,.27em,20px);padding:.04em .24em;
+ transform:rotate(-8deg);white-space:nowrap
+}
+#rivalField.skyRun .competitor:last-of-type .rivalPop{left:auto;right:0}
+
+/* Glass Dash. Keep the controls still while the bridge and the TV
+   nameplates react. Countdown light lives outside the playable glass. */
+#tapRace.tap29.glassRush .raceTop{
+ border-color:#ffb35d;box-shadow:0 4px #571347,0 0 0 3px #ff526059,0 0 18px #ff4e4180
+}
+#tapRace.tap29:is(.ouch,.shattering) #raceCall{
+ color:#ffda91;text-shadow:0 .09em #9a1643,0 0 .38em #ff316d
+}
+#tapRace.tap29 #raceBoard .pane.fracture{
+ outline:2px solid #ffb5c6;box-shadow:0 0 .4em #ff244d
+}
+#tapRace.tap29.flat #raceBoard .pane.fracture{
+ background:linear-gradient(24deg,transparent 48%,#ffe7d5 48% 52%,transparent 52%),
+ linear-gradient(127deg,transparent 47%,white 48% 52%,transparent 53%),
+ linear-gradient(170deg,#ff607f 46%,white 47% 52%,#be134e 53%)
+}
+#tapRace.tap29.flat #raceBoard .pane.broken{box-shadow:inset 0 0 0 2px #ff568a88}
+#tapRace.tap29 #rivalField .slip .rivalName strong{color:#fff3ed}
+#tapRace.tap29 #rivalField.skyRun .slip .rivalPop{
+ left:50%;right:auto;translate:-50% 0;font-size:clamp(12px,.3em,22px)
+}
+@media(prefers-reduced-motion:no-preference){
+ #tapRace.tap29.glassRush .raceTop{animation:glassBeat .5s ease-in-out infinite}
+ #tapRace.tap29.flat #raceBoard .runner.fall{animation:glassPlunge .62s ease-in both}
+ #tapRace.tap29.flat .competitor.slip i{animation:glassPlunge .57s ease-in both}
+ @keyframes glassBeat{50%{box-shadow:0 4px #880949,0 0 0 3px #ff52602b,0 0 5px #ff4e4170}}
+ @keyframes glassPlunge{
+  0%{rotate:0deg;scale:1}
+  25%{rotate:14deg;scale:1.13}
+  44%{rotate:-12deg;scale:1}
+  90%,100%{translate:0 100%;rotate:244deg;scale:.04}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #tapRace.tap29 .runner.fall{animation:none}
+ #tapRace.tap29 .rivalTrack b{transition:none}
+}
+
+/* The garden is a turf island. A separate fixed patch under each hole keeps
+   all nine targets legible even near the mallet's arc. */
+#tapRace.tap27.web #raceSet{
+ width:min(96cqw,114cqh,950px);height:min(98cqh,164cqw)
+}
+#tapRace.tap27.web #raceSet #raceBoard{
+ height:min(59%,100cqw);bottom:4%;border-radius:12%;
+ background:
+  radial-gradient(ellipse at 33% 11%,#fcff8280,transparent 61%),
+  repeating-conic-gradient(#ffffff12 0 25%,transparent 25% 50%) 0 0 / 22cqw 22cqw,
+  linear-gradient(#9bd943,#74ce42 52%,#39ad5b);
+ box-shadow:inset 0 -.84cqw #008e45,inset 0 1cqw #e5ff8b,
+  0 0 0 .76cqw #18643a,0 1.86cqw 0 .61cqw #b45d26,
+  0 2.66cqw 0 .38cqw #70411f,0 3.64cqw 2.5cqw #0f3749a8
+}
+#tapRace.tap27.web #raceBoard button:before{
+ background:radial-gradient(ellipse at 50% 67%,#1e782d87,transparent 60%)
+}
+#tapRace.tap27.web #raceBoard .lit:before{
+ background:radial-gradient(ellipse at 50% 49%,#fffca3 0 26%,#fbff4daa 47%,transparent 72%)
+}
+#tapRace.tap27.web.goldRush #raceBoard .lit:before{
+ background:radial-gradient(circle,#fff7bb 20%,#ffe537 58%,transparent 76%)
+}
+#tapRace.tap27.web.goldRush #raceBoard{
+ box-shadow:inset 0 -.84cqw #c77417,0 0 0 .81cqw #fff,0 0 0 1.6cqw #ffde13,0 2.9cqw 0 .58cqw #9f501d,0 0 5cqw #ffde24
+}
+#tapRace.moleTV .placard{background:linear-gradient(#376640,#03533c);border-color:#aeff8f;box-shadow:0 .08em #073935,0 .2em .34em #09143475}
+#tapRace.moleTV :is(.goldHit,.first) .placard,#tapRace.moleTV.goldRush .placard{
+ background:linear-gradient(#be6319,#923900);border-color:#fff76b;box-shadow:0 .08em #701237,0 0 .18em #f8f043
+}
+#tapRace.moleTV .placard b{color:#0e4054;background:#fdffd9}
+
+/* The numbered touch surfaces sit directly over their drums. Lights and
+   notes react immediately while keeping the same predictable tap area. */
+#tapRace.tap28.web #raceSet{
+ width:min(99cqw,132cqh,1060px);height:min(98cqh,144cqw);
+ border-radius:min(5cqw,6cqh);
+ background:
+  radial-gradient(ellipse at 50% 110%,#df7bff73,transparent 75%),
+  radial-gradient(ellipse at 50% 125%,#7630a1 0 39%,#fb5896 39.2% 39.9%,#522299 40% 46%,#541266 46.3% 48%,transparent 48.3%),
+  repeating-linear-gradient(90deg,#2715549e,#411877ab 6%,#3a155eab 7%,#280e629e 10%),
+  linear-gradient(#260f4e,#8e3681 76%,#290f5f);
+ box-shadow:inset 0 0 4cqw #17054b,0 .6cqh #2c1653,0 1cqh 1.9cqh #1d0c63a1;
+ overflow:hidden
+}
+#tapRace.tap28.web #raceSet:before{
+ content:'';position:absolute;inset:10% 0 35%;opacity:.57;
+ background:
+  radial-gradient(circle,#ffdb90 0 15%,transparent 19%) 0 0/4.5cqw 6cqh,
+  linear-gradient(#2b118a0a,#ec28fa45);
+ mask-image:linear-gradient(transparent,#000 73%)
+}
+#tapRace.tap28.web #raceSet #raceBoard button.lit:before{
+ inset:8% 3% 10%;border-radius:26%;border:.75cqw solid #fffba9;background:#ffff6817;
+ box-shadow:0 0 2.5cqw #ffe100,inset 0 0 3cqw #ffdc19
+}
+#tapRace.tap28.web #raceSet #raceBoard button b{
+ top:58%;text-shadow:0 .33cqw #301550,0 .54cqw #451157,0 0 .78cqw #362355
+}
+#tapRace.tap28.web #raceSet #raceBoard button.lit b{color:#ffffa7}
+#tapRace.tap28 #rivalField.crewStage{
+ background:
+  radial-gradient(ellipse at 50% 100%,#fff5,transparent 45%),
+  repeating-linear-gradient(90deg,#fff1 0 .3%,transparent .3% 4%),
+  linear-gradient(112deg,#be166b,#5b1149 43%,#250a4f 48% 52%,#123e98 57%,#168ada)
+}
+#tapRace.tap28 #rivalField .act:before{
+ background:linear-gradient(#ffe4eb,#fa6792);box-shadow:0 .036em #921253,0 .092em .099em #250f69a2
+}
+#tapRace.tap28 #rivalField .cast1:before{background:linear-gradient(#cfeeff,#19eaff);box-shadow:0 .036em #3743b8,0 .092em .099em #250f69a2}
+@media(max-height:530px){
+ #tapRace.tap27.web #raceSet #raceBoard{height:56%;bottom:6%}
+ #tapRace.tap28.web #raceSet{width:min(98cqw,133cqh)}
+}
+@media(prefers-reduced-motion:reduce){
+ #tapRace.tap29 .rivalPop,#tapRace.moleTV .booth.impact em{animation:none;opacity:1}
+}
+/* Keep calls readable against the bright upper sky and the gold rush. */
+#tapRace:is(.tap27,.tap29,.tap28) #raceCall{
+ paint-order:stroke fill;-webkit-text-stroke:.18em #2f1652;
+ text-shadow:0 .11em #2f1652,0 .15em .28em #22235280
+}
+#tapRace:is(.tap27,.tap29,.tap28) #raceLine,
+#tapRace:is(.tap27,.tap28) #raceFoot{
+ color:#fff6ae;text-shadow:0 2px #2a154d,0 0 7px #2a154d;
+ paint-order:stroke fill;-webkit-text-stroke:.19em #2a154d
+}
+
+/* Bridge Buddies shares the same single Build button as solo practice. */
+#tapRace.tap15.crewPlay #raceBoard{grid-template-columns:minmax(0,1fr)}
+/* The runner can decline the gifted step without changing their recall.
+   A finished phone trades its three lane controls for one large action. */
+#tapRace.tap29.lightSent #raceFoot button:not(#sendLight){display:none}
+#tapRace.tap29 #sendLight,#tapRace.tap29 #takeLight{
+ color:#14215c;text-shadow:0 1px white;background:linear-gradient(#c6fff9,#47f9bf);
+ border:2px solid white;border-radius:1.5em;box-shadow:0 3px #127797;line-height:1.05;
+ font-weight:950;touch-action:none
+}
+#tapRace.tap29 #takeLight{min-height:38px;padding:.45em 1em;font-size:clamp(13px,min(4vw,2.5dvh),21px)}
+#tapRace.tap29 #sendLight{font-size:clamp(15px,4vw,24px)}
+#tapRace.tap15.finalDrive .stiltRace{box-shadow:inset 0 0 3cqh #fff493,0 0 0 .47cqw #ffdc4d}
+#tapRace.tap15.finalDrive #raceBoard button[data-tap]{background:linear-gradient(#ffdc51,#ff7733);color:#34214d;text-shadow:0 1px white}
+#tapRace.tap27 #raceBoard .tunnelExit:before{inset:21% 7%;border-radius:50%;border:.64cqw dashed #ddff9b;opacity:.92}
+#tapRace .heistCenter .snatch{height:92%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8cqh}
+#tapRace .snatch span{display:grid;place-items:center;width:min(12cqw,19cqh);aspect-ratio:1;border-radius:50%;background:#391569 var(--haulFaces,none);background-size:500% 400%;border:.55cqh solid #ffceea;box-shadow:0 .8cqh #381349;font-size:min(8cqw,12cqh)}
+#tapRace .snatch span:last-child{border-color:#fff57a;background-color:#ffbd31}
+#tapRace .snatch b{font-size:min(5cqw,7cqh);color:white;line-height:.9;text-shadow:0 .35cqh #251342}
+#tapRace .snatch svg{width:min(11cqw,17cqh)}
+@media(prefers-reduced-motion:no-preference){
+ #tapRace .snatch svg{animation:haulArc .59s cubic-bezier(.2,.8,.24,1) both}
+ @keyframes haulArc{from{transform:translateY(-110%) scale(.56) rotate(-22deg)}65%{transform:translateY(11%) rotate(12deg)}}
+ #tapRace.liveBeat .beatFans .stadiumWave i{animation:lastStrike .44s var(--sweep) ease-in-out}
+ @keyframes lastStrike{0%,100%{transform:translateY(52%)}46%{transform:translateY(-36%) scale(1.21);background:#ffda44;box-shadow:0 0 1em gold}}
+}
+
+/* One shared swing, with a readable countdown even without WebGL. */
+#tapRace.tap15.raising #raceBoard button[data-tap],
+#tapRace.tap15.raising .stiltRace{background:linear-gradient(to right,#077c95 var(--lift),#412675 var(--lift));color:white}
+#tapRace.tap15.strikeNow #raceBoard button[data-tap]{background:linear-gradient(#fffb9b,#ffc01b);color:#32194b;text-shadow:0 1px white}
+#tapRace.tap15.strikeNow .stiltRace{box-shadow:inset 0 0 7cqh #ffe663,0 0 0 .5cqw #ffce31}
+#tapRace.tap15.strikeNow #raceCall{color:#ffe954}

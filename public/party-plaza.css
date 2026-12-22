@@ -1,0 +1,222 @@
+/* Keep the castle roofs clear underneath the three matching game choices. */
+.plaza:is([data-phase="ballot"],[data-phase="roulette"]) #gates{
+ top:calc(var(--topGap) + var(--clockH) + clamp(13px,2dvh,32px));
+ width:min(95%,69dvh);align-items:stretch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))
+}
+.plaza:is([data-phase="ballot"],[data-phase="roulette"]) #world{top:22%;height:63%}
+.plaza:is([data-phase="ballot"],[data-phase="roulette"]) #gates .portal{
+ padding:4px 12px 5px;line-height:1.08;min-height:clamp(39px,6dvh,70px);text-wrap:balance;
+ font-size:clamp(13px,min(1.6vw,2.25dvh),25px);
+}
+.plaza #gates .portal b{font-variant-numeric:tabular-nums}
+.plaza #gates .portal[aria-pressed="true"]{outline:3px solid white;outline-offset:3px}
+.plaza #hint{font-weight:850;line-height:1.1;letter-spacing:-.018em}
+@media(max-aspect-ratio:1/1){
+ .plaza.live #world{top:15%;height:48%}
+ .plaza:is([data-phase="ballot"],[data-phase="roulette"]) #world{top:max(18%,109px);height:calc(64% - max(18%,109px))}
+ .plaza:is([data-phase="ballot"],[data-phase="roulette"]) #gates{width:95%}
+ .plaza:is([data-phase="ballot"],[data-phase="roulette"]) #gates .portal{font-size:clamp(12px,3.45vw,20px);padding:4px;min-height:clamp(44px,6.6dvh,66px)}
+ .plaza #hint{font-size:clamp(13px,3.9vw,21px);top:63.25%;padding:.45em .72em}
+ .plaza #skills .skill{min-height:clamp(40px,6dvh,62px);padding:.25em .4em}
+ .plaza.live.display #hint{top:67%;bottom:auto}
+}
+@media(min-aspect-ratio:1/1) and (max-height:530px){
+ .plaza:is([data-phase="ballot"],[data-phase="roulette"]) #world{top:26%;height:61%}
+ .plaza:is([data-phase="ballot"],[data-phase="roulette"]) #gates{width:min(95%,105dvh);top:calc(var(--clockH) + 14px)}
+ .plaza:is([data-phase="ballot"],[data-phase="roulette"]) #gates .portal{font-size:11px;min-height:34px;padding:2px 9px}
+ .plaza:is([data-phase="ballot"],[data-phase="roulette"]) #gates .portal b{width:18px;height:18px;line-height:14px}
+}
+/* One cue takes the place of the rules and the small intro timer.
+   The game name and the player's first action stay on screen. */
+body[data-phase="intro"] main:has(#startCue:not([hidden])) :is(#panel,#gameHeader,#world){
+ visibility:hidden;pointer-events:none
+}
+#startCue{
+ position:absolute;inset:0;display:grid;place-items:center;isolation:isolate;overflow:hidden;
+ --size:min(57vw,43dvh,535px);--glow:#62ffec;--disc:#229be0;--deep:#3450bf;
+ pointer-events:none;touch-action:none;z-index:5;text-align:center;
+ background:radial-gradient(ellipse at center,#550ea52e,#2b0b7f91 68%,#1e0b63cd)
+}
+#startCue:before{
+ content:"";position:absolute;z-index:-1;inset:0;
+ background:repeating-conic-gradient(from 4deg at 50% 48%,#fff2 0deg 8deg,transparent 8deg 18deg);
+ mask-image:radial-gradient(ellipse at center,black 2%,transparent 75%)
+}
+#startCue[data-beat="3"],#startCue[data-beat="2"]{--glow:#ffe458;--disc:#ff9e17;--deep:#ee4563}
+#startCue[data-beat="1"]{--glow:#fff460;--disc:#ff5e8e;--deep:#c21d80}
+.startStack{display:flex;align-items:center;flex-direction:column;max-width:95%;width:min(95%,115dvh);line-height:1.04}
+#startTitle,#startRole{
+ font-size:clamp(16px,min(5.4vw,3.55dvh),46px);font-weight:950;letter-spacing:-.035em;text-wrap:balance;
+ text-shadow:0 .1em #2b0851,0 .14em .24em #2b08519e
+}
+#startTitle{color:white;font-size:clamp(22px,min(7vw,5dvh),69px);font-style:italic}
+.startMedal{
+ width:var(--size);aspect-ratio:1;margin:calc(.24 * var(--size)) auto calc(.16 * var(--size));
+ border-radius:50%;position:relative;display:grid;place-items:center;isolation:isolate;
+ font-size:var(--size);border:.018em solid white;
+ background:radial-gradient(ellipse at 50% 21%,#ffffff69,transparent 53%),linear-gradient(166deg,var(--disc) 35%,var(--deep));
+ box-shadow:0 0 0 .024em var(--glow),0 .041em 0 .04em #31075c,0 .083em .092em #1a045e88,
+  inset 0 -.05em .025em #3b105c40,inset 0 .08em .04em #fffd
+}
+.startMedal:before{
+ content:"";position:absolute;inset:.044em;z-index:-1;border-radius:50%;border:.014em dashed #fff9
+}
+.startRibbon{
+ position:absolute;top:-.088em;transform:translateY(-26%) rotate(-4deg);
+ background:linear-gradient(#ff65a4,#dd1268);color:white;border:.07em solid white;
+ font-weight:1000;font-size:.145em;letter-spacing:-.042em;line-height:1;text-transform:uppercase;
+ font-style:italic;padding:.17em .53em .24em;border-radius:.52em;text-shadow:0 .08em #96165a;
+ box-shadow:0 .11em #781553,0 .20em #34094e;white-space:nowrap
+}
+.startRibbon:before,.startRibbon:after{content:"★";color:#fff25b;position:absolute;top:117%;font-size:1.08em;text-shadow:0 .08em #ff8816;filter:drop-shadow(.03em .08em #4a146f)}
+.startRibbon:before{left:-.52em;transform:rotate(-17deg)}
+.startRibbon:after{right:-.52em;transform:rotate(21deg)}
+#startNumber{
+ color:#fff;font-weight:1000;font-size:.69em;letter-spacing:-.055em;line-height:1;
+ font-variant-numeric:tabular-nums;padding-right:.05em;paint-order:stroke fill;
+ -webkit-text-stroke:.095em #32115e;text-shadow:0 .062em #32115e,0 .096em #2d074f;
+}
+#startTip{
+ font-size:clamp(20px,min(7.5vw,5dvh),69px);font-weight:1000;text-wrap:balance;letter-spacing:-.035em;
+ color:#fff77a;text-shadow:0 .085em #3b0a5e,0 .10em .32em #39096b;paint-order:stroke fill;-webkit-text-stroke:.125em #3b0a5e
+}
+#startRole{margin-top:.62em;background:#24084dde;border:2px solid #e5cdff;color:#fff;border-radius:2em;padding:.33em .8em .42em;font-size:clamp(14px,min(4.45vw,3.3dvh),43px)}
+/* GO clears the first targets and never captures a tap. */
+body #goCue{z-index:8;top:30%;font-size:clamp(62px,min(24vw,17dvh),235px)}
+body:is(.tapping,.dueling,.social) #goCue{top:18%;font-size:clamp(38px,min(15vw,8.8dvh),114px)}
+@media (max-height:460px){
+ #startCue{--size:38dvh}
+ #startTitle{font-size:5.5dvh}#startTip{font-size:5.1dvh}#startRole{font-size:4dvh}
+}
+@media(prefers-reduced-motion:no-preference){
+ .startStack{animation:lineUp .22s ease-out}
+ @keyframes lineUp{from{transform:translateY(1%);opacity:.6}to{transform:translateY(0);opacity:1}}
+}
+
+.plaza[data-phase="roulette"] .portal{
+ display:grid;place-items:center;text-align:center;border:3px solid var(--color);
+ border-radius:16px;font-weight:950;color:white;background:linear-gradient(#552882,#241046);
+ box-shadow:0 4px 0 #231146;transition:transform .14s,opacity .25s
+}
+.plaza[data-phase="roulette"] .portal.selected{
+ background:linear-gradient(#fff6a2,#ffbd29);border-color:#fff;
+ color:#381745;box-shadow:0 4px 0 #b96c10,0 0 22px #ffe03bcc;transform:translateY(-4px)
+}
+.plaza[data-phase="roulette"] .portal.winner{transform:scale(1.07);z-index:1}
+.plaza[data-phase="roulette"] .portal.passed{opacity:.5;transform:scale(.93)}
+@media(prefers-reduced-motion:reduce){
+ .plaza[data-phase="roulette"] #gates .portal{transition:none;transform:none}
+}
+
+/* Orbiting gardens. The party keeps a common horizon on both screens. */
+.plaza #sky:after{background:linear-gradient(180deg,#120b5e33,#5765df14 38%,#8645ff36 69%,#1d09598c)}
+.plaza #world #stage{mask-image:linear-gradient(transparent,#000 5%,#000 94%,transparent)}
+.plaza #labels .tag{font-size:clamp(12px,1.21vw,21px);line-height:1.03;padding:.2em .52em;letter-spacing:-.016em;font-weight:900;background:#231955ed;border-width:2px;box-shadow:0 2px 1px #220d5680}
+.plaza #labels .tag.localPlayer{background:#fff49f;color:#30154d;border-color:#fff!important;text-shadow:none}
+.plaza:is([data-phase="ballot"],[data-phase="roulette"]) #gates{width:min(93%,72dvh)}
+.plaza #hint{background:linear-gradient(170deg,#302081f5,#241556f7);border-color:#e1d5ff;box-shadow:0 3px #18093685}
+#ability.inReach:not(.waiting){background:linear-gradient(#b6ff72,#51eda6);color:#132d50;border-color:#fff;box-shadow:0 5px #138467,0 0 18px #93ff85cc;text-shadow:none}
+@media(max-aspect-ratio:1/1){
+ .plaza:is([data-phase="ballot"],[data-phase="roulette"]) #gates{width:94%}
+ .plaza #labels .tag{font-size:clamp(10px,3vw,16px);padding:.18em .36em}
+}
+
+/* Starlight and the curve of a distant world. Leave the center of the
+   screen quiet so the three colored roofs and tiny players stand out. */
+body:is(.plaza,[data-phase="home"]) #sky{
+ background:
+  radial-gradient(ellipse 82% 68% at 50% 24%,#71ebff45,transparent 75%),
+  radial-gradient(ellipse 108% 82% at 50% 152%,#3e359b 72%,#5c74d3 88%,#81e3ff 98%,#d6fffa 99%,#8fc9ff75 99.9%,transparent 103%),
+  linear-gradient(#191255,#4a39ac 28%,#3683d3 58%,#6fc9fd 80%,#ffc5f2);
+ filter:none
+}
+body:is(.plaza,[data-phase="home"]) #sky:before{
+ content:"";position:absolute;inset:0;
+ background:
+  radial-gradient(circle at 67% 53%,white 0 1px,transparent 1.7px) 0 0 / 83px 103px,
+  radial-gradient(circle at 14% 12%,#fffcc6 0 1.4px,transparent 2px) 0 0 / 141px 191px,
+  radial-gradient(circle at 24% 66%,#c9f9ff 0 .8px,transparent 1.6px) 0 0 / 55px 69px,
+  radial-gradient(circle at 56% 17%,#fff 0 .5px,transparent 1.3px) 0 0 / 79px 43px;
+ mask-image:linear-gradient(black, #0008 56%, transparent 82%)
+}
+body:is(.plaza,[data-phase="home"]) #sky:after{
+ content:"";position:absolute;inset:0;
+ background:radial-gradient(ellipse at 50% 53%,transparent 46%,#16105540),
+  linear-gradient(transparent 62%,#2f0e664d);
+}
+body:is(.plaza,[data-phase="home"]) main:before{
+ content:"";position:absolute;pointer-events:none;
+ left:20%;top:9%;width:clamp(44px,7.1vmax,150px);aspect-ratio:1;
+ border-radius:50%;
+ background:radial-gradient(circle at 32% 28%,#fff8cd,#ffa36e 38%,#f45b97 64%,#8855b7 76%);
+ box-shadow:inset -.32em -.39em 1.4em #21369166,0 0 4vmax #ff91bd5e;
+ transform:rotate(-23deg)
+}
+body:is(.plaza,[data-phase="home"]) main:after{
+ content:"";position:absolute;pointer-events:none;z-index:-1;
+ left:calc(20% - clamp(16.5px,2.66vmax,56px));top:calc(9% + clamp(15px,2.42vmax,51px));
+ width:clamp(77px,12.42vmax,262px);aspect-ratio:5;border-radius:50%;box-sizing:border-box;
+ border:clamp(3px,.44vmax,9px) solid #ffe8b0da;box-shadow:0 0 1em #fbabfc57;transform:rotate(-23deg)
+}
+body:is(.plaza,[data-phase="home"]) main{isolation:isolate}
+body.plaza:not(.room) main:before,body.plaza:not(.room) main:after{opacity:.44}
+body.plaza .tag{font-variant-numeric:tabular-nums}
+@media(max-aspect-ratio:1/1){
+ body.plaza main:before,body.plaza main:after{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .results .step.medal1>i{animation:championHop 1.8s ease-in-out .5s infinite}
+ @keyframes championHop{0%,40%,to{transform:none}10%{transform:translateY(-12%) rotate(-4deg)}22%{transform:translateY(1%) scale(1.05,.95)}30%{transform:translateY(-5%) rotate(2deg)}}
+}
+
+/* Use the existing five beats to let a room find its players. The roster
+   is outside the medal and disappears before the first playable frame. */
+#startWings{display:none;position:absolute;inset:5% 2.8% 7%;align-items:center;justify-content:space-between}
+#startWings section{--accent:#93fff0;width:25vw;display:grid;gap:1.35dvh;align-content:center}
+#startWings .lineSide1{margin-left:auto}
+#startCue[data-sides="true"] .lineSide0{--accent:#ff8eb4}
+#startCue[data-sides="true"] .lineSide1{--accent:#79e4ff}
+#startWings h3{grid-column:1/-1;margin:0 0 .12em;color:var(--accent);text-shadow:0 .082em #21104c,0 .14em .22em #230942;font-weight:1000;font-style:italic;font-size:min(3.3vw,5dvh)}
+#startCue .startRow,#startSelf{display:flex;align-items:center;justify-content:center;gap:.38em;min-width:0}
+#startCue .startSeat{color:white;display:flex;align-items:center;justify-content:flex-start;min-width:0;width:100%;gap:.46em;
+ background:linear-gradient(120deg,#371963f2,#201445e8);border:.095em solid var(--accent,#96f6fd);border-radius:3em;
+ box-shadow:0 .16em #1a073d;line-height:1.08;font-weight:950;text-align:left;padding:.12em .58em .12em .14em;font-size:min(2.1vw,3.6dvh)}
+#startCue .startSeat.own{--accent:#fff45e;background:linear-gradient(120deg,#933268,#581660)}
+#startCue .startSeat span{min-width:0}
+#startCue .startSeat strong{display:block;font-size:.76em;color:var(--accent,#96f6fd);letter-spacing:.02em}
+#startCue .startSeat b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#startCue .startSeat .guestFace{width:2.55em;background-color:#ffffff19;border-radius:50%;filter:drop-shadow(0 .09em .03em #1e004d80)}
+#startCue .packed{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.4vw}
+#startCue :is(.packed,.partners) .startSeat{font-size:min(1.44vw,2.65dvh);padding-right:.26em;gap:.15em}
+#startCue .partners .startSeat{flex:1}
+#startCue .solo .startSeat{flex-direction:column;gap:.2em;text-align:center;padding:.45em;border-radius:1.4em;font-size:min(2.4vw,4.6dvh)}
+#startCue .solo .guestFace{width:4.5em}
+#startCue .solo .startSeat span{max-width:100%}
+#startSelf:not([hidden]){margin-top:min(4dvh,28px);max-width:96%;gap:.6em}
+#startSelf .startSeat{font-size:clamp(15px,min(4.2vw,3dvh),26px);width:auto;max-width:100%}
+#startSelf .guestFace{width:3.35em}
+#startSelf .startSeat:only-child{padding-right:1.1em;font-size:clamp(17px,min(5vw,3dvh),29px)}
+#startSelf .startSeat:only-child .guestFace{width:3.75em}
+@media(min-aspect-ratio:5/4) and (min-width:720px){
+ #startWings:not([hidden]){display:flex}
+ #startSelf:not([hidden]){display:none}
+ #startCue .startStack{width:42vw}
+ #startCue{--size:min(28vw,38dvh,485px)}
+ #startTitle{font-size:min(3.8vw,5.6dvh)}
+ #startTip{font-size:min(3vw,4.4dvh)}
+ #startRole{font-size:min(2.15vw,3.25dvh)}
+}
+@media(max-height:550px) and (max-width:719px){
+ #startSelf:not([hidden]){margin-top:1.7dvh}
+ #startSelf .startSeat,#startSelf .startSeat:only-child{font-size:clamp(12px,3.65dvh,17px)}
+ #startSelf .startSeat .guestFace,#startSelf .startSeat:only-child .guestFace{width:2em}
+ #startCue{--size:32dvh}
+}
+body #goCue[data-long="true"],body:is(.tapping,.dueling,.social) #goCue[data-long="true"]{
+ font-size:clamp(28px,min(11.4vw,8.7dvh),119px);white-space:nowrap
+}
+@media(prefers-reduced-motion:no-preference){
+ #startWings .lineSide0{animation:rosterIn .24s ease-out}
+ #startWings .lineSide1{animation:rosterIn .24s ease-out;--entry:9%}
+ @keyframes rosterIn{from{opacity:0;transform:translateX(var(--entry,-9%))}}
+}

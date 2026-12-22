@@ -1,0 +1,141 @@
+/* On phones the mic occupies its own lane, away from scores and game inputs. */
+#voiceDock{
+ --voiceW:clamp(88px,10vw,110px);
+ position:absolute;display:flex;align-items:stretch;z-index:10;
+ width:var(--voiceW);height:clamp(42px,5dvh,52px);
+ left:clamp(6px,1.6vw,26px);bottom:clamp(7px,1.6%,22px);
+ border-radius:32px;background:#381762;box-shadow:0 4px #230747,0 4px 12px #17073d50
+}
+#voiceDock svg,#voiceSheet svg{width:21px;height:21px;flex-shrink:0}
+#voiceDock button{
+ padding:0 2px;gap:3px;min-height:0;min-width:0;flex:1;
+ font-size:clamp(14px,1.33vw,19px);font-weight:950;line-height:1;
+ touch-action:manipulation;border:2px solid #d4b8fc;box-shadow:inset 0 3px #ffffff32;
+ background:linear-gradient(#6743bd,#3a207f)
+}
+#voiceDock button b{font-weight:950}
+#voiceDock button svg{width:1.32em;height:1.32em}
+#voiceDock button[data-voice="mute"]{
+ border-radius:24px 5px 5px 24px;border-right-width:1px;
+ color:#153155;background:linear-gradient(#a2ffed,#30e3c2);border-color:#e8fffc
+}
+#voiceDock button[data-voice="mute"] svg{width:1.47em;height:1.47em}
+#voiceDock button[data-voice="mute"]+button{border-radius:5px 24px 24px 5px;border-left-width:1px;gap:2px}
+#voiceDock[data-muted="true"] button[data-voice="mute"]{
+ color:white;background:linear-gradient(#b64274,#921746);border-color:#ffc8da
+}
+#voiceDock[data-notice="true"] button[data-voice="open"]{
+ background:linear-gradient(#fff8a7,#ffb62c);border-color:#fff7bb;color:#38155f
+}
+#voiceDock.voicing button[data-voice="mute"]{box-shadow:inset 0 0 0 2px white,0 0 13px 3px #00ffe0}
+#voiceDock button:focus-visible{z-index:1}
+.room #voiceDock{top:var(--pad);bottom:auto}
+.room main:has(#voiceDock:not([hidden])) #logo{display:none}
+@media(max-width:620px){
+ .room #voiceDock{left:6px}
+}
+@media(max-width:540px){
+ /* Reserve room for two direct actions in voice, including while the
+    controller switch, reaction pad, practice or replay actions are visible. */
+ body:not(.room) main:has(#voiceDock:not([hidden])) #bar{padding-left:100px;padding-right:4px;gap:5px}
+}
+@media(max-width:680px),(max-width:860px) and (max-height:560px){
+ body.tvController.social.studio[data-phase="race"] main:has(#voiceDock:not([hidden])) #bar:has(#sprintBoost){left:98px;transform:none;width:calc(100% - 102px);padding:0}
+}
+@media(max-width:470px){
+ body:not(.room) main:has(#voiceDock:not([hidden])) #bar>button{padding-inline:8px;min-width:0;font-size:14px}
+ body:not(.room) main:has(#voiceDock:not([hidden])) #bar:has(.reactionPad)>button{padding-inline:6px}
+ body:not(.room) main:has(#voiceDock:not([hidden])) #bar:has(.reactionPad) .reactionPad{gap:3px}
+}
+@media(max-width:370px){
+ #voiceDock{--voiceW:78px;height:39px}
+ body:not(.room) main:has(#voiceDock:not([hidden])) #bar{padding-left:88px;gap:4px}
+ body:not(.room) main:has(#voiceDock:not([hidden])) #bar>button,
+ body:not(.room) main:has(#voiceDock:not([hidden])) #bar:has(.reactionPad)>button{padding-inline:5px;font-size:13px}
+ body:not(.room) main:has(#voiceDock:not([hidden])) #bar .reactionPad button{width:30px;height:35px;font-size:17px}
+ body:not(.room) main:has(#voiceDock:not([hidden])) #bar #sprintBoost{min-width:0}
+ body.trying main:has(#voiceDock:not([hidden])) #bar #trialTime{font-size:12px;padding-inline:4px}
+}
+@media(min-aspect-ratio:1/1){
+ /* In wide arenas the stick sits lower. Leave space below it for voice. */
+ body.live:not(.room):not(.handset) main:has(#voiceDock:not([hidden])) #pad{bottom:max(9%,64px)}
+}
+@media(max-height:530px){
+ #voiceDock{height:36px;bottom:6px}
+ body.live:not(.room):not(.handset) main:has(#voiceDock:not([hidden])) #pad{bottom:53px}
+}
+/* Small landscape phones share the bottom strip between Voice, Help,
+   the practice controls and the view switch. Keep game inputs above it. */
+@media(min-aspect-ratio:1001/1000) and (max-width:960px){
+ body.live:not(.handset,.display,.putting) main #skills:not(.choices,.easel),
+ body.live.plaza:not(.display) main #pad{bottom:max(10%,64px)}
+ body.arena.live:not(.handset,.display,.putting) main #skills:not(.choices,.easel){
+  width:min(22%,185px);right:2%
+ }
+ body.live:not(.handset,.display,.putting):not([data-game="44"]) main #hint{
+  bottom:max(10%,calc(2.6% + 46px));max-width:46%;padding:.25em .65em
+ }
+ body.live.plaza:not(.display) main #hint{max-width:37%}
+ body.arena.live:not(.display) main #skills.easel{bottom:max(12%,60px)}
+ body.arena.live[data-game="44"]:not(.display) main #hint{bottom:calc(max(12%,60px) + 30% + 8px)}
+}
+@media(min-aspect-ratio:1001/1000) and (max-width:700px){
+ body.live:not(.room,.putting) main:has(#voiceDock:not([hidden])) #bar{
+  padding-left:104px;padding-right:4px;gap:5px
+ }
+}
+#voiceSheet{
+ --voiceMint:#79fbe3;--voiceRose:#ffb9db;
+ width:min(430px,93vw);padding:0 clamp(14px,4vw,24px) 23px;max-height:min(88dvh,700px);
+ overscroll-behavior:contain;text-align:left;background:linear-gradient(157deg,#56259a,#2c115a 56%,#230a49);
+ border-color:#f6ecff;box-shadow:0 0 0 4px #a165f5,0 12px 36px #180533a6
+}
+#voiceSheet .voiceTitle{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:15px 0}
+#voiceSheet h2{font-size:clamp(25px,7.5vw,32px);margin:0}
+#voiceSheet h3{font-size:19px;line-height:1.2;margin:0 0 9px;letter-spacing:-.02em}
+#voiceSheet p{font-size:16px;margin:0 0 13px;line-height:1.34}
+#voiceSheet small{color:#e1d6f8;font-size:14px;line-height:1.36}
+#voiceSheet button{gap:6px;padding:9px 12px;font-size:16px;touch-action:manipulation}
+#voiceSheet [data-voice="close"],#voiceSheet [data-voice="peer"]{
+ padding:0;flex:none;width:42px;min-height:42px;border-color:#cbb1ea;
+ background:#341661;box-shadow:0 3px #230849
+}
+#voiceSheet .voiceWelcome{
+ display:grid;place-items:center;margin:0 auto 19px;width:68px;height:68px;
+ background:linear-gradient(#c1fff3,#46e5de);border:3px solid #fff;
+ color:#351666;border-radius:24px;box-shadow:0 5px #099dad,0 8px #241145;transform:rotate(-8deg)
+}
+#voiceSheet .voiceWelcome svg{width:38px;height:38px}
+#voiceSheet .voiceTip{color:var(--voiceMint)}
+#voiceSheet [data-voice="join"],#voiceSheet [data-voice="resume"]{width:100%;margin:18px 0 3px;font-size:18px;min-height:50px}
+#voiceSheet [data-voice="resume"]{margin:0 0 16px}
+#voiceSheet .voiceNotice{color:#ffe088;border-left:3px solid;padding:3px 0 3px 10px;margin:13px 0 3px}
+#voiceSheet .voiceNotice+h3{margin-top:15px}
+#voiceSheet .voiceSelf{display:flex;align-items:center;gap:7px;margin:4px 0 12px}
+#voiceSheet .voiceSelf span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px;font-weight:950}
+#voiceSheet .voiceSelf strong{font-size:15px;color:var(--voiceMint)}
+#voiceSheet .voiceActions{display:flex;gap:10px;margin-bottom:21px}
+#voiceSheet .voiceActions button{flex:1;white-space:nowrap;padding-inline:4px}
+#voiceSheet [data-voice="mute"]{background:linear-gradient(#bafff1,#4de3df);color:#241453;border-color:white}
+#voiceSheet [data-voice="leave"]{background:linear-gradient(#c73975,#981c54);color:white;border-color:#ffc1dd}
+#voiceSheet[data-muted="true"] .voiceSelf strong{color:var(--voiceRose)}
+#voiceSheet.voicing [data-voice="mute"]{box-shadow:0 0 12px #21f8e4}
+#voiceSheet .voicePeers{display:grid;gap:6px;max-height:min(42dvh,340px);overflow:auto;padding:4px 0;margin-bottom:8px}
+#voiceSheet .voicePeer{display:flex;align-items:center;gap:10px;padding:6px 9px;border-radius:17px;background:#1c0c42b5;border:2px solid #7346af}
+#voiceSheet .voicePeer.voicing{background:#174b65;border-color:var(--voiceMint)}
+#voiceSheet .voicePeer>div{min-width:0;flex:1}
+#voiceSheet .voicePeer b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:900}
+#voiceSheet .voicePeer .guestFace{width:41px}
+#voiceSheet .voicePeer [aria-pressed="true"]{color:var(--voiceRose);border-color:var(--voiceRose)}
+#voiceSheet .voiceSolo{padding:15px;border-radius:17px;background:#240b4c}
+#voiceSheet .voiceSolo b{color:#ffe485;font-size:18px}
+#voiceSheet .voiceSolo p{margin:4px 0 0}
+@media(max-height:530px){
+ #voiceSheet{max-height:92dvh;padding-bottom:14px}
+ #voiceSheet .voiceTitle{padding:8px 0}
+ #voiceSheet .voiceWelcome{display:none}
+ #voiceSheet h3{font-size:17px}
+ #voiceSheet p{margin-bottom:9px}
+ #voiceSheet .voiceActions{margin-bottom:12px}
+ #voiceSheet [data-voice="join"]{margin-top:10px}
+}

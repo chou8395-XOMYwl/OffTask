@@ -1,0 +1,154 @@
+#tvAdd,#tvHub{position:absolute;z-index:6;display:flex;align-items:center;gap:6px;pointer-events:auto}
+#tvAdd{top:var(--pad);left:clamp(115px,17vw,241px);padding:.36em .7em;font-size:clamp(14px,1.3vw,21px);background:linear-gradient(#3088d9,#1e398e);border:2px solid #acf8ff;box-shadow:0 4px #270e57}
+#tvAdd[data-link="on"]{background:linear-gradient(#b8ffea,#53d7e2);color:#321052}
+@media(max-width:620px){
+ .room #tvAdd{left:max(108px,32vw);width:clamp(40px,12vw,56px);padding:0;min-height:40px;gap:0;font-size:0;justify-content:center}
+ .room #tvAdd svg{width:22px;height:22px}
+ .room #tvAdd[data-label="Mode"]{width:52px;font-size:14px}
+ .room #tvAdd[data-label="Mode"] svg{display:none}
+ .room #tvAdd:not([data-link="phone"]) span{
+  position:absolute;top:-6px;right:-7px;line-height:1.25;font-size:11px;font-weight:1000;
+  color:#301255;background:#fff371;border:1px solid white;border-radius:20px;padding:0 4px;white-space:nowrap
+ }
+ .room:not(.display):has(#tvAdd:not([hidden])) #invite{font-size:clamp(11px,3.1vw,14px);gap:5px;padding:5px 7px}
+ .room:not(.display):has(#tvAdd:not([hidden])) #qr{width:min(17vw,73px,9dvh)}
+ .room:has(#tvAdd:not([hidden])) #logo{font-size:clamp(23px,6.6vw,36px)}
+}
+#tvAdd[data-link="offline"]{border-color:#ffb451}
+@media(max-width:355px){
+ .room #tvAdd[data-label="Mode"]{left:94px}
+ .room:not(.display):has(#tvAdd:not([hidden])) #invite{font-size:10px;padding:4px 6px;gap:4px}
+ .room:not(.display):has(#tvAdd:not([hidden])) #qr{width:clamp(38px,14vw,49px)}
+}
+@media(max-width:316px){
+ .room:not(.display):has(#tvAdd:not([hidden])) #qr{display:none}
+}
+.busy #hud .pill{white-space:nowrap}
+.display:not(.room) #tvHub{bottom:.75%;padding:3px 4px 3px 9px}
+.display:not(.room) #tvHub button{min-height:32px}
+#tvHub{left:1.4%;bottom:1.9%;border:1px solid #f9cdff70;border-radius:16px;background:#270850e6;padding:4px 5px 5px 11px;line-height:1;font-size:clamp(13px,1.2vw,20px)}
+#tvHub button{font-size:.88em;border-radius:11px;min-height:36px;min-width:42px;padding:.5em .8em;background:#8446bf60;box-shadow:none;border:1px solid #dfbeff73}
+#screenId{color:#fff273;font-weight:950;letter-spacing:.09em;margin-right:4px;white-space:nowrap;pointer-events:none}
+.display #tvHub:not(:focus-within):not(:hover){opacity:.88}
+.display.room #bar{left:51%;width:48%;padding:0 1%;justify-content:flex-end}
+.display.room #bar .pill{white-space:normal}
+.display.room #bar .pill:nth-child(2){display:none}
+.display.room #hint{bottom:max(10%,70px)}
+.display #bar{pointer-events:none}
+.display #bar button{pointer-events:auto}
+#connection{position:absolute;z-index:20;left:50%;transform:translateX(-50%);top:14%;text-align:center;color:#40094d;background:#ffde60;border:2px solid white;padding:9px 18px;box-shadow:0 4px #602659;border-radius:30px;width:max-content;max-width:90%;pointer-events:none}
+#dialog .resumeSeat{display:flex;width:100%;background:linear-gradient(#a8ffe0,#48e1eb);box-shadow:0 4px #157baf,0 7px #260e51;color:#28094e;margin:0 0 13px;padding:8px 6px}
+.tvSheet .displayIcon{display:inline-grid;place-items:center;margin:3px auto 13px;border-radius:18px;background:linear-gradient(#bbfff6,#3de5ee);color:#311470;transform:rotate(-7deg);width:62px;height:54px;box-shadow:0 4px #0985c2,0 7px #230646}
+.displayIcon svg{width:36px;height:36px}
+#dialog .tvSheet .stack{margin:20px 0 16px}
+.tvSheet .primary{font-size:clamp(17px,4.8vw,24px)}
+.tvSheet .hybridStart{background:linear-gradient(#5af6f3,#31d1e6);color:#2d0a5f;box-shadow:0 4px #006caa,0 7px #240855}
+.tvSheet .hybridStart small{color:#201456}
+.tvModes,.tvChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 17px}
+.tvChoices:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}
+.tvModes button,.tvChoices button{
+ padding:7px 2px;min-width:0;font-size:clamp(14px,4.2vw,17px);line-height:1.12;
+ border-radius:16px;border-color:#ad77e9;flex-direction:column;gap:1px
+}
+.tvModes button[aria-pressed=true],.tvChoices button[aria-pressed=true]{
+ background:linear-gradient(#a0fff9,#42cee3);color:#291556;
+ border-color:#eeffff;box-shadow:0 4px #197ec2,0 6px #20084e
+}
+.tvChoices button:first-child{grid-column:1/-1}
+.tvChoices button small{font-size:12px}
+.tvStatus{
+ background:#25034385;padding:11px;border:1px solid #b88afe63;
+ border-radius:16px;font-size:16px;color:#a7fffe;line-height:1.2;
+ margin-top:13px;font-weight:800;text-wrap:balance
+}
+.tvPins{display:flex;flex-direction:column;gap:11px}
+#tvSetup small{color:#f0dfff;text-wrap:balance}
+#tvSetup .tvChoices button[aria-pressed=true] small{color:inherit}
+#tvSetup .tvDone{margin-top:13px;width:100%}
+#tvSetup h2{margin:0 0 10px}
+#dialog:has(#tvSetup){max-height:92dvh;padding:clamp(13px,2.5dvh,24px)}
+@media(max-height:620px){
+ .tvModes,.tvChoices{margin:8px 0 11px;gap:6px}
+ .tvStatus{padding:7px;margin-top:9px;font-size:14px}
+ .tvModes button,.tvChoices button{min-height:40px}
+}
+.display.room #code[data-display]:after{
+ content:attr(data-display);display:block;letter-spacing:.015em;border-radius:50px;
+ margin-top:5px;padding:4px 7px;color:#290953;background:linear-gradient(#99ffff,#39d8eb);
+ font-size:.64em;line-height:1.1;font-style:normal;font-weight:1000;text-align:center
+}
+.display.waitingScreen #code[data-display]:after{font-size:.6em}
+
+.tvSheet .primary small{text-transform:none;font-style:normal;font-size:14px;letter-spacing:normal}
+.tvSheet .pinDigits{padding:12px 10px;display:grid;grid-template-columns:2fr 3fr;gap:6px;border-radius:19px;background:#26084ebd;border:2px solid #c197ef88;margin-bottom:8px}
+.pinDigits span{font-size:15px;color:#e7daff}
+.pinDigits b{display:block;font-size:clamp(24px,6.95vw,33px);font-weight:1000;letter-spacing:.06em;color:#ffea5c;font-variant-numeric:tabular-nums}
+.pinDigits span+span{border-left:1px solid #b188c9}
+.tvSheet form input{font-weight:850;letter-spacing:.06em;font-size:19px}
+#tvForm [name=room]{text-transform:uppercase}
+#tvForm .row{margin-top:10px}
+#tvForm .row button{flex:1;padding-inline:6px}
+.waitingScreen #hint,.waitingScreen #world,.waitingScreen #gates{display:none}
+#screenId:before{content:"Room ";letter-spacing:0;color:white}
+#screenSound{white-space:nowrap}
+#screenSound:focus-visible,#goFull:focus-visible{outline-offset:3px}
+#sky:has(+main #welcomeScreen:not([hidden])){filter:saturate(1.2) brightness(.8)}
+.tvSheet b{font-weight:950}
+#screenId:before{font-size:.88em}
+#tvHub button{white-space:nowrap}
+#welcomeScreen{position:absolute;left:10%;top:49%;transform:translateY(-50%);width:42%;text-shadow:0 4px 2px #330650;pointer-events:none}
+#welcomeScreen strong{font-style:italic;font-size:clamp(46px,min(7.3vw,12.9vh),172px);font-weight:1000;letter-spacing:-.065em;line-height:.98;paint-order:stroke fill;-webkit-text-stroke:.14em #390e6e;text-shadow:0 .11em #390e6e;color:#fff477}
+#welcomeScreen p{margin:1.25em 0 0;font-size:clamp(20px,min(2.35vw,4.5vh),55px);font-weight:850;line-height:1.23;max-width:21em;text-wrap:balance}
+.waitingScreen.display #invite{position:absolute;right:11%;top:49%;transform:translateY(-50%) rotate(2deg);flex-direction:column;padding:clamp(10px,2vw,28px);font-size:clamp(16px,2vw,42px)}
+.waitingScreen.display #qr{width:min(30vw,48dvh);image-rendering:pixelated}
+@media(max-aspect-ratio:1/1){
+ .display #tvHub{bottom:2.2%;left:2%;padding:3px 4px 3px 7px;font-size:12px}
+ #screenId:before{content:''}
+ .display #tvHub button{padding-inline:.55em;font-size:11px}
+ .display:not(.room) #tvHub{display:none}
+ .display.room #bar .pill{font-size:12px}
+ .display.room #tvHub{max-width:70%;flex-wrap:wrap;gap:4px}
+ .display.room #bar{justify-content:flex-end;width:28%;right:2%;left:auto}
+ .display.room #bar .pill{display:none}
+ #welcomeScreen{left:4%;width:92%;top:20%;text-align:center}
+ #welcomeScreen strong{font-size:clamp(29px,7vw,57px)}
+ #welcomeScreen br{display:none}
+ #welcomeScreen p{max-width:none;font-size:clamp(14px,3.9vw,22px);margin-top:.7em}
+ .waitingScreen.display #invite{top:58%;right:50%;transform:translate(50%,-50%);padding:14px}
+ .waitingScreen.display #qr{width:min(63vw,36dvh)}
+}
+#goCue{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-6deg);color:#fff849;pointer-events:none;z-index:4;font-size:clamp(52px,min(16vw,13dvh),175px);letter-spacing:-.065em;font-style:italic;font-weight:1000;paint-order:stroke fill;-webkit-text-stroke:.14em #400c68;text-shadow:0 .13em #370835,0 .06em #fc6d16;animation:goCue .61s cubic-bezier(.21,.81,.36,1) both}
+@keyframes goCue{0%{opacity:0;transform:translate(-50%,-50%) rotate(10deg) scale(.4)}30%{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1.17)}60%{opacity:1;transform:translate(-50%,-60%) rotate(-6deg)}100%{opacity:0;transform:translate(-50%,-116%) rotate(-4deg) scale(.88)}}
+@media(prefers-reduced-motion:reduce){#goCue{animation:none;opacity:.83}}
+#panel .rise{color:#83ffde;font-size:.85em;font-weight:1000;white-space:nowrap}
+#panel .totalRow .rise{display:inline;margin-left:.3em}
+#panel .totalRow em{white-space:nowrap}
+#panel .totalRow>span{min-width:0}
+#dialog .tvSheet a{min-height:48px;padding:12px}
+#playHere{position:absolute;z-index:7;bottom:max(16px,2.4%);left:50%;transform:translateX(-50%);min-height:46px;white-space:nowrap;font-size:clamp(16px,1.65vw,24px);padding:.56em 1.25em;pointer-events:auto}
+@media(max-width:1000px),(max-aspect-ratio:1/1){
+ #playHere{bottom:max(69px,11%);font-size:16px}
+ .display.room:has(#playHere:not([hidden])) #hint{bottom:max(133px,22%)}
+ .waitingScreen.display:has(#playHere:not([hidden])) #invite{top:52%}
+ .waitingScreen.display:has(#playHere:not([hidden])) #qr{width:min(55vw,30dvh)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #playHere{bottom:2%;left:65%;min-height:40px;font-size:14px}
+ .display.room:has(#playHere:not([hidden])) #hint{bottom:17%}
+}
+@media(max-width:370px){
+ .display.room #tvHub #screenId{display:none}
+ .display.room #tvHub{padding-left:4px}
+}
+@media(max-height:710px){
+ #dialog:has(.tvStart){padding:12px 10px}
+ #dialog .tvStart .displayIcon{display:none}
+ #dialog .tvStart :is(h2,p,.stack){margin:4px 0 12px}
+ #dialog .tvStart .stack{gap:10px}
+ #dialog .tvStart .stack button{padding:.45em .35em;min-height:43px}
+}
+@media(max-height:700px) and (orientation:portrait){
+ .waitingScreen.display:has(#playHere:not([hidden])) #welcomeScreen{top:15%}
+ .waitingScreen.display:has(#playHere:not([hidden])) #invite{top:51%;padding:8px;font-size:14px}
+ .waitingScreen.display:has(#playHere:not([hidden])) #qr{width:min(52vw,26dvh)}
+}

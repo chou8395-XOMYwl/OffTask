@@ -1,0 +1,83 @@
+/* The TV and each phone share a clock. The studio below the controls uses
+   whatever room is left, so the launch button always stays in easy reach. */
+.social.studio #panel:has(#jetDeck,.jetResults){width:min(94%,670px);padding:clamp(10px,1.9dvh,20px);overflow-x:hidden}
+.social.studio.display #panel:has(#jetDeck,.jetResults){width:min(92%,1180px)}
+#jetDeck,.jetResults{font-size:clamp(16px,2.5dvh,28px);line-height:1.15;font-weight:900;text-align:center;color:white}
+.jetCrew,.jetResult span,.jetLine span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.jetCrew{color:#c1ffff}
+.jetBench{display:grid;grid-template-columns:minmax(0,1fr) min(25vw,16dvh,148px) minmax(0,1fr);align-items:center;gap:5px;margin:6px auto 0}
+#jetDeck .jetSwap{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.1em;min-width:0}
+.jetHull{align-self:center;transform-origin:bottom center}
+.jetHull svg,.jetLine svg,.jetResult svg{display:block;width:100%;filter:drop-shadow(0 3px 0 #1c163b66)}
+#jetDeck .jetSwap,#jetDeck .jetLaunch{touch-action:manipulation;min-height:46px;font-weight:950;line-height:1.12;padding:.45em .2em;text-align:center;border:2px solid #aeebff;border-radius:16px}
+#jetDeck .jetSwap{font-size:1em;color:white;background:linear-gradient(#2179ae,#114676);box-shadow:0 4px #081339}
+#jetDeck .jetSwap small{display:block;color:#aaf3ff;font-size:max(14px,.65em)}
+#jetDeck .jetSwap:disabled{opacity:.72;filter:none;transform:none}
+.jetStatus{font-size:1.22em;margin:.3em auto .38em;min-height:1.15em}
+.jetRail{position:relative;border:3px solid white;border-radius:12px;height:clamp(34px,5.8dvh,54px);margin:0 auto .79em;display:flex;align-items:center;box-shadow:0 4px #101941;background:linear-gradient(#fff4,transparent 50%,#17074c33),linear-gradient(90deg,#28e4d1,#83f18a 70.83%,#ffe126 70.83%,#ffca19 85%,#ef2852 85%)}
+.jetRail span,.jetRail b{position:absolute;color:#092248;font-size:max(14px,.7em);text-shadow:none}
+.jetRail span{left:25%}
+.jetRail b{left:77.9%;transform:translateX(-50%)}
+.jetRail i{position:absolute;top:-24%;bottom:-24%;width:10px;transform:translateX(-50%);background:white;border:3px solid #141034;border-radius:7px;box-shadow:0 2px 5px #08123170}
+#jetDeck .jetLaunch{display:block;width:100%;font-size:1.3em;min-height:clamp(52px,8dvh,76px);box-shadow:0 5px #091343;background:linear-gradient(#159ad6,#1c4fcc);color:white}
+#jetDeck .jetLaunch:disabled{color:#c8e8ff;opacity:1;filter:none;background:#192955;transform:none}
+#jetDeck.jetGold .jetLaunch:enabled{color:#321526;background:linear-gradient(#fff784,#ffc821);border-color:white}
+.jetGold .jetStatus{color:#fff371}
+.jetBoom .jetStatus{color:#ffb6a5}
+.jetNote,.jetResults>small{display:block;font-size:max(.82em,14px);margin-top:.82em;color:#d8efff}
+.jetLine{display:flex;justify-content:center;gap:.2em;margin:.5em auto .16em}
+.jetLine div{width:min(100%,7.7em);overflow:hidden;box-sizing:border-box;color:var(--tag);border-bottom:3px solid var(--tag)}
+.jetLine i{display:grid;place-items:center;font-size:1.3em;height:1.52em;line-height:1;font-style:normal}
+.jetLine svg{width:auto;height:1.5em}
+.jetLine span{display:block;font-size:max(.69em,14px);margin-bottom:.2em}
+.jetRows{display:grid;gap:6px;grid-template-columns:repeat(var(--jet-cols),minmax(0,1fr));margin:.6em auto 0}
+.jetResult{min-width:0;display:flex;align-items:center;gap:4px;background:#0418398f;border-radius:13px;padding:.25em .45em;border:2px solid transparent}
+.jetResult span{flex:1;text-align:left;font-size:max(.85em,14px)}
+.jetResult svg,.jetResult b{width:2.05em;flex-shrink:0}
+.jetResult small{display:block;font-size:max(.73em,13px);margin-top:.15em;color:#97f3ff}
+.jetResult.mine{border-color:#ffd84a}
+.jetResult strong{color:#ebff91}
+.jetResult.blown strong,.jetResult.blown small{color:#ff9b8a}
+@media(max-width:610px){
+ .jetRows{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .jetResult{padding:.25em .15em}
+ .jetResult svg,.jetResult b{width:1.75em}
+}
+@media(max-height:480px){
+ .social.studio #panel:has(#jetDeck){padding:8px}
+ #jetDeck{font-size:16px;display:grid;grid-template-columns:1fr 1fr;gap:7px;align-items:center}
+ .jetBench,.jetRail,.jetStatus,.jetNote,.jetLine{margin:0}
+ .jetBench{grid-row:2 / 4;grid-column:1}
+ .jetLine{grid-column:1/-1}
+ #jetDeck .jetSwap small{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #jetDeck.jetGold .jetHull{animation:jetRev .11s ease-in-out alternate infinite}
+ #jetDeck.takeoff .jetHull{animation:jetLift .74s ease-out both}
+ #jetDeck.jetBoom .jetHull{animation:jetBlast .43s ease-out both}
+ .jetResult svg,.jetLine .fired i{animation:jetFly .56s ease-out both}
+}
+@keyframes jetRev{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes jetLift{0%{transform:translateY(0)}60%{transform:translateY(-55%) rotate(13deg)}100%{transform:translateY(-14%)}}
+@keyframes jetBlast{25%{filter:sepia(1) saturate(7);scale:1.12}100%{transform:rotate(-52deg);filter:grayscale(.8)}}
+@keyframes jetFly{from{transform:translateY(58%) scale(.66)}65%{transform:translateY(-9%)}to{transform:translateY(0)}}
+
+.jetResult .jetTiming{display:block;position:relative;margin:.37em .34em .14em;height:.52em;background:#191134;border-radius:1em;overflow:visible}
+.jetTiming u,.jetTiming i{display:block;position:absolute;border-radius:1em}
+.jetTiming u{background:#48d7c8;height:100%}
+.jetTiming i{top:50%;height:.62em;aspect-ratio:1;background:white;box-shadow:0 0 0 2px #1f104f;transform:translate(-50%,-50%)}
+.jetTiming i.pilot{height:.78em;z-index:1;background:#ffca38}
+.jetRail u{position:absolute;top:-7px;bottom:-7px;box-sizing:border-box;border:3px solid #23104b;border-radius:8px;box-shadow:0 0 0 2px #dcfffc,0 0 15px #64ffff;pointer-events:none}
+.jetRail u.missed{opacity:.35;box-shadow:none}
+.jetRail u:before{content:"";position:absolute;top:-2px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#23104b}
+
+.jetLine b{display:block;margin:0 .05em .22em;padding:.12em 0 .18em;border-radius:.45em;
+ background:#0b193e;color:var(--tag);font-size:clamp(14px,1.75dvh,24px);line-height:1.1}
+.jetLine .jetCall b{color:#291242;background:#ffde38}
+.jetLine .jetSync b{color:#102453;background:#73ffd6}
+/* TV mode on smaller mirrored displays needs room for every team's call. */
+@media(max-width:1040px){
+ .jetLine{flex-wrap:wrap}
+ .jetLine div{flex:1 1 72px;max-width:7.7em}
+ .jetLine b{font-size:14px}
+}

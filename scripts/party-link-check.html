@@ -1,0 +1,110 @@
+<!doctype html><meta charset="utf-8"><title>OffTask controller test</title>
+<style>body{font:18px system-ui;background:#21113e;color:#faf6ff;padding:30px}output{display:block;color:#98f8dc;margin:1em 0}button{font:inherit;padding:.5em 1em}pre{font:15px system-ui}</style>
+<h1>Controller to TV</h1>
+<p>Local test with two browser peers, a room and a shared display. The test holds back room writes until movement appears on the display.</p>
+<button id="start">Run preview test</button><button id="room">Test server fallback</button><output>Ready</output><pre></pre>
+<script src="/party-core.js"></script><script src="/party-world.js"></script>
+<script src="/party-motion.js"></script><script src="/party-traffic.js"></script><script src="/party-link.js"></script><script src="/party-feedback.js"></script>
+<script>
+const report=document.querySelector('output'),log=document.querySelector('pre'),start=document.querySelector('button');
+const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+const fallback=document.querySelector('#room');
+start.onclick=()=>run(false);fallback.onclick=()=>run(true);
+async function run(server){
+ fallback.disabled=start.disabled=true;log.textContent='';report.textContent='Connecting…';
+ let code='',motion=PartyCore.motion(),keys=[crypto.randomUUID(),crypto.randomUUID()],peers=[];
+ async function call(i,action,args={}){
+  const res=await fetch('/api/party',{method:'POST',headers:{'content-type':'application/json'},
+   body:JSON.stringify({code,key:keys[i],action,...args})});
+  const value=await res.json();
+  if(!res.ok){log.textContent+=value.error+'\n';throw Error(value.error)}
+  if(action==='link')log.textContent+=args.type+' accepted\n';
+  return value
+ }
+ try{
+  if(!globalThis.RTCPeerConnection)log.textContent+='WebRTC not available\n';
+  else if(!server){
+   const probe=new RTCPeerConnection({iceServers:[]});probe.createDataChannel('test',{ordered:false,maxRetransmits:0});
+   let count=0;
+   probe.onicecandidate=e=>{
+    if(e.candidate)count++;
+    else {log.textContent+='Local candidates gathered '+count+'\n';probe.close()}
+   };
+   await probe.setLocalDescription(await probe.createOffer())
+  }
+  code=(await call(0,'create',{tv:true})).code;
+  await call(1,'join',{name:'Test',char:1});
+  let last=0,delivered=0;
+  const receiver={remote(...args){delivered=args[0];motion.remote(...args)}};
+  peers=keys.map((_,i)=>PartyFeedback.create({send:args=>call(i,'link',args),clock:Date.now,getMotion:()=>receiver}));
+  async function update(){
+   const [tv,phone]=await Promise.all([call(0,'poll'),call(1,'poll')]);
+   if(server){delete tv.link;delete phone.link}
+   motion.accept(tv,Date.now(),0,false);peers[0].update(tv);peers[1].update(phone);
+   last=Date.now();return tv.world
+  }
+  const deadline=Date.now()+11000;
+  let w=await update();
+  const match=(await call(1,'poll')).link;
+  log.textContent+='Assigned screens '+(match?.peers?.length||0)+'\n';
+  for(let seq=1;!server&&seq<=30&&!delivered&&Date.now()<deadline;seq++){
+   await new Promise(r=>setTimeout(r,160));
+   w=await update();peers[1].push(seq,[0,0]);
+   await frame()
+  }
+  if(!delivered){
+   log.textContent+='Using room fallback\n';
+   const net=PartyCore.traffic.create(),results=[];
+   let tv=await call(0,'poll');
+   for(let j=0;j<12;j++){
+    const prev=Date.now(),seq=j+40,dir=j%2?-1:1;
+    net.begin(false,prev);
+    tv=await call(0,'poll');net.end(false);net.sample(Date.now()-prev);
+    motion.accept(tv,Date.now(),Date.now()-prev,false);
+    const at=Date.now();
+    const sent=call(1,'drive',{phase:'lobby',seq,vector:[dir,0],skill:j?'':'punch'});
+    do{
+     await new Promise(resolve=>setTimeout(resolve,net.delay(tv,Date.now(),420)));
+     const began=Date.now();net.begin(false,began);
+     tv=await call(0,'poll');net.end(false);net.sample(Date.now()-began);
+     motion.accept(tv,Date.now(),Date.now()-began,false);
+    }while(tv.world.b[0].seq!==seq&&Date.now()-at<1500);
+    await sent;
+    if(tv.world.b[0].seq!==seq||!j&&!tv.world.b[0].moves?.punch)throw Error('Missing input');
+    const x=motion.frame(Date.now())[0].x;
+    do{await frame()}while((motion.frame(Date.now())[0].x-x)*dir<=0&&Date.now()-at<500);
+    if((motion.frame(Date.now())[0].x-x)*dir<=0)throw Error("Missing visible direction change");
+    results.push(Date.now()-at)
+   }
+   log.textContent+='Next movement frames (ms) '+results.join(', ')+'\n';
+   report.textContent='Passed 12 server-only turns and punch.';return
+  }
+  log.textContent+='Preview path '+peers[1].transport+'\n';
+  const origin=w.b[0].x,results=[],wire=[];
+  for(let j=0;j<12;j++){
+   if(Date.now()-last>350)w=await update();
+   const at=Date.now(),before=motion.frame(at)[0].x,dir=j%2?-1:1;
+   delivered=0;peers[1].push(50+j,[dir,0],!j?'punch':'');
+   let x=before;
+   do{
+    await frame();
+    const time=Date.now(),body=motion.frame(time);
+    const view=peers[0].draw({...w,b:w.b.map((p,i)=>({...p,...body[i]}))},time);
+    x=view.b[0].x;
+    if(!j&&delivered&&!view.b[0].moves?.punch)throw Error('Missing action cue');
+   }while((!delivered||(x-before)*dir<=0)&&Date.now()-at<500);
+   if(!delivered||(x-before)*dir<=0)throw Error('Movement missing');
+   wire.push(delivered-at);results.push(Date.now()-at);
+   await new Promise(r=>setTimeout(r,52))
+  }
+  if((await call(0,'poll')).world.b[0].x!==origin)throw Error('Unexpected persistent motion');
+  log.textContent+='Direct delivery (ms) '+wire.join(', ')+'\nFirst movement frame (ms) '+results.join(', ')+'\n';
+  report.textContent='Passed 12 directions and action preview, room state intact.'
+ }catch(e){report.textContent=e.message}
+ finally{
+  for(const peer of peers)peer.close();
+  if(code)await Promise.allSettled(keys.map((_,i)=>call(i,'leave')));
+  fallback.disabled=start.disabled=false
+ }
+};
+</script>

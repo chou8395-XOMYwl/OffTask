@@ -1,0 +1,74 @@
+/* One viewport for play, including Safari's changing browser chrome. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+main{height:100svh;height:100dvh;display:flex;flex-direction:column;gap:6px;padding:max(6px,var(--arc-safe-top,env(safe-area-inset-top))) 8px max(6px,var(--arc-safe-bottom,env(safe-area-inset-bottom)));overflow:hidden}
+main>header{flex:none;margin:0}header small{display:none}
+main>nav{flex:none;padding:0}nav button{min-height:36px;padding:5px 3px}
+.club-context{padding:0 3px;font-size:10px}
+#round-panel{flex:none;padding:0;position:relative}
+.round-strip button{min-height:32px;padding:5px 8px}.round-strip b{font-size:19px}
+#round-panel h2{font-size:15px;margin:2px 0}#challenge-info{font-size:12px;margin:0;line-height:1.3}
+#practice-state{display:none}
+#shot-setup{padding:3px 8px;margin:4px 0 0}
+#shot-setup[open]{position:absolute;left:0;right:0;top:30px;z-index:5;background:#0c2530;box-shadow:0 8px 24px #0009;max-height:55dvh;overflow:auto;padding:10px}
+main>.readout{flex:none;margin:0;gap:5px}main>.readout>div{padding:3px}main>.readout b{font-size:22px;margin:0}main>.readout small{font-size:10px}
+.play{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:14px}
+.play canvas{flex:1;min-height:0;height:0;width:100%;aspect-ratio:auto;object-fit:contain}
+#hint{flex:none;font-size:11px;min-height:0;padding:5px 8px;line-height:1.25}
+main>.actions{flex:none;margin:0;gap:6px}main>.actions button{min-height:40px;padding:7px}
+#shot-result{flex:none;margin:0;padding:4px 8px;font-size:12px;line-height:1.3}
+#post-status{flex:none;margin:0;font-size:11px;line-height:1.2}#post-status:empty{display:none}
+.details-button{flex:none;min-height:30px;padding:3px;font-size:12px;background:transparent;border:0;color:#afd8d4}
+#post-retry{flex:none;min-height:30px;padding:4px}
+dialog{overscroll-behavior:contain}#shot-details-dialog .telemetry{margin:12px 0}#shot-details-dialog>button{float:right}
+@media(max-height:560px){#round-panel h2,.club-context{display:none}header strong{font-size:17px}main{gap:3px}main>.readout b{font-size:18px}#hint{font-size:10px;padding:3px}.details-button{min-height:26px}main>.actions button{min-height:34px}}
+
+.split-views{flex:1;min-height:0;display:flex;flex-direction:column}.play .split-views canvas{flex:none;min-height:0;width:100%;object-fit:contain}#course-view{height:38%;background:#143a35;border-bottom:1px solid #40887e}#golf{height:62%;background:#0a2431}
+
+.play #swing-pad{flex:0 0 96px;height:96px;width:100%;background:#071725;border-top:1px solid #3b706c;touch-action:none}#face-review{flex:none;min-height:39px;padding:4px 10px;background:#0c2530;display:grid;grid-template-columns:1fr 2fr;gap:2px 8px;font-size:10px;color:#b9dcd5}#face-label{font-weight:800;letter-spacing:1px}.face-scale{display:flex;align-items:center;gap:6px;grid-row:1/3;grid-column:2}.face-bar{position:relative;flex:1;height:16px;background:linear-gradient(90deg,#ac6c60,#c6d8d1 35%,#d9e8e0 65%,#ac6c60);border:1px solid #e3efe7;border-radius:4px}.face-center{position:absolute;left:44%;width:12%;height:100%;background:#7bf2a9}#face-marker{position:absolute;top:50%;width:9px;height:9px;transform:translate(-50%,-50%);background:#ffdf80;border:2px solid #172c39;border-radius:50%}#face-contact{font-size:10px;color:#e5f5d7}#golf{pointer-events:none}@media(max-height:650px){.play #swing-pad{flex-basis:84px;height:84px}#face-review{min-height:34px}}
+
+#golf{pointer-events:auto;touch-action:none}.play #swing-pad{display:none}#course-view{height:30%}#golf{height:70%}#face-review{min-height:30px}
+
+/* Immersive phone play: edge-to-edge scenes and a compact HUD. */
+main{position:relative;max-width:900px;padding:var(--arc-safe-top,env(safe-area-inset-top)) 0 var(--arc-safe-bottom,env(safe-area-inset-bottom));gap:0;background:#102731}
+main>header{height:42px;padding:0 12px;gap:8px;background:#0c2029}header strong{font-size:17px;letter-spacing:1px}#golf-menu-open{min-height:34px;padding:5px 12px;font-size:13px}header .arc-link{font-size:13px;min-height:38px;display:flex;align-items:center}
+#round-panel{height:40px;padding:0 12px;background:#203e52;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}.round-strip{display:contents}.round-strip span{grid-column:1;grid-row:1;font-size:12px}.round-strip b{grid-column:2;grid-row:1;font-size:20px}#challenge-info{grid-column:1;grid-row:2;font-size:12px;line-height:1;margin-top:-5px}#round-panel h2{display:none}
+main>.readout{height:34px;display:flex;justify-content:space-around;align-items:center;background:#142e3d;gap:0;padding:0 8px}main>.readout>div,main>.readout>div:nth-child(3){padding:0;border:0;background:none;display:flex;align-items:center;gap:5px;border-radius:0}main>.readout small{font-size:9px;letter-spacing:.4px}main>.readout b{font-size:16px;line-height:1}
+.play{position:relative;border:0!important;border-radius:0;box-shadow:none;flex:1;min-height:0}.split-views{height:100%}#course-view{height:35%;border-bottom:1px solid #77aa9870}#golf{height:65%;object-fit:fill}.play .split-views canvas{object-fit:fill}
+#hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0}
+main>.next-shot-actions{position:absolute;right:12px;bottom:max(14px,var(--arc-safe-bottom,env(safe-area-inset-bottom)));z-index:3;margin:0;display:none}body[data-stage=result] main>.next-shot-actions{display:flex}main>.next-shot-actions button{min-height:42px;min-width:125px;padding:8px 18px;box-shadow:0 3px 20px #0006}
+#shot-result{position:absolute;left:12px;right:150px;bottom:max(18px,var(--arc-safe-bottom,env(safe-area-inset-bottom)));z-index:2;background:#0b2634ed;border:1px solid #70bbaa;font-size:13px;padding:8px}
+#golf-menu{width:min(440px,calc(100% - 24px));padding:18px}.menu-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.menu-heading h2{font-size:22px;margin:0}#golf-menu-items{display:flex;flex-direction:column;gap:12px;margin-top:18px}#golf-menu-items>button{min-height:44px;font-size:15px}#golf-menu-items .details-button{border:1px solid #36505e;background:#101e2c}#golf-menu #shot-setup,#golf-menu #shot-setup[open]{position:static;margin:0;padding:10px;box-shadow:none;max-height:none}#golf-menu #shot-setup summary{font-size:15px}#golf-menu #post-status{font-size:13px}#shot-details-dialog #face-review{border-radius:8px;margin:12px 0;padding:10px;min-height:44px}
+@media(max-height:600px){main>header{height:36px}#round-panel{height:36px}main>.readout{height:28px}#course-view{height:30%}#golf{height:70%}}
+@media(min-width:700px) and (orientation:landscape){.split-views{flex-direction:row}#course-view,#golf{height:100%;width:50%}.play .split-views canvas{width:50%}}
+
+/* Course-first visual hierarchy, restrained controls and readable type. */
+main{background:#17372d}main>header{height:40px;background:#10251f;padding:0 14px}header strong{font-size:13px;letter-spacing:2px;font-style:normal;font-weight:650;color:#bbd0c2}header .arc-link{font-size:13px;color:#d8e6da;letter-spacing:0;font-style:normal}#golf-menu-open{border:0;border-radius:50%;width:34px;padding:0;background:#264335;color:#e5e8d7;font-size:12px}
+#round-panel{height:42px;display:grid;grid-template-columns:1fr 1.5fr 1fr;padding:0 14px;background:#254766;gap:5px}.round-strip span{grid-column:1;grid-row:1;font-size:13px;text-transform:lowercase;color:#d5e1da}.round-strip b{grid-column:3;grid-row:1;text-align:right;color:#f1f4e4;font-size:18px}#challenge-info{grid-column:2;grid-row:1;margin:0;color:#f1d87a;font-size:15px;text-align:center;line-height:1.3}
+#course-view{height:31%;border-bottom:1px solid #abc9b46b}#golf{height:69%}#shot-details-dialog>.readout{margin:15px 0}.menu-heading h2{font-weight:600}dialog{background:#142b29;border-color:#537a68;border-radius:18px}#golf-menu-items>button{background:#244437;border-color:#4c6a58;border-radius:10px}#round-start,.next-shot-actions .primary{background:#e3d282;color:#20372b}
+@media(max-height:600px){main>header{height:34px}#round-panel{height:38px}#course-view{height:31%}#golf{height:69%}}
+@media(min-width:700px) and (orientation:landscape){#course-view,#golf{height:100%}}
+body[data-stage=result] .play{padding-bottom:58px}body[data-stage=result] .split-views{height:auto}main>.next-shot-actions button{color:#20372b;font-weight:700;box-shadow:0 2px 10px #0003}#shot-result{bottom:max(16px,var(--arc-safe-bottom,env(safe-area-inset-bottom)));font-size:12px}
+
+/* Automatic shot review: course stays above; the swing panel becomes the result. */
+#shot-review{display:none;min-height:0;padding:14px 18px 10px;background:linear-gradient(150deg,#15392c,#11271f);color:#eaf1df;overflow:auto}
+body[data-stage=result] #golf{display:none}body[data-stage=result] #shot-review{display:flex;height:69%;flex-direction:column;gap:8px}
+.review-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.review-heading h2,#shot-review>h2{margin:0;font-size:26px;line-height:1.1;color:#efda81;font-weight:750}.review-heading>span{font-size:14px;color:#c4d8c8}
+.strike-description{font-size:14px;margin:0;color:#d3e5d7;line-height:1.3}.review-face{display:flex;align-items:center;gap:10px;font-size:12px;color:#b7cebb;min-height:26px}.review-face-bar{height:14px;position:relative;flex:1;background:linear-gradient(90deg,#ac8060,#92ac86 42%,#92ac86 58%,#ac8060);border-radius:8px;border:1px solid #c5d7b17a}.review-face-bar i{position:absolute;left:44%;width:12%;height:100%;background:#badf93}.review-face-bar b{position:absolute;top:50%;transform:translate(-50%,-50%);width:12px;height:12px;background:#ffe38c;border:2px solid #16392b;border-radius:50%;box-shadow:0 0 0 2px #ffe38c77}
+.review-numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.review-numbers>div{background:#264a354d;border:1px solid #a6c7a113;border-radius:9px;padding:8px 4px;text-align:center}.review-numbers b{display:block;font-size:21px;line-height:1.2;font-variant-numeric:tabular-nums}.review-numbers span{display:block;font-size:11px;color:#abc4ad;margin-top:4px}.review-rhythm{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#b8d0bb;border-top:1px solid #84ae8633;padding-top:9px}.review-rhythm b{color:#f1e8bf}.review-tip{font-size:11px;line-height:1.4;color:#a8c1ac;margin:0}
+@media(max-height:650px){#shot-review{padding:10px 14px}body[data-stage=result] #shot-review{gap:5px}.review-heading h2{font-size:23px}.review-numbers>div{padding:5px 3px}.review-numbers b{font-size:18px}.review-tip{font-size:10px}.review-rhythm{padding-top:5px}}
+@media(min-width:700px) and (orientation:landscape){body[data-stage=result] #shot-review{height:100%;width:50%}}
+main>.next-shot-actions button.primary{color:#20372b}.review-numbers b{font-size:23px}.review-numbers span{font-size:12px}
+
+/* Reference sequence: impact verdict, full-view flight, then a review sheet. */
+#impact-banner{display:none;position:absolute;top:32%;left:20px;right:20px;text-align:center;pointer-events:none;z-index:4;text-shadow:0 2px 5px #10251f;background:#10251fba;border-radius:14px;padding:10px}
+body[data-contact=true] #impact-banner{display:block}#impact-banner b{display:block;font-size:27px;color:#f6dc73}#impact-banner span{display:block;font-size:13px;color:#e7f1de;margin-top:3px}
+body[data-stage=flight] #course-view,body[data-stage=result] #course-view{display:none}body[data-stage=flight] #golf,body[data-stage=result] #golf{display:block;width:100%;height:100%}body[data-stage=result] .play{padding-bottom:0}body[data-stage=result] .split-views{height:100%}
+body[data-stage=result] #shot-review{position:absolute;left:0;right:0;bottom:0;height:auto;max-height:76%;width:100%;padding:14px 16px 78px;border-radius:20px 20px 0 0;background:#102a20f5;border-top:1px solid #bad8a63b;box-shadow:0 -10px 35px #071c1d44;gap:6px}
+.review-numbers{grid-template-columns:repeat(4,1fr);gap:5px}.review-numbers b{font-size:19px}.review-numbers span{font-size:10px}.review-numbers>div{padding:6px 2px}.review-face{min-height:22px}.review-delivery{display:flex;align-items:center;gap:12px}.review-delivery svg{width:78px;height:75px;flex:none}.rhythm-visual{flex:1;display:flex;flex-direction:column;gap:5px}.rhythm-visual>b{font-size:15px;font-weight:600}.rhythm-visual>span,.rhythm-visual>small{font-size:10px;color:#acc5af}.rhythm-track{height:10px;border-radius:8px;overflow:hidden;background:#7de1be}.rhythm-track i{display:block;height:100%;background:#e8d57b}.review-rhythm{padding-top:5px}
+body[data-stage=result] .next-shot-actions{z-index:6;left:16px;right:16px;bottom:max(12px,var(--arc-safe-bottom,env(safe-area-inset-bottom)))}body[data-stage=result] .next-shot-actions button{width:100%;min-height:43px}#shot-result{z-index:7;left:16px;right:16px;bottom:59px;padding:0;background:none;border:0;text-align:center;font-size:12px}
+@media(max-height:650px){body[data-stage=result] #shot-review{max-height:85%;padding-top:10px;gap:4px}.review-delivery svg{width:60px;height:58px}.review-heading h2{font-size:22px}.review-tip{font-size:10px}}
+
+body[data-round-complete=true] .next-shot-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}#round-finish{grid-column:1/-1;font-size:17px;font-style:normal;letter-spacing:0;font-weight:700;color:#efe1a2;text-align:center;padding:5px 0}#round-games{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #92b69b;border-radius:12px;background:#234737;color:#ecf1df;text-decoration:none;font-size:14px;font-weight:650}
+body[data-round-complete=true] #shot-review{padding-bottom:126px}body[data-round-complete=true] #shot-result{bottom:98px}body[data-round-complete=true] #challenge-info{font-size:11px;line-height:1.2}body[data-round-complete=true] .round-strip span{font-size:11px}
+body[data-round-complete=true][data-stage=result] main>.next-shot-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#golf-ranking-kind{display:block;width:100%;margin:12px 0;padding:12px;font-size:15px;border-radius:10px;background:#203f32;border-color:#81aa8d}#golf-leader-note{font-size:13px;color:#bdd0bc;line-height:1.5}#golf-leader-list li{align-items:center;font-size:14px}#golf-leader-list b{white-space:nowrap;font-size:13px;color:#ebdb95}

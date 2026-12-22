@@ -1,0 +1,1 @@
+CREATE TABLE google_accounts (firebase_uid TEXT PRIMARY KEY NOT NULL, player_id TEXT NOT NULL UNIQUE REFERENCES players(id), username TEXT NOT NULL COLLATE NOCASE UNIQUE, created_at INTEGER NOT NULL);

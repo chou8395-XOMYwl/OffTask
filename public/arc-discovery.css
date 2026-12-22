@@ -1,0 +1,156 @@
+/* A quiet, compact front door to the neon arcade. */
+body.discovery{background:radial-gradient(ellipse at 20% 0,#142b42,transparent 50%),#080d18;color:#f0f4f8;font-family:system-ui,-apple-system,sans-serif}
+.discovery #hub{width:100%;max-width:1080px;padding:20px 24px 40px;margin:auto}.discovery .hub-nav{margin-bottom:18px;padding:0;min-height:40px}.discovery .brand{font-size:23px;letter-spacing:-1px;text-shadow:none}.discovery .nav-note{font-size:11px;letter-spacing:1.4px;color:#96aabd}.discovery .hub-kicker{font-size:11px;letter-spacing:1.8px;color:#9fdcdd}.discovery .collection-back{font-size:14px;margin:0 0 18px;min-height:32px;display:inline-flex;align-items:center}
+.discovery .hub-hero{display:block;padding:25px 0 28px;margin:0}.discovery .hub-hero h1{font:750 clamp(34px,5.4vw,58px)/1.03 system-ui;letter-spacing:-2px;text-shadow:none;margin:12px 0}.discovery .hub-hero h1 span{color:#94e7dc;text-shadow:none}.discovery .hub-hero p{font-size:16px;line-height:1.5;color:#acbdcb;margin:12px 0 0;max-width:none}
+.discovery .portal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 24px}.discovery .portal-card{min-height:0;padding:18px;border-radius:20px;border:1px solid #344252;background:linear-gradient(145deg,#172333,#0f1825);overflow:hidden;display:flex;flex-direction:column;box-shadow:none;transform:none}.discovery .portal-card:hover{border-color:#89d3cd;background:#192b39}.discovery .portal-art{height:105px;min-height:0;background:none}.discovery .portal-art svg{height:100%;width:100%}.discovery .portal-body{padding:12px 0 0}.discovery .portal-card h2{font-size:24px;line-height:1.1;margin:8px 0;letter-spacing:-.6px}.discovery .portal-card p{font-size:14px;line-height:1.45;color:#b2c5d1;margin:8px 0}.discovery .portal-card .portal-action{display:none}.discovery .portal-kicker{font-size:10px;line-height:1.4;letter-spacing:1px;color:#a7c7cd}
+.discovery .home-account{margin:0;border:0}.discovery .home-account>summary{font-size:13px;color:#b5cbd3;min-height:36px;padding:8px 0;cursor:pointer}.discovery .profile-strip{margin:12px 0;padding:0;background:none;border:0}.discovery .profile-note{display:none}.discovery .arc-account{background:#101c2b;border-color:#38485b}.discovery .account-choices{grid-template-columns:1fr 1fr}.discovery .ball-picker{margin:8px 0}
+.discovery .discovery-rankings,.discovery .discovery-rules{margin:12px 0 0;border:1px solid #2c3d4c;border-radius:14px;background:#0e1825;overflow:hidden}.discovery details>summary{cursor:pointer}.discovery .discovery-rankings>summary,.discovery .discovery-rules>summary{padding:15px 17px;font-size:14px;font-weight:650;min-height:48px}.discovery .discovery-rankings>summary span{float:right;color:#9fb5bd;font-size:12px;font-weight:400}.discovery .discovery-rules>p,.discovery .discovery-rules>a{display:block;margin:0;padding:10px 17px 18px;color:#b8cad0;font-size:14px;line-height:1.6}.discovery .hub-footer{margin:0;padding:16px;font-size:13px;line-height:1.6}.discovery .champions{border:0;background:none;border-radius:0;margin:0;padding:18px}.discovery .champion-heading h2{font-size:24px}.discovery .champion-intro,.discovery .champion-controls{font-size:14px}.discovery .champion-kicker{display:none}
+.discovery .court-grid{gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}.discovery .court-card{border-radius:17px;background:#111c2b;border-color:#344557;box-shadow:none;min-width:0}.discovery .court-art{height:100px;min-height:0;overflow:hidden;background:#132231}.discovery .court-art svg{height:100%;padding:0}.discovery .court-art .court-tag{display:none}.discovery .court-number{font-size:10px}.discovery .court-body{padding:16px}.discovery .court-heading{align-items:center;gap:8px}.discovery .court-heading h2,.discovery .court-heading h3{font-size:21px;line-height:1.2;margin:0;letter-spacing:-.5px}.discovery .court-best{font-size:9px;line-height:1.5;flex-shrink:0}.discovery .court-best b{font-size:20px}.discovery .discovery-description{font-size:14px;line-height:1.5;color:#b8cad3;margin:10px 0 14px}.discovery .card-actions{display:flex;margin:0}.discovery .card-actions>.play-court{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;padding:11px;border:0;border-radius:10px;font-size:14px;text-decoration:none;font-weight:750;box-shadow:none;background:#a9e7db;color:#132d29}.discovery .card-more{border-top:1px solid #314154;margin-top:12px;padding-top:4px}.discovery .card-more summary{font-size:13px;color:#b7c6d3;padding:10px 0;min-height:40px}.discovery .card-more .court-desc{font-size:14px;line-height:1.6;margin:8px 0}.discovery .card-more>a,.discovery .card-more>button{display:block;width:100%;margin:6px 0;min-height:44px;padding:10px;border:1px solid #425367;border-radius:9px;background:#1b293c;text-align:center;font-size:14px;color:#e1edf4;text-decoration:none}
+.discovery .golf-intro{padding:8px 0 0}.discovery .golf-intro h1{font-size:clamp(34px,5vw,52px);font-weight:750;letter-spacing:-1.8px;margin:9px 0 10px;line-height:1.1}.discovery .golf-intro>p{font-size:16px;line-height:1.5;max-width:none;margin:0 0 18px;color:#adbdc8}.discovery .golf-preferences{border:1px solid #3b554e;border-radius:14px;background:#142820;margin:0 0 20px;padding:0 14px}.discovery .golf-preferences>summary{padding:13px 0;min-height:48px;font-size:13px;list-style:none;display:flex;gap:12px;align-items:center;justify-content:space-between;color:#b9cabe}.discovery .golf-preferences summary b{display:block;color:#f4e6b6;font-size:15px;margin-top:3px}.discovery .golf-preferences>summary>span:last-child{font-size:13px;color:#d6e7d7}.discovery .golf-preferences .difficulty-picker{margin:12px 0}.discovery .golf-preferences .golf-portal-switch{margin:6px 0 16px}.discovery .golfer-choice{padding:12px;gap:12px;margin:0 0 14px;background:#192e29}.discovery .golfer-choice canvas{width:66px;height:80px}.discovery .golfer-choice h2{font-size:20px}.discovery .golfer-choice p{font-size:13px}
+.discovery .discovery-tabs{display:flex;gap:5px;padding:5px;border:1px solid #344556;border-radius:13px;background:#0b1420;margin:0 0 16px}.discovery .discovery-tabs button{flex:1;min-width:0;padding:11px 6px;min-height:44px;border:0;border-radius:9px;background:none;color:#b4c7d2;font:650 14px system-ui;cursor:pointer}.discovery .discovery-tabs button[aria-pressed=true]{color:#102a26;background:#cce6c0}.discovery .section-note{font-size:14px;color:#a9beca;margin:0 0 16px;line-height:1.5}.discovery .golf-course-list{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}.discovery .golf-course-card{display:flex;gap:10px;align-items:center;position:relative;min-width:0;text-decoration:none;border:1px solid #36594e;background:linear-gradient(130deg,#19382f,#132721);padding:20px;border-radius:18px;color:#f2f3e8;overflow:hidden}.discovery .golf-course-card:hover{border-color:#d9dea3}.discovery .course-mini-art{width:108px;flex-shrink:0;color:var(--course-accent)}.discovery .course-mini-art svg{width:100%;height:auto}.discovery .golf-course-card small{font-size:11px;color:#c6d9c6}.discovery .golf-course-card h2{margin:6px 0;font-size:24px;letter-spacing:-.7px}.discovery .golf-course-card p{font-size:14px;line-height:1.45;color:#bacec0;margin:0 0 13px}.discovery .course-enter{font-size:13px;font-weight:700;color:#f3de94}.discovery #skill-grid{margin-top:14px}.discovery .golf-practice{margin:0 0 14px;padding:22px;background:#132a25;border-color:#36584d}.discovery .golf-practice h2{font-size:27px;margin:10px 0}.discovery .golf-practice p{font-size:16px;line-height:1.5}.discovery .daily-portal-action{font-size:15px;min-height:48px;background:#e9d58d;border-radius:11px;color:#193128}.discovery .court-actions{display:grid;gap:10px}
+.discovery .brain-intro{padding:8px 0 18px}.discovery .brain-intro h1{font-size:44px;margin:8px 0 10px}.discovery .brain-intro p{font-size:15px;line-height:1.5;margin:10px 0}.discovery .brain-day{font-size:12px;padding:8px 10px}.discovery .brain-intro .brain-note{font-size:12px;color:#a1b5c5}.discovery .brain-card-status{font-size:12px;color:#c3aceb;line-height:1.4;margin:0 0 12px}.discovery .brain-card .court-art{height:80px;background:#1e2037}.discovery .brain-card .play-court{background:#d7c4ef;color:#251b37}.discovery .brain-filters button[aria-pressed=true]{background:#d7c4ef;color:#251b37}
+.discovery a:focus-visible,.discovery button:focus-visible,.discovery summary:focus-visible{outline:3px solid #80eadb;outline-offset:3px}
+@media(max-width:650px){.discovery #hub{padding:12px 16px 24px}.discovery .hub-nav{margin-bottom:4px}.discovery .hub-hero{padding:15px 0 20px}.discovery .hub-hero h1{font-size:34px;letter-spacing:-1.5px}.discovery .portal-grid{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.discovery .portal-card{padding:12px;border-radius:16px}.discovery .portal-art{height:70px}.discovery .portal-card h2{font-size:21px;margin:6px 0}.discovery .portal-card p{font-size:12px;margin:4px 0;line-height:1.35}.discovery .portal-body{padding:6px 0 0}.discovery .portal-kicker{display:none}.discovery .court-grid{grid-template-columns:1fr}.discovery .court-art{height:95px}.discovery .golf-course-list{grid-template-columns:1fr;gap:10px}.discovery .golf-course-card{padding:15px}.discovery .golf-course-card h2{font-size:23px}.discovery .golf-course-card p{margin-bottom:8px}.discovery .course-mini-art{width:90px}.discovery .golf-intro h1{font-size:34px}.discovery .discovery-rankings>summary span{display:none}.discovery .account-choices{grid-template-columns:1fr}.discovery .brain-filters button{font-size:12px;padding:10px 4px}.discovery .brain-card .court-art{display:none}.discovery .brain-intro h1{font-size:36px}}
+/* Gameplay owns its viewport; discovery rules must not alter the puzzle layout. */
+body.discovery.brain-playing #hub{padding:max(8px,var(--arc-safe-top,env(safe-area-inset-top))) 12px max(8px,var(--arc-safe-bottom,env(safe-area-inset-bottom)));max-width:720px}
+@media(max-width:350px),(max-height:650px){body.discovery.brain-playing #hub{padding:6px 8px}}
+
+.discovery .portal-card .court-tag{display:none}
+@media(max-width:650px){.discovery .golf-course-list{grid-template-columns:1fr 1fr}.discovery .golf-course-card{flex-direction:column;gap:0;align-items:stretch;padding:14px 12px}.discovery .course-mini-art{width:100%;height:58px}.discovery .course-mini-art svg{height:58px}.discovery .golf-course-card small{display:none}.discovery .golf-course-card h2{font-size:20px;margin:8px 0}.discovery .golf-course-card p{font-size:12px;line-height:1.4}.discovery .course-enter{font-size:12px}.discovery #golf-challenges .court-art{display:none}.discovery .golf-intro{padding-top:0}.discovery .golf-preferences{margin-bottom:16px}}
+@media(max-width:350px){.discovery .hub-nav{min-height:32px}.discovery .hub-hero h1{font-size:28px}.discovery .hub-hero{padding:10px 0 14px}.discovery .hub-hero p{font-size:14px;margin-top:8px}.discovery .portal-art{height:48px}.discovery .portal-card h2{font-size:19px}.discovery .portal-grid{gap:8px}.discovery .portal-card{padding:10px}.discovery .home-account>summary{min-height:30px;padding:6px 0}.discovery .hub-hero .hub-kicker{font-size:10px}}
+
+/* A dedicated first choice, followed by the same golf hub for each control. */
+.discovery #golf-choice-title{font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-1.5px;margin:12px 0}
+.discovery .golf-choice-note{color:#afc4cb;font-size:16px;line-height:1.5;margin:0 0 24px}
+.discovery .golf-control-options{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.discovery .golf-mode-choice{display:flex;align-items:center;gap:18px;padding:28px 22px;text-decoration:none;border:1px solid #3c6655;border-radius:20px;background:linear-gradient(130deg,#1b3c31,#122a24);color:#d9ecc6}
+.discovery .golf-mode-choice:nth-child(2){background:linear-gradient(130deg,#19363b,#12242e);border-color:#3d6772;color:#a9e5eb}
+.discovery .golf-mode-choice:hover{border-color:#eedda1}.discovery .golf-mode-choice svg{width:74px;flex-shrink:0}
+.discovery .golf-mode-choice h2{font-size:27px;letter-spacing:-.7px;color:#f1f6ed;margin:0 0 8px}
+.discovery .golf-mode-choice p{font-size:15px;line-height:1.4;color:#bed0cb;margin:0 0 16px}
+.discovery .golf-mode-choice span{font-size:14px;font-weight:750;color:#eedda1}
+.discovery .golf-choice-footer{font-size:13px;color:#9cb7bd;text-align:center;margin:22px 0 0}
+@media(max-width:650px){.discovery .golf-control-options{grid-template-columns:1fr;gap:12px}.discovery .golf-mode-choice{padding:20px 18px;gap:16px}.discovery .golf-mode-choice svg{width:58px}.discovery .golf-mode-choice h2{font-size:25px}.discovery .golf-choice-note{font-size:15px;margin-bottom:20px}}
+@media(max-width:350px){.discovery #golf-choice-title{font-size:30px}.discovery .golf-mode-choice{padding:16px 14px;gap:12px}.discovery .golf-mode-choice svg{width:44px}.discovery .golf-mode-choice h2{font-size:22px}.discovery .golf-mode-choice p{font-size:13px;margin-bottom:12px}}
+
+@media(max-height:650px) and (max-width:650px){.discovery.choosing-golf #hub{padding-top:8px;padding-bottom:12px}.discovery.choosing-golf .hub-nav{min-height:44px}.discovery.choosing-golf .collection-back{margin-bottom:12px}.discovery #golf-choice-title{font-size:26px;margin:8px 0}.discovery .golf-choice-note{margin-bottom:16px}.discovery .golf-mode-choice{padding:14px;gap:12px}.discovery .golf-mode-choice p{font-size:13px;margin-bottom:10px}.discovery .golf-choice-footer{margin-top:16px}}
+
+/* Golf navigation keeps rankings collapsed at the upper right. */
+.discovery .golf-hub-toolbar{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 18px;isolation:isolate;z-index:5}
+.discovery .golf-hub-toolbar .collection-back{margin:0;min-height:44px;padding:10px 14px}
+.discovery .golf-top-rankings{margin:0;border:0;background:none;overflow:visible;border-radius:0}
+.discovery .golf-top-rankings>summary{padding:10px 14px;min-height:44px;border:1px solid #42596c;border-radius:12px;background:#192a3c;color:#e5f2f7;white-space:nowrap;font-size:14px;line-height:22px}
+.discovery .golf-top-rankings[open]>summary{background:#24433c;border-color:#82bba0}
+.discovery .golf-top-rankings>#champions-mount{position:absolute;right:0;top:calc(100% + 8px);width:min(480px,100%);max-height:min(65dvh,600px);overflow:auto;overscroll-behavior:contain;border:1px solid #48675c;border-radius:16px;background:#101f25;box-shadow:0 20px 50px #0009}
+.discovery .golf-top-rankings .champions{padding:16px}.discovery .golf-top-rankings .champion-heading{gap:12px}.discovery .golf-top-rankings .champion-heading h2{font-size:22px}
+@media(max-height:650px) and (max-width:650px){.discovery.choosing-golf .golf-hub-toolbar{margin-bottom:12px}.discovery.choosing-golf .golf-hub-toolbar .collection-back{margin:0}}
+
+.discovery .golf-top-rankings .champion-intro,.discovery .golf-top-rankings .champion-controls{display:none}
+
+/* Daily events have a single home; repeatable challenges remain clearly separate. */
+.discovery .golf-daily-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 4px}
+.discovery .golf-daily-heading h2{font-size:25px;letter-spacing:-.6px;margin:0 0 4px}.discovery #golf-daily-date{margin:0;font-size:14px;color:#bed1cb}
+.discovery #golf-daily-progress{font-size:12px;color:#e0eccb;background:#244334;border:1px solid #496a51;padding:7px 10px;border-radius:20px;white-space:nowrap}
+.discovery .daily-reset-note{font-size:13px;color:#cfe3a9;margin:8px 0}.discovery .daily-attempt-note{font-size:14px;line-height:1.5;color:#b7c8ce;margin:0 0 20px}
+.discovery .golf-section-title{font-size:18px;line-height:1.3;color:#e2ebdf;margin:22px 0 12px;letter-spacing:-.2px}.discovery .golf-panel-title{font-size:25px;margin:20px 0 8px;letter-spacing:-.6px}
+.discovery #daily-skill-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.discovery .daily-skill-card{background:#142d29;border-color:#416557}.discovery .daily-skill-card .court-art{display:none}.discovery .daily-skill-card .court-body{padding:14px;height:100%;display:flex;flex-direction:column}.discovery .daily-skill-card .court-heading h3{font-size:19px;line-height:1.2}.discovery .daily-skill-card .discovery-description{font-size:14px;line-height:1.4;flex:1;margin:10px 0 14px}.discovery .daily-skill-card .card-more{margin-top:8px}.discovery .daily-skill-card .card-more summary{font-size:12px;padding:8px 0;min-height:36px}
+.discovery .event-badge,.discovery .golf-course-card small.event-badge{display:block;font-size:12px;font-weight:650;letter-spacing:.02em;color:#badca9;margin:0 0 8px}
+.discovery .daily-event-status{display:block;font-size:12px;line-height:1.35;color:#a9bdc2;margin:6px 0 0}.discovery [data-event-status=complete] .daily-event-status{color:#b9e7ad}.discovery [data-event-status=started] .daily-event-status{color:#efdc9a}
+.discovery .golf-course-card .daily-event-status{margin:0 0 8px}.discovery .golf-course-card h2{line-height:1.2}
+@media(max-width:650px){.discovery .golf-preferences>summary{padding:10px 0}.discovery .golf-preferences summary b{display:inline;margin-left:5px}.discovery .golf-daily-heading{margin-top:16px}.discovery .daily-attempt-note{margin-bottom:16px}.discovery .course-mini-art{height:42px}.discovery .course-mini-art svg{height:42px}.discovery .golf-course-card h2{font-size:19px}.discovery .golf-course-card small.event-badge{margin:6px 0}.discovery .daily-skill-card .card-more .court-desc{font-size:13px}}
+@media(max-width:350px){.discovery .daily-skill-card .court-body{padding:11px}.discovery .daily-skill-card .court-heading h3{font-size:17px}.discovery .daily-skill-card .discovery-description{font-size:13px}.discovery .daily-skill-card .card-actions>.play-court{padding:10px 4px;font-size:13px}.discovery .golf-preferences>summary{gap:8px;font-size:12px}.discovery .golf-preferences summary b{font-size:13px}.discovery .golf-preferences>summary>span:last-child{font-size:12px}}
+
+.discovery .course-theme{display:block;color:#e5d59a;font-size:12px;letter-spacing:1px;margin:7px 0}
+.discovery .golf-featured-practice{display:block;margin:22px 0 8px;padding:18px;border-radius:16px;border:1px solid #728b63;background:linear-gradient(120deg,#213f32,#13292c);text-decoration:none;color:#eef1dd}
+.discovery .golf-featured-practice strong{display:flex;justify-content:space-between;gap:12px;font-size:19px;line-height:1.3;margin:4px 0 8px}
+.discovery .golf-featured-practice>span:last-child{font-size:13px;line-height:1.5;color:#becfc0}.discovery .golf-featured-practice:focus-visible{outline:3px solid #ecda9b;outline-offset:3px}
+/* World course cards keep one clear entry per course. */
+.nine-hub-card[data-theme=orbital]{background:linear-gradient(140deg,#302d50,#172936)}.nine-hub-card[data-theme=tidal]{background:linear-gradient(140deg,#185057,#142e34)}.nine-hub-card[data-theme=redstone]{background:linear-gradient(140deg,#4c3d31,#20352e)}
+.nine-hub-card .course-mini-art{height:130px}.nine-hub-card .course-mini-art svg{height:100%;width:100%}.discovery-tabs:has([data-golf-tab=courses]){grid-template-columns:repeat(4,minmax(0,1fr))}.discovery-tabs [data-golf-tab]{min-width:0;padding-left:6px;padding-right:6px}
+@media(max-width:400px){.discovery-tabs [data-golf-tab]{font-size:13px}.nine-hub-card h2{font-size:24px}.nine-hub-card p{font-size:14px}}
+
+/* Give each collection its own color while keeping the play controls consistent. */
+.discovery .portal-card{border-color:color-mix(in srgb,var(--court-color) 30%,#112033);background:radial-gradient(ellipse at 48% 0,var(--court-glow),transparent 85%),#0f1929}
+.discovery .portal-art{width:100%;display:grid;place-items:center}
+.discovery .portal-art svg{padding:0;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.discovery .portal-art svg>path:first-child{fill:var(--court-glow)}
+.discovery .portal-art svg>ellipse,.discovery .portal-art svg>rect{fill:var(--court-glow)}
+.discovery .portal-card:hover,.discovery .portal-card:focus-visible{border-color:var(--court-color)}
+.discovery .court-number,.discovery .court-best{font-size:12px;letter-spacing:.04em}
+.discovery .court-body{display:flex;flex:1;flex-direction:column;min-width:0}
+.discovery .court-body>.discovery-description{flex:1}
+.discovery .card-more>summary{min-height:44px;font-size:14px}
+.discovery .card-more :is(.card-scores span,.card-rule){overflow-wrap:anywhere}
+.discovery .golf-intro{padding:0}
+.discovery .golf-intro h1{margin:0 0 15px}
+.discovery .golf-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start;margin-bottom:16px}
+.discovery #choose-golfer,.discovery .golf-preferences{border-radius:14px;background:#142c27;color:#f4e6b6;border:1px solid #3e6458;min-width:0;width:100%;margin:0}
+.discovery #choose-golfer{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:8px;text-align:left;padding:6px 10px;min-height:68px}
+.discovery #choose-golfer canvas{width:44px;height:auto;grid-row:1/3}
+.discovery #chosen-golfer{font-size:16px;align-self:end;line-height:1.25;margin:0;overflow-wrap:anywhere}
+.discovery #choose-golfer small,.discovery .golf-preferences>summary>span:last-child{font-size:13px;line-height:1.4;color:#c1dbd0;font-weight:500}
+.discovery #choose-golfer small{align-self:start}
+.discovery .golf-preferences{padding:0 12px}
+.discovery .golf-settings:has(.golf-preferences[open]) #golf-character-picker{grid-column:1/-1}
+.discovery .golf-preferences[open]{grid-column:1/-1}
+.discovery .golf-preferences>summary{display:flex;flex-direction:column;justify-content:center;align-items:start;gap:0;min-height:66px;padding:6px 0}
+.discovery .golf-preferences>summary>span:first-child{font-size:0}
+.discovery .golf-preferences summary b{display:block;margin:0;font-size:16px;line-height:1.25}
+.discovery .golf-preferences[open] summary{flex-direction:row;align-items:center;justify-content:space-between}
+.discovery .golf-preferences[open] summary span:first-child{font-size:14px}
+.discovery .golf-preferences :is(select,label){min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+.discovery .discovery-tabs button{padding-inline:3px}
+.discovery .brain-filters{display:grid;grid-template-columns:1fr 1.45fr 1fr 1fr}
+.discovery .golf-course-card>div:last-child{min-width:0;display:flex;flex:1;align-self:stretch;flex-direction:column;justify-content:center}
+.discovery .course-enter{margin-top:auto;font-size:14px}
+.discovery .daily-reload{padding:10px 14px;min-height:44px;background:#1b333b;border:1px solid #507374;border-radius:10px;color:#edf7ef}
+.discovery .golf-course-card h2{overflow-wrap:anywhere}
+.discovery .nine-hub-card[data-theme=orbital]{background:linear-gradient(140deg,#302d50,#172936)}
+.discovery .nine-hub-card[data-theme=tidal]{background:linear-gradient(140deg,#185057,#142e34)}
+.discovery .nine-hub-card[data-theme=redstone]{background:linear-gradient(140deg,#4c3d31,#20352e)}
+@media(max-width:700px){
+ .discovery .portal-card p{font-size:14px;margin-bottom:0}
+ .discovery .hub-hero{padding-top:8px;padding-bottom:16px}
+ .discovery .hub-hero .hub-kicker{display:none}
+ .discovery .hub-hero h1{margin-top:0}
+ .discovery .portal-card{padding:13px}
+ .discovery .portal-art{height:clamp(48px,8.5dvh,84px)}
+ .discovery .golf-course-card p{font-size:14px}
+ .discovery .nine-hub-card .course-mini-art{height:85px}
+ .discovery .nine-hub-card .course-mini-art svg{height:100%}
+ .discovery .golf-hub-toolbar{margin-bottom:14px}
+ .discovery .brain-intro{padding:0 0 10px}
+ .discovery .brain-intro .brain-note{font-size:14px}
+ .discovery .brain-intro h1{margin:0}
+ .discovery .brain-intro .hub-kicker{display:none}
+ .discovery .brain-filters button{font-size:13px}
+}
+@media(max-width:370px){
+ .discovery .golf-panel-title{font-size:20px}
+ .discovery .golf-settings{gap:6px}
+ .discovery #choose-golfer{padding-inline:5px;column-gap:3px}
+ .discovery #choose-golfer canvas{width:31px}
+ .discovery #choose-golfer small,.discovery .golf-preferences>summary>span:last-child{font-size:12px}
+ .discovery .golf-settings #chosen-golfer{font-size:14px}
+ .discovery .golf-preferences{padding-inline:8px}
+ .discovery .discovery-tabs{gap:2px;padding:3px}
+ .discovery .discovery-tabs button{padding-inline:0;font-size:13px}
+ .discovery .brain-filters button{font-size:12px}
+ .discovery #golf-nine-grid,.discovery #daily-skill-grid,.discovery #golf-courses{grid-template-columns:minmax(0,1fr)}
+ .discovery .golf-course-card{flex-direction:row;gap:10px;align-items:center}
+ .discovery .golf-course-card .course-mini-art{width:64px}
+ .discovery .court-heading{flex-wrap:wrap}
+}
+@media(max-height:650px) and (max-width:650px){
+ .discovery .hub-hero p,.discovery .portal-card p{display:none}
+ .discovery .hub-hero{padding:4px 0 12px}
+ .discovery .hub-hero h1{font-size:28px;line-height:1.1;margin:0}
+ .discovery .portal-card{padding:8px 10px}
+ .discovery .portal-card h2{font-size:18px;margin:0}
+ .discovery .portal-art{height:42px}
+ .discovery .portal-grid{gap:8px;margin-bottom:10px}
+ .discovery .golf-hub-toolbar{margin-bottom:8px}
+ .discovery .golf-intro h1{font-size:28px;margin-bottom:10px}
+}
+@media(min-width:951px){.discovery .portal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.discovery .portal-card h2{font-size:clamp(18px,2vw,21px)}}
+@media(max-width:950px){.discovery .portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

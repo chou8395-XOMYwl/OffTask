@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Party · offtask</title><meta name="theme-color" content="#341165">
+<link rel="stylesheet" href="ui-controls.css"><script src="interaction.js"></script>
+<link rel="stylesheet" href="party-sky.css"><link rel="stylesheet" href="party.css"><link rel="stylesheet" href="party-tap.css">
+<link rel="stylesheet" href="party-standings.css">
+<link rel="stylesheet" href="party-demo.css"><link rel="stylesheet" href="party-stage.css">
+<link rel="stylesheet" href="party-teams.css"><link rel="stylesheet" href="party-turf.css"><link rel="stylesheet" href="party-hide.css"><link rel="stylesheet" href="party-dodge.css">
+<link rel="stylesheet" href="party-photo.css"><link rel="stylesheet" href="party-festival.css">
+<link rel="stylesheet" href="party-screen.css">
+<link rel="stylesheet" href="party-director.css">
+<link rel="stylesheet" href="party-counter.css">
+<link rel="stylesheet" href="party-race.css">
+<link rel="stylesheet" href="party-studio.css">
+<link rel="stylesheet" href="party-duels.css">
+<link rel="stylesheet" href="party-welcome.css">
+<link rel="stylesheet" href="party-plaza.css"><link rel="stylesheet" href="party-five.css">
+<link rel="stylesheet" href="party-handset.css">
+<link rel="stylesheet" href="party-modes.css"><link rel="stylesheet" href="party-voice.css">
+<link rel="stylesheet" href="party-jets.css"><link rel="stylesheet" href="party-parcels.css">
+<link rel="stylesheet" href="party-beats.css"><link rel="stylesheet" href="party-controls.css">
+</head><body>
+<div id="sky"></div>
+<main>
+<div id="world"><canvas id="roadView" aria-label="Race course"></canvas><canvas id="stage" aria-label="Party arena"></canvas><div id="labels"></div><canvas id="guide"></canvas></div>
+<header><div id="logo" aria-label="offtask Party"><b>offtask</b><strong>PARTY</strong></div>
+<div id="quick"><a href="/" id="home">All games</a><button id="partySound" aria-label="Mute effects"></button></div>
+<button id="invite" hidden><canvas id="qr" width="225" height="225"></canvas><span><span id="inviteTag">SCAN TO JOIN</span><b id="code"></b></span></button>
+<button hidden id="tvAdd" data-do="addTV" aria-label="TV setup">TV</button>
+</header>
+<aside id="tvHub" hidden><span id="screenId"></span><button data-do="toggleScreen" id="screenSound">Sound on</button><button data-do="fullTV" id="goFull">Full screen</button></aside>
+<button id="playHere" class="gold" data-do="playHere" hidden>Host &amp; play here</button>
+<section id="welcomeScreen" hidden><strong>Get your <br>phones out!</strong><p>Scan the code and pick a character. The first player is the host.</p></section>
+<aside hidden id="returningSeat" role="status"></aside>
+<div hidden id="connection" role="status">Reconnecting… Keep this tab open</div>
+<section id="tapRace" hidden></section><div id="kartRoster" hidden aria-label="Driver numbers"></div><div id="gameHeader"><div id="hud" hidden></div><div id="leaders" hidden aria-label="Current game leaders"></div></div>
+<div id="duel" hidden></div><div id="panel" hidden></div>
+<section id="controlSeat" hidden></section><aside id="board" hidden></aside><div id="pad" hidden><span></span></div><div id="gates" hidden></div><div id="skills" hidden></div><div id="hint" hidden></div><footer id="bar"></footer>
+<section id="startCue" hidden aria-label="Game countdown">
+ <div id="startWings" hidden></div>
+ <div class="startStack">
+  <div id="startTitle"></div>
+  <div class="startMedal">
+   <span class="startRibbon" id="startRibbon">Get ready!</span>
+   <b id="startNumber" aria-live="polite" aria-atomic="true"></b>
+  </div>
+  <div id="startTip"></div>
+  <div id="startRole"></div>
+  <div id="startSelf" hidden></div>
+ </div>
+</section>
+<div id="goCue" hidden role="status"></div><div id="arenaCue" hidden></div><div id="photo"></div>
+<div id="cheers" aria-hidden="true"></div><div id="toast" role="status" hidden></div>
+<div id="voiceDock" hidden></div>
+</main>
+<dialog id="dialog"></dialog>
+<script defer src="party-three.js"></script><script defer src="party-qr.js"></script>
+<script defer src="party-core.js"></script><script defer src="party-world.js"></script><script defer src="party-beats.js"></script><script defer src="party-taps.js"></script><script defer src="party-prompts.js"></script><script defer src="party-teams.js"></script><script defer src="party-turf.js"></script><script defer src="party-hide.js"></script><script defer src="party-dodge.js"></script><script defer src="party-festival.js"></script><script defer src="party-weather.js"></script><script defer src="party-coops.js"></script><script defer src="party-ballpit.js"></script><script defer src="party-bigboss.js"></script><script defer src="party-putt.js"></script><script defer src="party-volley.js"></script><script defer src="party-cookie.js"></script><script defer src="party-feet.js"></script><script defer src="party-soup.js"></script><script defer src="party-panic.js"></script><script defer src="party-paint.js"></script>
+<script defer src="party-boxing.js"></script><script defer src="party-rope.js"></script><script defer src="party-swim.js"></script><script defer src="party-summit.js"></script><script defer src="party-buddy.js"></script><script defer src="party-road.js"></script>
+<script defer src="party-skyways.js"></script><script defer src="party-spark.js"></script><script defer src="party-rush.js"></script><script defer src="party-starlight.js"></script><script defer src="party-firefly.js"></script>
+<script defer src="party-jets.js"></script><script defer src="party-show.js"></script><script defer src="party-guide.js"></script><script defer src="party-motion.js"></script><script defer src="party-director.js"></script>
+<script defer src="party-sets.js"></script>
+<script defer src="party-scenery.js"></script>
+<script defer src="party-resort.js"></script>
+<script defer src="party-theater.js"></script><script defer src="party-studio.js"></script>
+<script defer src="party-duels.js"></script>
+<script defer src="party-bubble.js"></script><script defer src="party-cone-art.js"></script><script defer src="party-tap-art.js"></script><script defer src="party-art.js"></script><script defer src="party-karts.js"></script><script defer src="party-standings.js"></script><script defer src="party-tap-view.js"></script><script defer src="party-demo.js"></script><script defer src="party-photo.js"></script><script defer src="party-fanfare.js"></script><script defer src="party-screen.js"></script><script defer src="party-practice.js"></script><script defer src="party-five.js"></script><script defer src="party-parade.js"></script><script defer src="party-handset.js"></script><script defer src="party-modes.js"></script>
+<script defer src="party-voice-audio.js"></script><script defer src="party-voice-relay.js"></script><script defer src="party-voice-mesh.js"></script><script defer src="party-voice.js"></script>
+<script defer src="party-traffic.js"></script><script defer src="party-link.js"></script><script defer src="party-direct.js"></script><script defer src="party-feedback.js"></script>
+<script defer src="party-mascots.js"></script><script defer src="party-venues.js"></script><script defer src="party-controls.js"></script><script defer src="party.js"></script>
+</body></html>

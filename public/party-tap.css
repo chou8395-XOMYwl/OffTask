@@ -1,0 +1,564 @@
+.tapping #world{visibility:hidden}
+.tapping #sky{filter:blur(5px) brightness(.58) saturate(1.35)}
+.tapping #bar{bottom:9px}
+.tapping #bar button{min-height:34px;padding:6px 15px;font-size:14px}
+#tapRace{position:absolute;inset:1.8% 3% 62px;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:clamp(5px,1.1vh,13px);text-align:center;touch-action:none;justify-items:center;align-items:center}
+.raceTop{display:flex;align-items:center;gap:clamp(9px,2.8vw,24px);border:2px solid #cc90ff;background:linear-gradient(#562496,#2a0c60);border-radius:40px;font-weight:950;padding:.45em .97em;box-shadow:0 4px #240743;font-size:clamp(14px,min(4vw,3vh),25px)}
+.raceTop strong{color:#fff;font-style:italic}
+.raceTop b{color:#fff36e;min-width:2em}
+#raceCall{font-size:clamp(19px,min(6vw,4.5vh),52px);font-weight:1000;letter-spacing:-.035em;line-height:1.12;font-style:italic;text-shadow:0 .1em #3e126f,0 0 18px #65067d}
+#raceLine,#raceFoot{font-size:clamp(15px,min(4.2vw,2.5vh),25px);font-weight:900;color:#fff594;text-shadow:0 2px 3px #2c034d}
+.raceArea{width:100%;height:100%;min-height:0;display:flex;justify-content:center;align-items:center;gap:4%;container-type:size}
+#raceBoard{flex:none;position:relative;width:min(98cqw,95cqh,730px);aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);isolation:isolate;container-type:inline-size}
+#raceBoard #stage{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#raceBoard button{min-height:0;padding:0;border:0;border-radius:20%;background:none;box-shadow:none;position:relative;touch-action:none;transform:none;filter:none;font-size:11cqw}
+#raceBoard button:before{content:"";position:absolute;inset:4%;z-index:-1;border-radius:22%}
+.tap27 #raceBoard{border-radius:13%;background:radial-gradient(ellipse at 30% 15%,#bdff71,#55d96d 53%,#1da986);box-shadow:inset 0 -8px #179f69,0 0 0 4px #ddff94,0 9px #9a551c,0 13px #4a1b50,0 18px 40px #160528a3}
+.tap27 #raceBoard button:before{background:radial-gradient(ellipse at 48% 63%,#24925680,transparent 65%)}
+.tap27 #raceBoard .lit:before{background:radial-gradient(#fffda1,#ffe43988 54%,transparent 71%)}
+.tap27.flat #raceBoard button{background:radial-gradient(ellipse 43% 20% at 50% 62%,#3f2450 76%,#ca7327 77% 91%,transparent 93%);font-size:19cqw}
+#raceBoard .hit:after,#raceBoard .bad:after{content:"+1";color:#fffe69;position:absolute;z-index:3;top:20%;font-size:8cqw;text-shadow:0 3px #622245,2px 0 #622245,-2px 0 #622245;animation:hitUp .23s ease-out both}
+#raceBoard .bad:after{content:"✕";color:#ff3255;animation:none}
+@keyframes hitUp{to{transform:translateY(-40%);opacity:.1}}
+.tap28 #raceBoard{grid-template:1fr 1fr/1fr 1fr}
+.tap28 #raceBoard button{--base:#f98513;--top:#ffda5a}
+.tap28 #raceBoard button:nth-child(2){--base:#b32586;--top:#ff8dbb}
+.tap28 #raceBoard button:nth-child(3){--base:#2d50ce;--top:#59dfff}
+.tap28 #raceBoard button:nth-child(4){--base:#019577;--top:#6dff9a}
+.tap28 #raceBoard button:before{inset:5%;border:3px solid #ffffffad;background:linear-gradient(155deg,var(--top),var(--base));box-shadow:inset 0 .9cqw #ffffff47,0 1.4cqw var(--base),0 2cqw #24074a;transition:filter .09s;filter:saturate(.86) brightness(.8)}
+.tap28 #raceBoard .lit:before{filter:brightness(1.3);border-color:#fff;box-shadow:0 0 0 1.1cqw #ffe941,0 0 5cqw #ffef25,inset 0 0 4cqw #fff}
+.tap28 #raceBoard button b{position:absolute;bottom:11%;left:11%;font-size:5cqw;background:#30154fba;border-radius:50%;width:8cqw;line-height:8cqw;z-index:3}
+.tap28 #raceBoard .sing b{background:#fff;color:#351060}
+.tap28.flat #raceBoard button{font-size:21cqw}
+.tap29 #raceBoard{aspect-ratio:.88;width:min(98cqw,86cqh,650px);grid-template:repeat(var(--rows),1fr)/repeat(3,1fr);border-radius:5%;background:linear-gradient(#ac94ff36,#2c0c7a88 65%,#260749);box-shadow:0 0 0 2px #88cdff80,0 8px 30px #16053190}
+.tap29 #raceBoard:before{content:"";position:absolute;inset:0;background:radial-gradient(#fff8 1px,transparent 2px) 0 0/45px 51px;z-index:-1}
+.pane,.runner{display:grid;place-items:center;align-self:center;justify-self:center;position:relative;z-index:3;height:73%;width:88%;font-size:clamp(14px,5.6cqw,31px);font-weight:1000;color:#c2eeff;text-shadow:0 2px #2d1481}
+.pane.next{outline:2px solid white;border-radius:5px;box-shadow:0 0 10px #81ecff}
+.pane.bright{color:#591767;text-shadow:0 1px #fff7b3}
+.pane.broken{outline:0;box-shadow:none;color:#ff5577;font-size:7cqw}
+.flat .pane{background:linear-gradient(130deg,#97fbff,#3567c8);border:2px solid #abeaff;border-radius:9px;box-shadow:0 4px #0a46ae}
+.flat .pane.bright{background:#ffe02d}
+.flat .pane.broken{background:#280848;border:none}
+.runner{font-size:9cqw;z-index:4}
+.runner.fall{animation:downHole .7s both}
+@keyframes downHole{to{transform:translateY(30%) rotate(120deg) scale(0)}}
+.tap29 #raceFoot{display:flex;width:min(100%,545px);gap:3%;margin-top:5px;justify-content:center}
+.tap29 #raceFoot button{flex:1;padding:0;min-height:clamp(43px,8vh,76px);font-size:clamp(16px,4.3vw,27px);border-radius:18px;background:linear-gradient(#9f5bff,#5122bf);box-shadow:0 5px #33076a;border:2px solid white;touch-action:none}
+.tap29.playing #raceFoot button{background:linear-gradient(#29c8fb,#1360d2)}
+.tap29 #raceFoot button.guide{background:#ffdb31;color:#432060}
+.tap29 #raceFoot button.miss{background:#be2155}
+#raceRanks{display:grid;gap:1.1cqh;grid-auto-rows:1fr;width:min(40cqw,550px);max-height:99%;font-size:clamp(12px,min(3.6cqh,2.6cqw),33px)}
+#raceRanks>div{display:flex;align-items:center;position:relative;border-radius:1em;background:#270951dc;border:2px solid #ab8fe2;padding:.15em .65em;gap:.7em;overflow:hidden}
+#raceRanks>div:first-child{border-color:#ffe961}
+#raceRanks b{color:#eed4ff}
+#raceRanks span{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#raceRanks strong{margin-left:auto;color:#fff56c}
+#raceRanks i{position:absolute;bottom:0;left:0;height:4px;background:#44ffca}
+.tapTV #raceBoard{max-width:55cqw;pointer-events:none}
+.tapTV.standings #raceRanks{width:min(90cqw,860px);font-size:clamp(14px,min(4cqh,4cqw),42px)}
+@media(max-height:520px) and (orientation:landscape){
+ #tapRace{inset:5px 1% 48px;gap:3px}
+ .raceTop{font-size:13px;padding:3px 12px}
+ #raceCall{font-size:17px}
+ #raceLine,#raceFoot{font-size:13px}
+ .tap29 #raceFoot button{min-height:32px}
+ .tapping #bar{bottom:6px}
+}
+#dialog .quickTrio{display:flex;margin:8px auto 16px;padding:12px;width:100%;font-size:1rem}
+.pane.next{cursor:pointer}
+.tap28 #raceLine{font-variant-numeric:tabular-nums;white-space:pre}
+@media(max-height:620px){.tap28 #raceLine{white-space:normal}}
+#dialog .quickTrio{margin-bottom:9px}
+#dialog .shortTrio{font-size:.94rem;width:100%;margin-bottom:16px}
+.tap11 #raceBoard{grid-template-rows:60% 40%;border-radius:9%;background:linear-gradient(#4e238f,#361460);box-shadow:0 0 0 3px #deabff,inset 0 -8px #33115d,0 8px #210a48}
+#parcel{grid-column:1/-1;place-self:center;display:grid;place-items:center;width:44%;height:60%;font-size:18cqw;position:relative;background:linear-gradient(135deg,#ffce70,#d77932);border-radius:4cqw;box-shadow:inset 0 2cqw #ffecb4,0 2cqw #953e16,0 4cqw 0 1cqw #25084396;transform:rotate(-5deg)}
+#parcel i{position:absolute;inset:0 39%;background:#fff2b2}
+#parcel b{position:relative;line-height:1.06;border-radius:20%;width:60%;text-shadow:0 .6cqw #330853;box-shadow:0 0 0 .7cqw white}
+#raceBoard #parcel.stamp0 b,.tap11 #raceBoard button:nth-child(2){background:linear-gradient(#ff5089,#cc1263)}
+#raceBoard #parcel.stamp1 b,.tap11 #raceBoard button:nth-child(3){background:linear-gradient(#22cbea,#1269db)}
+#raceBoard #parcel.stamp2 b,.tap11 #raceBoard button:nth-child(4){background:linear-gradient(#fdbe18,#de5905)}
+.tap11 #raceBoard button,.tap14 #raceBoard button{margin:8%;font-size:14cqw;line-height:1;border:.75cqw solid #fffc;box-shadow:inset 0 1.6cqw #fff4,0 1.4cqw #250c59;text-shadow:0 1cqw #380c71}
+.tap14 #raceBoard{border-radius:8%;background:#092347;border:3px solid #75e4ff;box-shadow:0 7px #151044}
+.tap14 #raceBoard button{background:linear-gradient(#167fb3,#1a5195);border-radius:12%}
+.tap14 #raceBoard button.checked{opacity:.32}
+.tap14 #raceBoard button.nudge{background:#ffce19;color:#29114a;text-shadow:none}
+.tap21 #raceBoard{background:linear-gradient(#a7edff,#219ae6);box-shadow:0 0 0 4px #ccfbff,0 10px #1650b1;border-radius:11%}
+.tap21 #raceBoard button:before{background:radial-gradient(ellipse 49% 17% at 50% 79%,#1388c9 55%,#e6ffff 64% 92%,transparent 95%)}
+.tap21.flat #raceBoard button{font-size:18cqw}
+.tap21.flat #raceBoard .wiggle{animation:waddle .48s linear infinite}
+@keyframes waddle{0%,100%{transform:rotate(19deg)}50%{transform:translateY(-13%) rotate(-19deg)}}
+.tap15 #raceBoard,.tap26 #raceBoard{grid-template:68% 32%/1fr;border:3px solid #ffe5fb;border-radius:8%;overflow:hidden;box-shadow:0 6px #421281;background:#3d1476}
+#raceBoard .course{position:relative;overflow:hidden;background:radial-gradient(ellipse at 8% 15%,white 0 5%,transparent 5.6%),radial-gradient(ellipse at 20% 17%,white 0 9%,transparent 9.6%),radial-gradient(circle at 80% 24%,#fff392 0 10%,transparent 10.4%),linear-gradient(#5acbfe,#b7fff8 66%,#3feabb 66%,#0395cb)}
+.course:before,.course:after{content:"";position:absolute;bottom:0;height:34%;width:15%;background:linear-gradient(#b7ff54 0 10%,#3bb851 12% 25%,#f5834c 26%,#ab4562);border-radius:0 3cqw 0 0;left:0}
+.course:after{left:auto;right:0;transform:scaleX(-1)}
+.tap26 .course:before{width:100%;border-radius:0;background:repeating-linear-gradient(90deg,#ffe8c2 0 4cqw,transparent 4cqw 9cqw) center 65%/100% 1cqw no-repeat,linear-gradient(#ffe9bd 0 5%,#ef693f 6% 85%,#ba305d 86%)}
+.tap26 .course:after{display:none}
+.course i{position:absolute;bottom:0;left:0;height:2.2cqw;z-index:2;background:#fff021}
+.course b,.course span{position:absolute;transform:translateX(-50%);font-size:14cqw;z-index:3}
+.tap15 #raceBoard button,.tap26 #raceBoard button{align-self:center;justify-self:center;width:88%;height:70%;font-size:9cqw;line-height:1;border:3px solid #fff;border-radius:5cqw;background:linear-gradient(#32d6ff,#0d71c5);box-shadow:0 1.6cqw #180953}
+.tap26 #raceBoard button.jumpNow{color:#341150;background:linear-gradient(#fffb83,#ffbd01);box-shadow:0 1.6cqw #d45814,0 0 4cqw #ffbd42}
+.tap15 #raceBoard button:active,.tap26 #raceBoard button:active{transform:translateY(2px)}
+
+/* The stage and its touch targets share the same camera. */
+#raceSet{position:relative;isolation:isolate;width:min(98cqw,88cqh,640px);height:min(98cqh,162cqw,970px);flex:none;container-type:size}
+#raceSet #raceBoard{position:absolute;inset:auto 0 3%;height:min(54%,90cqw);width:100%;aspect-ratio:auto;max-width:none;isolation:auto}
+#raceSet #stage{z-index:2}
+.tapTV #raceSet{max-width:54cqw;pointer-events:none}
+.tap28.standings #raceSet{max-width:48cqw}
+.tap28.web.standings #raceRanks{max-width:46cqw}
+.tapping:has(#raceSet) #sky{filter:blur(2px) brightness(.83) saturate(1.25)}
+.tapping:has(#raceSet) #sky:after{background:linear-gradient(#1c005acc,transparent 45%,#170145ca 94%)}
+.tap28.web #raceSet{width:min(100cqw,115cqh,790px);height:min(98cqh,146cqw,885px)}
+.tap28.web #raceSet #raceBoard{grid-template:1fr/repeat(4,1fr);bottom:1%;height:31%;z-index:3}
+.tap28.web #raceBoard button:before{display:none}
+.tap28.web #raceBoard button b{left:50%;top:62%;bottom:auto;transform:translate(-50%,-50%);font-size:7.8cqw;background:none;color:white;text-shadow:0 .5cqw #351354,0 0 1cqw #4e0a58;pointer-events:none}
+.tap28.web #raceBoard button.lit b{font-size:10cqw;color:#fff68a}
+.tap28.web #raceBoard button span{display:none}
+.tap28.web #raceBoard .bad:after{top:6%;text-shadow:0 2px white,0 -2px white}
+.tap11.web #raceSet #raceBoard{height:46%;grid-template-rows:54% 46%;background:none;box-shadow:none}
+.tap11.web #parcel{width:min(37%,32cqh);height:82%;font-size:min(14cqw,13cqh)}
+.tap11.web #raceBoard button{margin:6%;font-size:min(13cqw,10cqh)}
+.tap14.web #raceBoard button{margin:5%;font-size:min(12cqw,10cqh)}
+.tap21.web #raceBoard{background:linear-gradient(#baf4ff,#25b4e9 70%,#2180e6)}
+.tap28.web #raceLine{white-space:normal}
+#raceSet #raceBoard .hit:after,#raceSet #raceBoard .bad:after{z-index:4;left:50%;margin-left:-4cqw}
+@media (orientation:landscape) and (max-height:530px){
+ #raceSet{width:min(72cqw,110cqh)}
+ #raceSet #raceBoard{height:56%}
+ .tap28.web #raceSet{width:min(78cqw,135cqh)}
+ .tap28.web #raceSet #raceBoard{height:31%}
+ .tap11.web #raceSet #raceBoard{height:46%}
+}
+.tap28.web #raceBoard button.lit:before{display:block;inset:9% 3% 12%;border-radius:30%;background:#fff95726;border:1cqw solid #fffdb4;box-shadow:0 0 3cqw #ffee44,inset 0 0 3cqw #ffef00}
+.tap28.web #raceBoard button.lit span{display:block;position:absolute;left:50%;top:4%;transform:translate(-50%,-70%) rotate(10deg);color:#fff677;text-shadow:0 .65cqw #4c144b,0 0 2cqw #411666;font-size:12cqw}
+.flat:not(.tapTV) .raceArea:has(#tapActor){flex-direction:column;gap:1%}
+.flat #tapActor{font-size:min(18cqh,24cqw);line-height:1.1;transition:transform .11s}
+.flat #tapActor.cheer{transform:rotate(-15deg) scale(1.16)}
+.flat:not(.tapTV) #tapActor+#raceBoard{width:min(95cqw,73cqh,625px)}
+.flat.tap28 #tapActor+#raceBoard{grid-template:1fr/repeat(4,1fr);aspect-ratio:2.6;width:min(99cqw,122cqh,745px)}
+.flat.tap28 #raceBoard button{font-size:11cqw}
+.flat.tapTV #tapActor{display:none}
+
+/* TV grandstand. One WebGL stage with stable nameplates for every player. */
+#tapRace.moleTV{inset:1.2% 1.5% 51px;grid-template-rows:auto minmax(0,1fr);gap:1%}
+.tapping:has(.moleTV:not([hidden])) #sky{filter:blur(3px) saturate(1.24) brightness(.81)}
+.tapping:has(.moleTV:not([hidden])) #sky:after{background:linear-gradient(#270651cb,#36066055 54%,#100332db)}
+.tapping:has(.moleTV:not([hidden])) #invite{display:none}
+.whackTitle{display:flex;align-items:center;justify-content:center;gap:1em;padding:.25em 1em;border-radius:2em;background:linear-gradient(#6429a8,#310e6a);border:2px solid #cd92ff;box-shadow:0 .18em #220744;font-size:clamp(14px,min(3.3vh,2.65vw),44px);font-weight:950}
+.whackTitle strong{font-style:italic;letter-spacing:-.035em;line-height:1;font-size:1.36em;text-shadow:0 .08em #961283,0 .15em #25113c}
+.whackTitle b{min-width:3.1em;font-size:1.18em;font-variant-numeric:tabular-nums;background:linear-gradient(#fff999,#ffb803);color:#391051;border-radius:2em;box-shadow:0 .1em #e3670a;padding:.08em .42em}
+.whackTitle #raceCall{font-size:.86em;letter-spacing:0;color:#ffef85;font-style:normal}
+.lastSeconds .whackTitle b{background:#ff2762;color:white}
+#fairground{position:relative;width:100%;height:100%;min-height:0;isolation:isolate;pointer-events:none}
+#fairground #stage{z-index:1}
+.booth{position:absolute;transform:translate(-50%,-50%);width:5.42em;height:5.02em;z-index:2}
+.placard{display:flex;align-items:center;position:absolute;bottom:.12em;left:.44em;right:.44em;height:.8em;background:linear-gradient(#51299c,#210b51);border:.047em solid #cdacff;border-radius:.5em;box-shadow:0 .09em 0 #220c51,0 .14em .22em #1a003c91;color:white}
+.placard span{min-width:0;flex:1;font-size:.49em;letter-spacing:-.024em;font-weight:950;padding:0 .32em;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.placard b{border-radius:1em;min-width:1.7em;padding:.08em .2em;margin-right:.1em;font-size:.52em;line-height:1.08;background:#fff1c6;color:#31074f;font-variant-numeric:tabular-nums}
+.first .placard{border-color:#ffffba;background:linear-gradient(#ffed50,#ff9f04);box-shadow:0 .07em #bb5217,0 0 .36em #ffce2bad;color:#420b45}
+.first .placard b{background:#460b61;color:#fff597}
+.booth em{position:absolute;right:.25em;top:.4em;font-weight:1000;letter-spacing:-.06em;font-size:.74em;text-shadow:0 .077em #5b1840,0 .12em #51174c;color:#fff354;opacity:0}
+.booth.miss em{color:#ff768d}
+.booth.impact em{animation:bonk .19s ease-out both}
+@keyframes bonk{0%{transform:scale(.65);opacity:1}45%{transform:scale(1.24) rotate(9deg);opacity:1}100%{transform:translateY(-36%);opacity:.75}}
+.booth.away{opacity:.48}
+.booth .goldBadge{display:none;position:absolute;top:.43em;left:.32em;align-items:center;gap:.08em;background:linear-gradient(#fffdb4,#ffb813);color:#560f57;border:.054em solid #fff9cd;padding:.05em .19em .05em .07em;border-radius:1em;box-shadow:0 .1em 0 #c16005,0 .18em .18em #41055277;font-size:.54em;font-weight:1000;line-height:1}
+.booth .goldBadge span{display:grid;place-items:center;width:1.48em;height:1.48em;border-radius:50%;background-color:#421768;background-image:var(--moleFaces);background-size:500% 400%}
+.booth.goldHit .goldBadge{display:flex}
+@media(prefers-reduced-motion:no-preference){
+ .booth.goldHit .goldBadge{animation:moleMedal .36s ease-out both}
+ @keyframes moleMedal{0%{opacity:0;transform:translateY(45%) scale(.5)}58%{opacity:1;transform:translateY(-9%) scale(1.08) rotate(-7deg)}100%{transform:rotate(-3deg)}}
+}
+.fan{position:absolute;inset:0;font-size:1.8em;text-shadow:0 .08em #490949}
+.fan small{display:block;font-size:.55em}
+.fan i{position:absolute;right:.14em;top:.35em;transform:scaleX(-1);font-size:.64em;font-style:normal;transition:transform .055s}
+.swing .fan i{transform:translate(-45%,76%) rotate(-68deg) scaleX(-1)}
+@media(max-width:660px){.whackTitle{gap:.52em;padding:.28em .65em}.whackTitle #raceCall{max-width:10em}}
+
+/* Shared band meter and TV race lanes. */
+#tapRace.bands{grid-template-rows:auto auto auto auto minmax(0,1fr) auto}
+#bandMeter{display:flex;align-items:center;width:min(98%,890px);gap:.55em;justify-content:center;font-size:clamp(13px,min(3.5vw,2.8vh),26px);font-weight:950}
+#bandMeter span{border-radius:2em;padding:.28em .65em;border:2px solid #fff9;text-shadow:0 2px #451056;white-space:nowrap;background:linear-gradient(#f73589,#b00859)}
+#bandMeter span:last-child{background:linear-gradient(#1aafff,#1644bf)}
+#bandMeter i{position:relative;flex:1;height:.86em;border-radius:2em;background:linear-gradient(to right,#ff337e var(--share),#34baff var(--share));border:2px solid white;box-shadow:0 3px #350853}
+#bandMeter i:after{content:'';position:absolute;top:50%;left:var(--share);width:1em;height:1em;border:2px solid white;background:#ffe725;transform:translate(-50%,-50%) rotate(45deg);box-shadow:2px 2px #4e0955;border-radius:25%;transition:left .12s}
+.tap29 .pane.broken{font-size:min(7cqw,4.3vh);color:#ff97ae}
+.tap29 .pane.captured{color:#fff97e;text-shadow:0 2px 2px #9b3700}
+.tap29 #raceFoot button.miss{opacity:1;background:#5b1e56;color:#ffacc2;border-color:#ec5179}
+#tapRace.showdown{inset:1% 1.5% 50px;gap:clamp(3px,.7vh,9px)}
+.showdown #raceFoot,.showdown #raceSet,.showdown #raceBoard{display:none}
+.showdown #raceCall{font-size:clamp(16px,min(3vw,3.6vh),43px)}
+#rivalField{width:100%;height:100%;position:relative;isolation:isolate;pointer-events:none}
+#rivalField #stage{z-index:2}
+.competitor{position:absolute;transform:translateY(-50%);display:flex;align-items:center;justify-content:space-between;border:.04em solid transparent;background:linear-gradient(110deg,#390968c9,#2f0b6abb);background-clip:padding-box;border-radius:.25em}
+.rivalName{position:relative;width:28%;display:grid;align-content:center;justify-items:center;line-height:1.13;gap:.28em;font-size:clamp(13px,min(.29em,2.2cqw),34px);font-weight:950}
+.rivalName span{max-width:94%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rivalName strong{color:#fff399;font-size:.89em}
+.topRival .rivalName span{color:#fff55e}
+.rivalTrack{width:67%;margin-right:4%;background:#251057;position:relative;top:24%;height:13%;border-radius:1em;overflow:hidden;box-shadow:0 0 0 2px #e2cfff66}
+.rivalTrack b{display:block;height:100%;border-radius:1em;background:linear-gradient(#86fbff,#039fe3);transition:width .15s}
+.rivalTrack:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(110deg,#fff2 0 .12em,transparent .12em .22em)}
+.side0{background:linear-gradient(100deg,#7a114a,#e21c6899);background-clip:padding-box}
+.side1{background:linear-gradient(260deg,#104695,#067acc99);background-clip:padding-box}
+.bands .rivalName{width:31%}
+.bands .rivalTrack{width:31%;top:0}
+.side0 .rivalTrack b{background:linear-gradient(#ffe1ef,#ff3984)}
+.side1{flex-direction:row-reverse}
+.side1 .rivalTrack{margin:0 0 0 4%;transform:scaleX(-1)}
+.slip .rivalTrack{box-shadow:0 0 .13em #f42254}
+.competitor.gone{opacity:.27}
+.competitor i{position:absolute;transform:translateX(-50%);font-size:.63em;font-style:normal}
+@media(max-width:550px){.rivalName{font-size:clamp(10px,2.7vw,15px)}.bands .rivalName{width:35%}.bands .rivalTrack{width:20%}}
+#tapRace{grid-template-columns:minmax(0,1fr)}
+.tap29 #raceFoot button{min-width:0}
+/* Use the available height for the longer bridges. Keep the lane controls fixed. */
+.tap29 #raceBoard{height:min(97cqh,157cqw,910px);aspect-ratio:auto;grid-template-rows:repeat(var(--rows),minmax(0,1fr))}
+.tap29 .pane,.tap29 .runner{min-height:0;line-height:1}
+.tap29:not(.playing) #raceFoot button:disabled:not(.miss){opacity:.78}
+/* Fit step numbers and broken glass markers inside each row on short phones. */
+.tap29 #raceBoard{container-type:size}
+.tap29 #raceBoard .pane{font-size:min(5.6cqw,calc(65cqh / var(--rows)),31px)}
+.tap29 #raceBoard .runner{font-size:min(10cqw,calc(90cqh / var(--rows)))}
+
+/* Painted lagoon sets. All marks on the road are scaled to its camera. */
+.course .coast{position:absolute;inset:0 0 auto;width:100%;height:67%}
+.course:before,.course:after{z-index:1}
+.course .surf{position:absolute;inset:68% 0 0;background:radial-gradient(ellipse 5% 1.9% at 15% 30%,#dcfffd 89%,transparent),radial-gradient(ellipse 7% 2.3% at 50% 65%,#c5ffff 90%,transparent),radial-gradient(ellipse 3.5% 1.3% at 77% 11%,#aefff9 90%,transparent),linear-gradient(#38dfe6,#0982c5);background-size:44% 55%,47% 71%,65% 100%,100% 100%;animation:seaDrift 8s linear infinite}
+@keyframes seaDrift{to{background-position:44% 0,-47% 0,65% 0,0 0}}
+.course .finishFlag{position:absolute;left:94%;bottom:32%;height:32%;width:1.25%;border-radius:1em;background:#faf5ff;box-shadow:0 0 0 1px #502764;z-index:1}
+.finishFlag:before{content:'';position:absolute;right:100%;top:6%;width:11cqw;height:8cqw;background:repeating-conic-gradient(#482463 0 25%,white 0 50%) 0 0 / 5.5cqw 4cqw;box-shadow:0 0 0 1px #502764}
+.finishFlag:after{content:'';position:absolute;top:0;left:50%;transform:translate(-50%,-45%);width:3.5cqw;aspect-ratio:1;background:#ffe649;box-shadow:0 .5cqw #ad5611;border-radius:50%}
+.tap26 .pennants{position:absolute;left:-5%;width:110%;height:12%;top:6%;border-top:2px solid #68194a;transform:rotate(-5deg);background:conic-gradient(from -30deg at center bottom,#ff4793 60deg,transparent 0) 0 0 / 20% 100%,conic-gradient(from -30deg at center bottom,#ffde28 60deg,transparent 0) 12.5% 0 / 20% 100%}
+.tap26 .jumpZone{position:absolute;z-index:2;bottom:17%;height:17%;left:23%;width:var(--cueWidth);background:repeating-linear-gradient(115deg,#ffffff36 0 1.6cqw,transparent 1.6cqw 3.2cqw),#55094361;border-inline:.8cqw solid white;transform:skewX(-9deg);transform-origin:center top}
+.tap26 .jumpCue .jumpZone{background-color:#ffe31c;box-shadow:0 0 4cqw #ffffb0}
+.tap26 .tripped .jumpZone{background-color:#d9044b}
+.tap26 #raceBoard .jumpNow{animation:jumpPop .22s ease-out both}
+@keyframes jumpPop{50%{transform:scale(1.07)}}
+.tap15 #raceBoard,.tap26 #raceBoard{background:radial-gradient(ellipse at 40% 100%,#6030a9,#21135e);box-shadow:0 6px #381280,0 12px 24px #1d053d99}
+.tap15 #raceBoard button,.tap26 #raceBoard button{border-radius:100px;box-shadow:inset 0 1.1cqw #ffffff59,0 1.6cqw #163694,0 2.5cqw #24084f}
+.tap26 #raceBoard button.jumpNow{box-shadow:inset 0 1.1cqw #ffffff66,0 1.6cqw #de660f,0 2.5cqw #22014c}
+#raceBoard #pace{transition:width .11s linear;background:linear-gradient(#fff78a,#ffc30d)}
+#raceBoard #parcel.sealed b{background:#613dc5}
+.tap11 #raceBoard button:active,.tap14 #raceBoard button:active{transform:translateY(3%);filter:brightness(1.21)}
+.tap14 #raceBoard{background:radial-gradient(ellipse at 50% 0,#2463bd,#0b1847 85%);border-color:#8feaff}
+.tap14 #raceBoard button{border-radius:21%;background:linear-gradient(154deg,#30d1f2,#187be0 48%,#3040b2)}
+.tap14 #raceBoard button.checked{opacity:1;background:#132553;color:#9dc5ff;border-color:#6593c9;text-shadow:none;box-shadow:inset 0 1cqw #080c36}
+.tap14 #raceBoard button.checked:not(.hit):after{content:'✓';position:absolute;font-size:4.5cqw;right:7%;bottom:7%;color:#9affcf}
+.tap14 #raceBoard button.nudge{background:linear-gradient(#fff789,#ffa303)}
+.tap21 #raceBoard{background:radial-gradient(circle at 14% 32%,#fff9 .6%,transparent .8%) 0 0/17% 17%,linear-gradient(#b6ecff,#24abde 80%,#1481e1)}
+.tap21 #raceBoard button.encore:before{background:radial-gradient(ellipse 49% 17% at 50% 79%,#f68614 55%,#fff970 64% 92%,transparent 95%)}
+.tap21 #raceBoard button.encore:after{content:'♫';font-size:8cqw;color:#fff365;position:absolute;right:5%;top:2%;transform:rotate(12deg);text-shadow:0 .6cqw #391352,0 0 1.2cqw #214c99}
+#beatSteps{display:flex;margin:0 auto .42em;gap:.34em;justify-content:center}
+#beatSteps i{width:1.94em;height:.54em;background:#320a68;border:1.5px solid #d7afff;border-radius:2em;box-shadow:0 2px #240a52}
+#beatSteps .filled{background:#74ffd3;border-color:#cdffff}
+#beatSteps .current{background:#ffde25;border-color:white;box-shadow:0 0 .5em #ffa300;transform:scale(1.1)}
+#beatSteps .wrong{background:#ff335f}
+@media (prefers-reduced-motion:reduce){
+ #tapRace .surf,#tapRace .jumpNow,#tapRace .wiggle{animation:none}
+ .tap21 #raceBoard .wiggle:after{content:'♫';position:absolute;right:5%;top:2%;color:#fff365;text-shadow:0 .6cqw #391352}
+}
+
+/* TV lanes stay in seat order. A hit on the phone earns a reaction on stage. */
+#tapRace.tap11{--laneA:#ffc768;--laneB:#ff654b;--laneBG:#773956}
+#tapRace.tap14{--laneA:#8effe6;--laneB:#1cbaff;--laneBG:#1943a2}
+#tapRace.tap15{--laneA:#fff38c;--laneB:#ff9c17;--laneBG:#006e8a}
+#tapRace.tap21{--laneA:#e4faff;--laneB:#33d1ff;--laneBG:#0d6398}
+#tapRace.tap26{--laneA:#deff80;--laneB:#22e892;--laneBG:#205c8d}
+#tapRace.tap29{--laneA:#7bf7ff;--laneB:#866eff;--laneBG:#392092}
+#tapRace.showdown #raceLine{max-width:98%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.competitor.sideRace{background:linear-gradient(115deg,#20084af5 18%,var(--laneBG) 86%,#221151);background-clip:padding-box}
+.competitor.sideRace .rivalTrack b{background:linear-gradient(var(--laneA),var(--laneB));box-shadow:inset 0 1.6px #fff8}
+.competitor.topRival{box-shadow:inset 0 0 0 .032em #ffe973,inset 0 0 .35em #ffe31a42}
+.finishLine .competitor:after{content:'';position:absolute;top:14%;bottom:14%;right:1.7%;width:3.8%;border-radius:.04em;background:repeating-conic-gradient(#32183d 0 25%,white 0 50%) 0 0/100% .22em;opacity:.81}
+.finishLine .competitor.finished .rivalTrack b{background:linear-gradient(#fff798,#ffb812)}
+.rivalPop{position:absolute;top:12%;right:9%;font-size:clamp(13px,min(.29em,2.3cqw),32px);font-weight:1000;color:#351044;padding:.05em .39em;background:linear-gradient(#fff9a8,#ffc122);border:2px solid white;box-shadow:0 .13em #812a69;border-radius:1em;animation:award .2s ease-out both}
+.rivalPop.oops{background:#ce134d;color:white}
+.sideRace.farSide .rivalPop{left:34%;right:auto}
+.bands .rivalPop{right:14%;top:2%}
+.bands .side1 .rivalPop{left:14%;right:auto}
+@keyframes award{from{transform:scale(.5)}66%{transform:scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.rivalPop{animation:none}}
+#paceBoat{position:absolute;inset:76% 0 0;z-index:2}
+#paceBoat:before{content:'';position:absolute;left:var(--rival);width:2.4%;background:#fa2770;box-shadow:0 0 0 2px white,0 .7cqw #532246;height:15%;border-radius:1em;transform:translateX(-50%);transition:left .13s}
+#paceBoat span{left:50%;white-space:nowrap;top:32%;font-size:clamp(11px,3.5cqw,19px);padding:.10em .6em .19em;background:#290d5cef;border-radius:2em;text-shadow:none;color:white}
+.tap11 #raceBoard button.assist{border-color:#fff584;box-shadow:inset 0 1.6cqw #fff4,0 1.4cqw #250c59,0 0 0 .6cqw #fff458,0 0 4cqw #fff385}
+.tap29 #raceBoard .pane.next{outline-color:#e1ffff;box-shadow:0 0 .5em #42eeff,inset 0 0 .5em #befdff80}
+.tap29 #raceBoard .pane.captured{color:#781f03;text-shadow:0 1px white}
+@media(max-height:475px){#paceBoat span{display:none}}
+
+/* Contested prizes respond immediately on the matching phone board. */
+.tap11 .bonusParcel #parcel{box-shadow:0 0 0 1cqw #fff,0 0 0 2cqw #ffdb23,0 0 7cqw #ffba25}
+.tap11 .bonusParcel #parcel:after{content:'×2';position:absolute;right:-18%;top:-17%;transform:rotate(13deg);font-size:.52em;line-height:1;padding:.24em;background:#ffea37;color:#37105d;border:2px solid #fff;border-radius:1em}
+.tap11 #raceBoard.bonusParcel button.hit:after{content:'+2'}
+#beatSteps .note0{background:#fd2276}
+#beatSteps .note1{background:#18b9ff}
+.tap29 #raceBoard .pane.next.trail,.tap29.playing #raceFoot button.trail{background:linear-gradient(#88fff2,#22e2b3);border-radius:8px;outline:2px solid #fff;color:#371651;text-shadow:none;box-shadow:0 0 14px #39ffe2}
+#tapRace.goldRush #raceCall{color:#ffea44}
+.goldHit .placard b{color:#ffea44;background:#420a59}
+.goldRush #raceBoard button.lit:before{background:radial-gradient(#fffccc,#ffbc01 52%,transparent 70%);inset:0;box-shadow:inset 0 0 0 1cqw #fff66a}
+.goldRush .booth .placard,.goldHit .placard{background:#9a5800;box-shadow:0 0 0 .05em #fff666,0 0 .36em #ffb91c}
+.goldHit .placard:before{content:'★';color:#fff87e}
+/* A stage shared by both teams. All figures use one WebGL canvas. */
+#rivalField.crewStage{
+ isolation:isolate;overflow:hidden;border-radius:min(4cqh,4cqw);box-shadow:0 0 0 2px #e4bcff,0 7px #3e076c;
+ background:radial-gradient(ellipse at 50% 115%,#fff3,transparent 62%),
+ linear-gradient(112deg,#fa4c8c,#ac0d5d 44%,#472486 48%,#372291 52%,#1060b6 56%,#14b2ea)
+}
+.crewStage:before{content:'';position:absolute;inset:0;background:repeating-conic-gradient(from -8deg at 50% 100%,#fff1 0 12deg,transparent 12deg 26deg)}
+.crewStage .act{position:absolute;width:.98em;height:.96em;transform:translate(-50%,-50%);text-align:center}
+.crewStage .act:before{content:'';position:absolute;left:10%;width:80%;height:22%;bottom:22%;background:linear-gradient(#fff8,#fffa);border:2px solid #fff9;border-radius:50%;box-shadow:0 .04em #2a074888}
+.act b,.act em{display:block;position:absolute;max-width:97%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ left:50%;transform:translateX(-50%);font-size:clamp(10px,.145em,30px);font-weight:1000;line-height:1.08;
+ padding:.2em .58em;border-radius:1em;box-shadow:0 2px 0 #220252b8;border:1px solid #ffe7ff;z-index:3}
+.act b{bottom:2%;background:#730437}
+.cast1 b{background:#043892}
+.act em{left:78%;top:4%;background:#ffe54d;color:#401662;font-style:normal;animation:award .22s ease-out}
+.act em:empty{display:none}
+.act i{font-size:.49em;position:relative;font-style:normal}
+.act.away{opacity:.35}
+.riff,.mailRun,.stiltRace{position:absolute;inset:0 41%;display:flex;align-items:center;justify-content:center}
+.riff{flex-direction:column;gap:2%;background:linear-gradient(90deg,transparent,#250846 28% 72%,transparent)}
+.riff i{display:grid;place-items:center;font-size:min(6cqw,7.4cqh);width:1.4em;height:1.4em;border-radius:50%;border:.05em solid #fff9;color:#efdbff;background:#4a2a88;box-shadow:0 .08em #230b4d;transition:transform .14s}
+.riff .held0,.riff .held1{background:#fb1d77;border-color:#fff;color:#fff;transform:translateX(-45%)}
+.riff .held1{background:#0cafff;transform:translateX(45%)}
+.riff .both{background:linear-gradient(90deg,#fb1d77 50%,#0cafff 50%);border-color:#fff;color:#fff}
+.tap28 .crewStage .act:after{content:'';position:absolute;inset:0 12% 33%;border-radius:45%;background:radial-gradient(ellipse at 50% 85%,#ffc7ff55,transparent 70%)}
+.mailRun{gap:16%;isolation:isolate}
+.mailRun div,.stiltRace div{position:absolute;left:7%;height:89%;width:12%;bottom:5.5%;border-radius:1em;background:#200240b3;overflow:hidden;border:2px solid #fffd}
+.mailRun div:last-child,.stiltRace div:last-child{left:auto;right:7%}
+.mailRun i{position:absolute;left:0;top:0;height:100%;background:repeating-linear-gradient(45deg,#ff816a 0 1cqh,#ff337e 1cqh 2cqh);transition:width .09s}
+.mailRun div{width:min(28cqh,12cqw);height:min(4.2cqh,3cqw);bottom:16%;left:0;transform:translateX(-15%)}
+.mailRun div:last-child{right:0;transform:translateX(15%) rotate(180deg);top:16%;bottom:auto}
+.mailRun div:last-child i{background:repeating-linear-gradient(45deg,#70f5ff 0 1cqh,#2497ff 1cqh 2cqh)}
+.mailRun b{
+ position:relative;font-size:min(5.6cqw,12cqh);line-height:1;padding:.6em .45em;transform:rotate(-10deg);
+ background:linear-gradient(90deg,transparent 41%,#fff1ab 41% 59%,transparent 59%),linear-gradient(#ffdf3b,#e57b10);
+ border:.06em solid #fff5ba;border-radius:.26em;box-shadow:0 .13em #a13f04,0 .3em .45em #3d003983;
+ transition:transform .23s cubic-bezier(.2,1.6,.36,1);text-shadow:0 .07em #540347,0 0 .09em #8a0b47,0 0 .18em #8a0b47
+}
+.mailRun b.grab0{transform:translate(-36%,22%) rotate(-14deg);border-color:#ffb5ed}
+.mailRun b.grab1{transform:translate(36%,-22%) rotate(14deg);border-color:#abf6ff}
+.mailRun b[class^="grab"],.mailRun b.both{box-shadow:0 0 2cqw #fffa68,0 .13em #a13f04}
+.stiltRace{inset:0 30%;background:repeating-linear-gradient(145deg,#f9ffff14 0 2cqh,transparent 2cqh 4cqh),linear-gradient(90deg,#0279b9,#6bfff1,#1475c1);box-shadow:0 0 0 .5cqw #fff9}
+.stiltRace div{height:12%;top:23%;width:86%;overflow:visible;border-radius:.5cqh;background:#35024265}
+.stiltRace div:last-child{top:65%}
+.stiltRace b{display:block;height:100%;background:repeating-linear-gradient(90deg,#ffb431 0 1.5cqw,#e58126 1.5cqw 1.8cqw);box-shadow:0 .8cqh #783344;transition:width .08s}
+.stiltRace div:after{content:'';position:absolute;left:100%;top:-30%;height:160%;width:9%;background:repeating-conic-gradient(white 0 25%,#422452 0 50%) 0 0/1.5cqw 1.5cqw}
+/* Crew totals reflect the actual number of boards, even on uneven teams. */
+.stiltRace strong{position:absolute;z-index:4;bottom:125%;left:50%;transform:translateX(-50%);font-variant-numeric:tabular-nums;font-size:min(2.8cqw,5cqh);font-weight:1000;color:white;white-space:nowrap;border-radius:1em;background:#ad1157;padding:.13em .62em;box-shadow:0 .08em #5b1958}
+.stiltRace div:last-child strong{background:#1149bd;box-shadow:0 .08em #0b2c74}
+@media(prefers-reduced-motion:reduce){.riff i,.mailRun b,.stiltRace b,.mailRun i{transition:none}}
+/* Solid and shattered panes on the public race strip reveal distance only. */
+.tap29 #rivalField .rivalTrack{width:54%;margin-right:10%;height:20%;top:27%;background:#154e81;box-shadow:0 .04em #173959}
+.tap29 #rivalField .rivalTrack:after{background:repeating-linear-gradient(90deg,#f8ffff60 0 2px,transparent 2px calc(100% / var(--steps)))}
+.tap29 #rivalField .front .rivalTrack b{background:linear-gradient(150deg,#ffff9e,#ff9e04)}
+.tap29 #rivalField .slip .rivalTrack{box-shadow:inset 0 0 .16em #ff479a,0 0 .08em #ff3479}
+
+/* Keep a label on each TV meter when the parcel moves to the other team. */
+.tap11 #bandMeter span.doubled{border-color:#fff492;color:#fff89e;box-shadow:0 0 .45em #ffdf4c}
+.mailRun .chargeTitle{
+ position:absolute;bottom:6%;font-size:clamp(11px,min(2.05cqw,4.5cqh),37px);
+ line-height:1.1;font-weight:950;font-variant-numeric:tabular-nums;white-space:nowrap;
+ padding:.21em .35em;border-radius:.65em;background:#820e50;box-shadow:0 .09em #300d4c
+}
+.mailRun #boxTitle1{top:6%;bottom:auto;background:#06499d}
+.tap11 .mailRun div i.doubled{background:repeating-linear-gradient(45deg,#fff398 0 1cqh,#ffbf28 1cqh 2cqh)}
+@container(max-aspect-ratio:1/1){.mailRun .chargeTitle{font-size:clamp(10px,2.45cqw,18px);padding-inline:.1em}}
+
+/* One large, stationary tap target. The hammer and counter provide
+   feedback without shifting the button under the player's thumbs. */
+#mallet{position:absolute;z-index:5;pointer-events:none;overflow:visible;transform-origin:18% 84%;transform:rotate(-24deg);filter:drop-shadow(0 3px 0 #59204870)}
+.course #mallet{top:8%;left:9%;height:32%;width:auto}
+.stiltRace #mallet{width:min(17cqw,21cqh);height:auto;animation:none;top:38%}
+.tap15 #raceBoard button{display:flex;align-items:center;justify-content:center;gap:.47em;white-space:nowrap;touch-action:none;z-index:3;
+ color:#123451;background:linear-gradient(#99ffe7,#10d3ac);box-shadow:inset 0 1.1cqw #ffffff85,0 1.6cqw #087c81,0 2.5cqw #22014c}
+.tap15 #raceBoard button:disabled{color:#fff;background:linear-gradient(#458ace,#253883);box-shadow:inset 0 1.1cqw #ffffff59,0 1.6cqw #1b1367,0 2.5cqw #22014c}
+.tap15 #woodCount{font-size:.78em;line-height:1.3;color:#fff;text-shadow:none;background:#36155d;padding:.14em .42em;border-radius:.68em;min-width:2.7em;font-variant-numeric:tabular-nums}
+.tap15.hammering #woodCount{color:#90fff3;background:#10476f}
+.tap15 #raceLine,.tap15 .act em{font-variant-numeric:tabular-nums}
+.tap15 #raceBoard #cone{display:none}
+.tap15.flat .course #pace{height:10%;bottom:22%;background:repeating-linear-gradient(to right,#ffd676 0 1cqw,#bf7138 1cqw 1.22cqw);box-shadow:0 .78cqw #893c30}
+.act.punchy em{background:#fffc92;border-color:#ffc032;box-shadow:0 .09em #a76a0c,0 0 .8em #ffbf2e}
+#chargeBox{position:absolute;pointer-events:none;border:1px solid #fff9;border-radius:99px;height:3%;left:8%;right:8%;bottom:0;z-index:4;box-shadow:0 2px 0 #360a70;background:linear-gradient(90deg,#ffda41 var(--charge),#30064d var(--charge))}
+.tap11 #raceBoard.doubleHit .hit:after{content:'+2'}
+.tap11 .bonusParcel #chargeBox{background:linear-gradient(90deg,#79ffdb var(--charge),#0a4466 var(--charge))}
+@media(prefers-reduced-motion:no-preference){
+ #mallet{transition:transform .068s ease-out}
+ .tap15.hammering #mallet{transform:rotate(36deg)}
+ .tap15.hammering #woodCount{transform:scale(1.07)}
+ .tap15.hammering .act.punchy em{transform:translateX(-50%) scale(1.1)}
+ .tap14 #raceBoard.boardClear{animation:newGates .5s ease-out}
+ @keyframes newGates{0%{box-shadow:0 0 0 2cqw #fff87a,0 0 8cqw #ffbc00}}
+}
+/* Make the award visible on the key that earned it. Adjacent players
+   see note points without the answer being exposed on the TV. */
+.tap28 #raceBoard.cleanHit .hit:after{content:'+2'}
+.tap28 #raceBoard button.hit:after{top:-12%}
+.tap27.goldClaimed #raceCall{color:#fff469}
+.tap29 #raceBoard .pane.landedStep{box-shadow:inset 0 0 .5em #e0fff1,0 0 .65em #80ffd3;border-radius:.25em}
+@media(prefers-reduced-motion:no-preference){
+ .tap27.goldClaimed #raceCall{animation:jumpPop .24s ease-out}
+ .tap29 #raceBoard .pane.landedStep{animation:landSpark .32s ease-out both}
+ @keyframes landSpark{from{opacity:1}to{opacity:0}}
+}
+
+/* Cone Hop. Keep the nameplates and the thumb button off the track. */
+#tapRace.tap45{grid-template-rows:auto auto minmax(0,1fr) auto}
+#tapRace.tap45.tapTV{grid-template-rows:auto auto minmax(0,1fr)}
+.coneCalls{display:flex;align-items:center;justify-content:center;gap:.55em;width:100%}
+.tap45 #raceLine{background:#371663;border:1px solid #af7eda;border-radius:1em;padding:.22em .6em;white-space:nowrap;font-size:clamp(13px,min(3.9vw,2.7dvh),29px);font-variant-numeric:tabular-nums}
+#tapRace.tap45 #raceCall{font-size:clamp(14px,min(4.6vw,3.6dvh),42px)}
+.coneDeck{height:100%;width:min(99%,98dvh);min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);isolation:isolate;overflow:hidden;border-radius:clamp(13px,2dvh,25px);box-shadow:0 0 0 2px #e7faff,0 4px #280748,0 7px 16px #220638a8;background:#231558}
+.tapTV .coneDeck{width:99%}
+.coneLabels,.coneSurface{display:grid;grid-template-columns:repeat(var(--runners),minmax(0,1fr))}
+.coneLabels{container-type:inline-size}
+.coneTag{min-width:0;background:linear-gradient(#4b3699,#28195e);font-size:clamp(12px,min(2.3dvh,15cqw / var(--runners)),28px);font-weight:900;line-height:1.15;padding:.25em .12em .16em;box-shadow:inset 1px 0 #ffffff40}
+.coneTag.mine{background:linear-gradient(#8fffea,#3ee3fc);color:#1d235a}
+.coneTag.roller{background:linear-gradient(#b11978,#661360);color:white;box-shadow:inset 0 -3px #ff95de,inset 1px 0 #ffffff75}
+.coneTag.roller b{border-color:white;background:#7d0858}
+.coneTag>div{display:flex;align-items:center;justify-content:center;gap:.32em}
+.coneTag b{font-size:.9em;background:#28155e;color:white;flex:none;border:1px solid #cfbaff;line-height:1.36;min-width:1.52em;border-radius:.9em}
+.coneTag.mine b{background:#20305a;border-color:white}
+.coneTag span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.coneTag strong,.coneTag em{font-size:1.3em;font-weight:1000;font-variant-numeric:tabular-nums}
+.coneTag em:not(:empty){display:inline-block;margin-left:.24em;line-height:1;background:#96ffe3;color:#21134c;border-radius:1em;padding:.04em .2em .1em;font-size:1em;vertical-align:.12em}
+.coneTag.spill em:not(:empty){background:#ec2361;color:white}
+.coneTag.gold em:not(:empty){background:#ffe04e}
+.coneSurface{position:relative;min-height:0;overflow:hidden;background:linear-gradient(#82ddff,#fff0b8 20%,#7870c6 20%);container-type:size}
+.tap45 #raceFoot{width:min(92%,65dvh,520px);padding:clamp(4px,.9dvh,14px) 0 8px}
+.tap45 #raceFoot button{height:clamp(59px,10.8dvh,108px);width:100%;touch-action:none;border:3px solid #fffae5;border-radius:1.5em;color:#391058;background:linear-gradient(#fff87c,#ffb92a);box-shadow:inset 0 4px #fff9bc,0 5px #cd5913,0 8px #452055,0 9px 12px #14032b8a;font-size:clamp(25px,min(7.4vw,4.7dvh),48px);font-weight:1000;text-shadow:0 2px #fff795;transition:none}
+.tap45 #raceFoot button:not(.jumpNow){color:white;background:linear-gradient(#2872ca,#293891);box-shadow:inset 0 4px #ffffff59,0 5px #1b1367,0 8px #22014c,0 9px 12px #14032b8a;text-shadow:0 2px #283267}
+.tap45 #raceFoot button:active{transform:translateY(5px);box-shadow:inset 0 3px #fdb12a,0 3px #452055}
+.tap45 #raceFoot i{width:.95em;height:.86em;clip-path:polygon(50% 0,100% 58%,80% 58%,80% 100%,20% 100%,20% 58%,0 58%);background:currentColor}
+.tapTV .coneTag{container:runner / inline-size}
+@container runner (max-width:58px){
+ .coneTag span,.coneTag em:not(:empty){display:none}
+ .coneTag>div{gap:0}
+ .coneTag strong{font-size:min(1.3em,60cqw)}
+ .coneTag.gold strong{color:#ffea7b}
+ .coneTag.spill strong{color:#ffa3bc}
+}
+@media(orientation:landscape) and (max-height:530px){
+ #tapRace.tap45:not(.tapTV){grid-template-columns:minmax(0,1fr) 28%;grid-template-rows:auto minmax(0,1fr) auto;column-gap:2%}
+ .tap45:not(.tapTV) .raceHeader{grid-column:1/-1}
+ .tap45:not(.tapTV) .coneDeck{grid-column:1;grid-row:2/4;width:99%}
+ .tap45:not(.tapTV) .coneCalls{flex-direction:column;gap:5px}
+ .tap45 #raceFoot{width:100%}
+ .tap45 #raceFoot button{font-size:21px;padding:0}
+}
+/* Lightweight alternate lanes for TVs without a WebGL context. */
+.coneLane{position:relative;min-height:0;background:linear-gradient(transparent 13%,#605ac3 13%,#332579);box-shadow:inset 1px 0 0 #af9eff}
+.coneLane.mine{background:linear-gradient(transparent 13%,#46cced 13%,#0d6c97);box-shadow:inset 3px 0 #91fff5,inset -3px 0 #91fff5}
+.coneLane i{position:absolute;left:50%;font-style:normal;font-size:min(68cqw / var(--runners),18cqh);line-height:1;z-index:2;filter:drop-shadow(0 .05em .04em #39156ea8)}
+.hopStripe{position:absolute;left:8%;width:84%;background:#ad6041;border-bottom:3px solid #ffb533}
+.hopStripe:before{content:"";width:100%;height:var(--sweet);position:absolute;left:0;top:var(--ideal);transform:translateY(-50%);background:#ffa32a;border-bottom:2px solid white}
+.hopStripe.hot{background:#ffbf25;border-color:#fff;box-shadow:0 0 16px #ffd321}
+.hopStripe.hot:before{background:#fff69b}
+.hopStripe.perfect:before{background:white}
+.coneLane>b{position:absolute;left:50%;width:min(48cqw / var(--runners),11cqh);background:#ff5b31;border-radius:1em;transform:translate(-50%,-50%);height:1.9%;filter:drop-shadow(0 3px 2px #2a1553b8)}
+.coneLane>b:before{content:"";position:absolute;bottom:56%;left:10%;width:80%;aspect-ratio:1;background:linear-gradient(#ff9740 26%,#fff 26% 47%,#ff5f1f 47% 76%,white 76% 88%,#ff5f1f 88%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)}
+.coneLane>b.double{filter:drop-shadow(0 0 3px white) drop-shadow(0 0 5px #ffbd22)}
+.coneLane>b.launch,.coneLane>b.roller{background:#fb209e;filter:drop-shadow(0 0 4px #ffabdf)}
+.coneLane>b.launch:before,.coneLane>b.roller:before{background:linear-gradient(#ff219e 15%,#65fff9 15% 25%,#ff219e 25% 40%,white 40% 57%,#ff219e 57% 72%,#65fff9 72% 84%,#ff219e 84%)}
+.coneLane>b.roller{background:transparent}
+.coneLane>b.roller:before{rotate:90deg;bottom:50%;translate:0 50%;border-bottom:.24em solid #ff219e}
+.coneLane>b.roller:after{content:"";position:absolute;top:100%;left:29%;width:42%;height:5cqh;border-inline:3px solid #68fffb}
+.coneLane:has(>b.roller:not([hidden])){background:linear-gradient(transparent 13%,#a72c8b 13%,#60115f)}
+
+/* When a TV is in the room the phone is a control surface. Keep the
+   timing reference and private targets on the same clock as touch input. */
+.tvController #tapRace.tap45 .coneDeck{width:min(96%,53dvh)}
+.tvController #tapRace.tap45 .coneTag.mine{display:flex;align-items:center;justify-content:center;gap:.8em}
+.tvController #tapRace.tap45 #raceFoot{width:min(96%,69dvh)}
+.tvController #tapRace.tap45 #raceFoot button{height:clamp(70px,15dvh,150px)}
+.tvController #tapRace.tap45 .coneLane i{font-size:min(53cqw,23cqh)}
+.tvController #tapRace.tap15.web #raceBoard button[data-tap]{height:84%;width:94%}
+.tvController #tapRace.tap29 #raceFoot button[data-tap]{min-height:clamp(48px,10dvh,93px)}
+.tvController #tapRace.tap28.web #raceSet #raceBoard{height:36%}
+.tvController #tapRace.tap27.web #raceSet #raceBoard{height:min(64%,105cqw)}
+.tvController #tapRace.tap11.web:not(.showdown) #raceSet #raceBoard{height:min(39%,47cqw)}
+@media(orientation:landscape) and (max-height:530px){
+ .tvController #tapRace.tap45 .coneDeck{width:88%}
+ .tvController #tapRace.tap45 #raceFoot{width:100%}
+ .tvController #tapRace.tap45 #raceFoot button{height:clamp(60px,22dvh,93px)}
+ .tvController #tapRace.tap29 #raceFoot button[data-tap]{min-height:36px}
+}
+.tap45.flat .coneSurface{
+ background:radial-gradient(ellipse 11% 4% at 78% 7%,#fff 75%,transparent 82%),radial-gradient(ellipse 13% 4% at 20% 9%,#fffefa 75%,transparent 82%),
+ linear-gradient(#23c4ff,#baefff 13%,#174b85 13% 15%,#027cba 15%)
+}
+.tap45.flat .coneLane:before{content:"";position:absolute;top:12.2%;left:0;width:100%;height:2%;background:repeating-linear-gradient(90deg,#ff6791 0 7px,#fff6cc 7px 14px)}
+.tap45.flat .coneLane:after{content:"";position:absolute;top:var(--feet,59%);left:50%;transform:translate(-50%,-50%);width:min(74%,23cqh);height:6%;background:radial-gradient(ellipse,#1409389e,transparent 67%)}
+.tap45.flat .coneLane:not(.mine):not(:has(.roller:not([hidden]))){background:linear-gradient(transparent 13%,#28579d 13%,#5294cf)}
+.tap45.flat.hopFinish .coneLane:before{top:64%;height:5%;background:repeating-conic-gradient(#fffcf5 0 25%,#201747 0 50%) 0 0/5cqh 5cqh}
+/* Pier sprint. The score rail follows the running lanes. Place the timing
+   meter outside the playfield so it remains visible during a jump. */
+#tapRace.tap45 .raceTop{background:linear-gradient(#2c559b,#1b265c);border-color:#8feaff;box-shadow:0 3px #17134f}
+.tap45 .coneCalls{min-height:clamp(35px,5.8dvh,63px);max-width:100%;gap:clamp(5px,1.4vw,24px)}
+#tapRace.tap45 #raceCall{font-size:clamp(14px,min(4.25vw,3.6dvh),42px);color:#fff;max-width:64%;overflow-wrap:anywhere}
+.tap45 #raceLine{font-weight:1000;background:#0d225b;border-color:#6acde8;color:#e7ffff}
+.tap45.hopFinal #raceLine{color:#3d1446;background:#ffe366;border-color:#fff9d1;text-shadow:none}
+#tapRace.tap45.hopGold #raceCall,#tapRace.tap45.hopFinish #raceCall{color:#ffef61}
+#tapRace.tap45.hopPink #raceCall{color:#ffbde1}
+.coneMeter{display:block;position:relative;width:clamp(55px,21vw,340px);height:clamp(10px,1.6dvh,17px);flex:none;border-radius:1em;background:linear-gradient(90deg,#125698 0 50%,#f7aa1d 50% var(--sweet,68%),#fff9ad var(--sweet,68%) var(--late,79%),#f7aa1d var(--late,79%));box-shadow:0 0 0 2px #ccdfff,0 3px 0 2px #180c4f}
+.coneMeter i{position:absolute;top:50%;left:var(--approach,0%);width:1.15em;height:1.15em;border-radius:.28em;transform:translate(-50%,-50%) rotate(45deg);background:#62fffe;border:2px solid #161e53;box-shadow:0 0 0 1px #fff;font-size:clamp(10px,1.7dvh,19px)}
+.hopPink .coneMeter i{background:#ff3690}
+.hopCenter .coneMeter i{background:white;box-shadow:0 0 0 2px #ffe337,0 0 .75em #fff993}
+.hopFinish .coneMeter{background:repeating-conic-gradient(#fff 0 25%,#17254d 0 50%) 0 0/1em 1em}
+.hopFinish .coneMeter i{visibility:hidden}
+.tap45 .coneDeck{background:#142045;box-shadow:0 0 0 2px #afeaff,0 5px #132459,0 10px 19px #1f004c6e;border-radius:clamp(13px,2.5dvh,27px)}
+.tap45 .coneLabels{gap:2px;padding:.44dvh 3px;align-items:stretch;background:#142551}
+/* The 3D boardwalk occupies the middle of the viewport. Account
+   for half of the 2px gutter to center each badge over its runner. */
+.tap45.web.tapTV .coneLabels{padding-inline:calc(var(--sideRail) - 1px)}
+.tap45 .coneTag{border-radius:.69em;box-shadow:inset 0 1px #ffffff57;padding:.24em .16em}
+.tap45 .coneTag:not(.mine,.roller){background:linear-gradient(#325ba3,#203776)}
+.tap45 .coneTag:not(.mine) b{background:#142551;border-color:#aee8ff}
+.tap45 .coneTag:not(.mine) strong{color:#fff7c8}
+.tap45 .coneTag.gold strong{color:#ffdb36}
+.tap45 .coneTag.gold.mine strong{color:#632262}
+.tap45 .coneTag.spill strong{color:#ff93a9}
+.tap45 .coneTag.spill.mine strong{color:#881d41}
+.tap45 .coneTag.mine{background:linear-gradient(#aafff6,#47d9ed)}
+.tap45 .coneSurface{background:linear-gradient(#38dfff,#c8fbff 16%,#29ccde 25%,#057ab9)}
+@media(min-aspect-ratio:6/5){
+ .tap45 .coneDeck:not(.compact) .coneTag{display:flex;align-items:center;justify-content:center;gap:.43em}
+ .tap45 .coneDeck:not(.compact) .coneTag>div{min-width:0}
+}
+@media(max-width:610px){
+ .tap45 .coneCalls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;min-height:5dvh;gap:8px;padding:0 2%}
+ #tapRace.tap45 #raceCall{max-width:none;font-size:clamp(13px,4vw,19px)}
+ .tap45 .coneMeter{width:18vw}
+}
+@media(orientation:landscape) and (max-height:530px){
+ .tap45:not(.tapTV) .coneCalls{display:flex;flex-direction:column;padding:0}
+ #tapRace.tap45:not(.tapTV) #raceCall{max-width:100%}
+ .tap45:not(.tapTV) .coneMeter{margin:5px 0;width:88%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .tap45 .coneTag.gold:not(.mine){animation:coneGlow .36s ease-out both}
+ .tap45 .coneTag.spill{animation:coneOuch .28s ease-out}
+ @keyframes coneGlow{from{box-shadow:inset 0 0 0 3px #fff79f,inset 0 0 2em #ffaa25}to{box-shadow:inset 0 0 0 2px #ffc340}}
+ @keyframes coneOuch{from{transform:translateY(3px);box-shadow:inset 0 0 1.7em #fe2454}to{transform:translateY(0)}}
+}
+/* 3D bridges and the flat fallback share crew labels. */
+#tapRace.tap15.builtBridge .stiltRace div{background:none;border:0}
+#tapRace.tap15.builtBridge .stiltRace b{visibility:hidden}
+#tapRace.tap15.builtBridge .stiltRace div:after{display:none}
+
+/* A cool rim acknowledges a phone press on the shared screen. Reserve
+   gold, checkmarks, impact effects and score changes for confirmed play. */
+.tapTV :is(.booth>.placard,.act>b,.competitor>.rivalName,.coneTag,#raceRanks>div){
+ outline:clamp(2px,.36dvh,5px) solid transparent;
+ outline-offset:-1px;
+ transition:outline-color .16s ease-out
+}
+.tapTV :is(.booth.tapPulse>.placard,.act.tapPulse>b,.competitor.tapPulse>.rivalName,.coneTag.tapPulse,#raceRanks>.tapPulse){
+ outline-color:#9ffbff;
+ transition-duration:0s
+}
+.tapTV .competitor>.rivalName{border-radius:.45em}
+.tapTV .act.tapPulse:before{border-color:#9ffbff;box-shadow:0 0 .07em #55efff}
+@media(prefers-reduced-motion:reduce){
+ .tapTV :is(.booth>.placard,.act>b,.competitor>.rivalName,.coneTag,#raceRanks>div){transition:none}
+}

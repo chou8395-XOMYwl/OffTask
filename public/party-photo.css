@@ -1,0 +1,81 @@
+/* The print sits in the margin opposite the next camera, above the game
+   but below the scoreboard. Dimensions use the safe, inset main viewport. */
+#photo{position:absolute;inset:var(--headerH) 0 10%;pointer-events:none;z-index:3;isolation:isolate}
+#photo:empty{display:none}
+.snapPrint{
+ --tilt:-4deg;position:absolute;top:4%;left:2%;width:min(21vw,37dvh);
+ display:grid;container-type:inline-size;aspect-ratio:1.46;grid-template:1fr 24% / minmax(0,1fr);
+ margin:0;padding:clamp(3px,.52vw,11px) clamp(3px,.52vw,11px) 0;
+ border-radius:7%;background:linear-gradient(130deg,#fffef5 53%,#ffebe1);
+ box-shadow:0 3px 0 #ec9ac1,0 6px 0 #541860,0 9px 13px #20084a99;
+ transform:rotate(var(--tilt));animation:snapPrint .34s cubic-bezier(.16,.9,.35,1.38) both
+}
+.snapPrint.snapRight{left:auto;right:2%;--tilt:4deg}
+.snapPrint:after{
+ content:'';position:absolute;top:-3.4%;width:32%;height:10%;left:36%;
+ background:repeating-linear-gradient(110deg,#feeb55ed 0 8%,#ffbb3dec 8% 15%);
+ box-shadow:0 1px 2px #8a3c5266;transform:rotate(-4deg)
+}
+.snapImage{
+ position:relative;overflow:hidden;min-height:0;container-type:size;border-radius:5%;
+ background:radial-gradient(circle at 10% 21%,#ffffff99 0 2%,transparent 2.5%),
+ radial-gradient(circle at 83% 33%,#ffe4a4 0 4%,transparent 4.5%),
+ radial-gradient(circle at 67% 18%,#ffffff66 0 1%,transparent 1.5%),
+ repeating-conic-gradient(from -7deg at 50% 97%,#ffffff23 0deg 10deg,transparent 10deg 20deg),
+ linear-gradient(#4f27b1,#ea46ad 55%,#ffbe7d);
+ box-shadow:inset 0 0 0 1px #39194f80,inset 0 0 1em #69205666
+}
+.snapImage:after{
+ content:'';position:absolute;inset:0;z-index:4;
+ background:linear-gradient(123deg,transparent 36%,#fffffff2 52%,transparent 67%) 100% 0 / 325% 100% no-repeat;
+ animation:snapSheen .52s ease-out both
+}
+.snapActor{position:absolute;display:grid;width:min(var(--span),var(--height));aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--turn))}
+.snapActor .guestFace{display:grid;width:100%;font-size:min(18cqw,34cqh);filter:drop-shadow(0 .8cqh 0 #fff) drop-shadow(0 1cqh 1cqh #3d074d99)}
+.snapActor.featured{z-index:2}
+.snapActor.snapMe{border-radius:50%;outline:max(2px,1.7cqh) solid #56ffef;box-shadow:0 0 0 max(4px,3.3cqh) #311b68;background:#31e7cb44}
+.snapActor.striking:before,.snapActor.striking:after{
+ content:'';position:absolute;z-index:1;top:23%;left:1%;width:19%;aspect-ratio:1;
+ background:#fffdb5;clip-path:polygon(0 50%,40% 40%,50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%)
+}
+.snapActor.striking:after{top:50%;left:81%;transform:scale(.76)}
+.snapCrown{position:absolute;left:16%;width:43%;top:0;transform:rotate(-21deg);filter:drop-shadow(0 1px 0 white)}
+.snapEmpty{position:absolute;left:25%;width:50%;height:80%;top:15%;transform:rotate(8deg)}
+.snapPrint figcaption{
+ min-width:0;display:flex;align-items:center;justify-content:center;gap:3cqw;
+ color:#481254;font-weight:1000;font-size:9cqw;line-height:1;font-style:italic
+}
+.snapPrint figcaption b{font-weight:1000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snapPrint figcaption small{flex:none;font-size:.72em;font-weight:900;background:#572386;color:white;padding:.06em .42em;border-radius:1em}
+.snapPrint figcaption strong{color:#c11c5c;font-weight:1000}
+@keyframes snapPrint{
+ from{opacity:0;transform:translateY(-12%) scale(.56) rotate(10deg)}
+ to{opacity:1;transform:rotate(var(--tilt))}
+}
+@keyframes snapSheen{from{background-position:100% 0}to{background-position:0 0}}
+@media(max-aspect-ratio:1/1){
+ .snapPrint{top:2%;left:3%;aspect-ratio:1.74;width:min(44vw,20.2dvh);padding:3px 3px 0}
+ .snapPrint.snapRight{right:3%}
+}
+@media(prefers-reduced-motion:reduce){
+ .snapPrint,.snapImage:after{animation:none}
+ .snapImage:after{display:none}
+}
+/* The encore starts after scoring closes, with no input or hold screen. */
+#photo .snapEncore{
+ top:48%;left:50%;translate:-50% -50%;--tilt:-2.6deg;
+ width:min(75vw,68dvh);aspect-ratio:1.46;
+ box-shadow:0 4px #fdab61,0 10px #7e235c,0 21px 28px #21023ca6,0 0 0 .42em #ffe163
+}
+.snapRibbon{
+ position:absolute;z-index:2;top:-7%;left:50%;transform:translateX(-50%) rotate(3deg);
+ padding:.16em .86em;border:solid .095em white;border-radius:2em;
+ white-space:nowrap;font:italic 1000 clamp(14px,5.6cqw,42px)/1.1 system-ui;
+ color:#421350;background:linear-gradient(#fff585,#ffbe22);box-shadow:0 .15em #73205b
+}
+@media (prefers-reduced-motion:no-preference){
+ .display .snapPrint:not(.snapEncore) .snapActor.striking .guestFace{
+  animation:snapPose .32s .13s cubic-bezier(.25,.85,.43,1.5) both
+ }
+ @keyframes snapPose{0%{transform:scale(.66) rotate(14deg)}100%{transform:scale(1)}}
+}

@@ -1,0 +1,137 @@
+/* The party picker stays a compact rectangle for one, two or twelve. */
+#dialog .playlists .freshFivePick{
+ background:linear-gradient(155deg,#ef378f 10%,#a92bc8 70%,#7035bf);
+ border-color:#ffd2f4;color:white;box-shadow:inset 0 3px #ffffff34,0 4px #552175
+}
+#dialog .playlists .freshFivePick small{color:#fffe96}
+#dialog .playlists:has(button:nth-child(7)) button:nth-child(n+4){grid-column:span 3}
+#dialog .playlists:has(button:nth-child(4)):not(:has(button:nth-child(5))) button{grid-column:span 3}
+#dialog .playlists:has(button:nth-child(3)):not(:has(button:nth-child(4))) button{grid-column:span 2}
+.step:has(.mateFace)>i{display:inline-block;vertical-align:bottom;width:min(48%,8dvh,5em)}
+.step:has(.mateFace)>div span{font-size:.9em;line-height:1.1;white-space:normal;overflow-wrap:anywhere}
+body.arena.live #skills:is(.easel,.choices){
+ right:50%;transform:translateX(50%);bottom:10.8%;z-index:5;justify-content:center;
+ align-items:stretch;gap:clamp(9px,3vw,20px);width:min(92%,500px);height:clamp(54px,11.6dvh,114px);
+ flex-wrap:nowrap;touch-action:none;user-select:none;-webkit-touch-callout:none
+}
+body.arena.live #skills .pickSide{
+ display:flex;align-items:center;justify-content:center;position:relative;isolation:isolate;
+ flex:1 1 0;gap:.24em;height:100%;min-width:0;min-height:0;padding:0 .21em;
+ color:white;opacity:1;border:3px solid #ffeaff;border-radius:clamp(18px,3dvh,32px);
+ font:1000 italic clamp(19px,min(7.2vw,3.5dvh),36px)/1 system-ui,sans-serif;letter-spacing:-.05em;
+ text-shadow:0 3px #31126684;background:linear-gradient(#29dcfa,#0f7fdf 82%);box-shadow:inset 0 6px #ffffff44,0 5px #381361,0 9px 12px #20024066;
+ transition:filter .1s ease, transform .1s ease;touch-action:none
+}
+body.arena.live #skills .pickSide:last-child{background:linear-gradient(#ff6697,#de165f 82%)}
+.pickSide svg{width:1.25em;height:1.25em;stroke:white;fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px #30145788)}
+body.arena.live #skills .pickSide.asked{border-color:#fffb92;box-shadow:inset 0 6px #ffffff54,0 4px #431154,0 0 0 3px #ffab28,0 0 24px #fff22fa6}
+body.arena.live #skills .pickSide:disabled:not(.sent),
+body.arena.live #skills:has(.asked) .pickSide:not(.asked,.sent){filter:brightness(.73) saturate(.6)}
+body.arena.live #skills .pickSide:active,body.arena.live #skills .pickSide.sent{transform:translateY(5px) scale(.976);box-shadow:inset 0 5px #40125555,0 1px #391554}
+body.arena.live #skills .partner{
+ position:absolute;bottom:calc(100% + 5px);left:50%;max-width:96%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ transform:translateX(-50%);text-align:center;font-weight:1000;font-size:clamp(12px,1.86dvh,19px);color:#fffbd2;text-shadow:0 2px 3px #2a053e,0 0 5px #21013b
+}
+body.arena.live #skills.easel{
+ box-sizing:border-box;padding:4px;width:min(93%,560px);height:clamp(92px,19.7dvh,190px);bottom:8.9%;
+ background:linear-gradient(120deg,#fff8a3,#f59dfc,#7cfbff);border-radius:21px;box-shadow:0 5px #46185d,0 9px 12px #20024066
+}
+#inkPad{display:block;touch-action:none;width:100%;height:100%;border-radius:17px;cursor:crosshair}
+body.arena.live[data-game="44"]:not(.display) #hint{top:63%;bottom:auto}
+body.arena.live[data-game="41"]:not(.display) #hint{top:66%;bottom:auto}
+body.arena.live[data-game="43"]:not(.display) #hint{top:68%;bottom:auto}
+body.arena.live[data-game="43"] #arenaCue{border-width:3px}
+body.arena.live[data-game="43"] #arenaCue.waitLight{background:linear-gradient(#ffe273,#ff9949);color:#462004}
+body.arena.live[data-game="43"] #arenaCue.goLight{background:linear-gradient(#8cffcb,#24e894);color:#123951;box-shadow:0 4px #17665e,0 0 22px #7eff9399}
+@media(max-aspect-ratio:1/1) and (max-height:650px){
+ body.arena.live #skills.choices{height:10.5dvh}
+ body.arena.live #skills.easel{bottom:9.5%;height:17.5dvh}
+ body.arena.live:is([data-game="41"],[data-game="43"],[data-game="44"]) #hint{font-size:clamp(12px,3.45vw,14px);padding:.2em .45em}
+}
+@media(min-aspect-ratio:1001/1000){
+ /* Keep both thumbs in a row above Voice and the practice controls.
+    Percentages use the safe area already applied to main. */
+ body.arena.live #skills.choices:where(:not(.extraPad)){
+  right:0;left:0;transform:none;pointer-events:none;width:100%;bottom:max(10%,64px);
+  justify-content:space-between;box-sizing:border-box;padding-inline:2%;height:clamp(44px,14.5dvh,102px)
+ }
+ body.arena.live #skills .pickSide{pointer-events:auto;max-width:21vw;font-size:clamp(15px,2.9vw,34px)}
+ body.arena.live:not(.handset) #skills .pickSide{max-width:22%}
+ body.arena.live #skills .partner{left:12.5%;max-width:21%;bottom:calc(100% + 9px)}
+ body.arena.live:not(.handset) #skills .partner{
+  white-space:normal;overflow-wrap:anywhere;text-wrap:balance;line-height:1.15
+ }
+ body.arena.live:is([data-game="41"],[data-game="43"]):not(.display) #hint{top:auto;bottom:max(10%,calc(2.6% + 46px));max-width:48%;padding:.25em .65em}
+ body.arena.live #skills.easel{right:1.65vw;bottom:12%;transform:none;width:35%;height:30%;max-height:220px}
+ body.arena.live[data-game="44"]:not(.display) main #world{left:0;transform:none;width:63%}
+ body.arena.live[data-game="44"]:not(.display) #hint{left:81%;top:auto;bottom:45%;max-width:34%;font-size:clamp(13px,2vw,23px)}
+}
+@media(prefers-reduced-motion:reduce){body.arena.live #skills .pickSide{transition:none}}
+
+/* One wide button. Leave the field visible on a mirrored landscape phone. */
+body.arena.live[data-game="43"] #skills .pickSide{
+ border-radius:999px;letter-spacing:-.025em;white-space:nowrap;
+ background:linear-gradient(#39dfff,#0060da 82%);box-shadow:inset 0 .22em #ffffff63,0 .23em #13176f
+}
+body.arena.live[data-game="43"] #skills .pickSide.danger,
+body.arena.live[data-game="43"] #arenaCue.dangerLight{
+ color:#fff;border-color:#fff68f;background:linear-gradient(#ff4066,#d40532 85%);box-shadow:inset 0 4px #ffffff69,0 5px #870933,0 0 22px #ff6737a8
+}
+body.arena.live[data-game="43"] #skills .pickSide.sent{
+ background:linear-gradient(#98ffd8,#2be9a8);color:#043c54;text-shadow:none;box-shadow:inset 0 5px #11427052
+}
+@media(min-aspect-ratio:1001/1000){
+ body.arena.live[data-game="43"]:not(.handset) #skills.choices{justify-content:flex-end}
+ body.arena.live[data-game="43"].handset #skills .pickSide{max-width:none}
+}
+
+/* Reuse the live clock and footer. At twelve seats the same sequence
+   fills four columns on a TV or six pairs on a portrait phone. */
+body.arena[data-game="44"] main:has(.inkGallery) #world{visibility:hidden}
+body.arena[data-game="44"] #panel:has(.inkGallery){
+ top:calc(var(--headerH) + 1dvh);bottom:max(58px,10%);width:min(95%,158dvh);
+ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);align-items:center;max-height:none;
+ transform:translateX(-50%);background:none;box-shadow:none;
+ padding:0;overflow:visible;border:0;pointer-events:none
+}
+.inkGallery{
+ display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);
+ height:100%;max-height:calc(var(--rows)*42dvh);gap:clamp(7px,1.75dvh,28px);font:900 clamp(12px,min(3.55vw,2.9dvh),48px)/1.15 system-ui;
+ text-shadow:none;font-variant-numeric:tabular-nums
+}
+.inkPrint{
+ position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;
+ margin:0;background:repeating-linear-gradient(0deg,transparent 0 1em,#5775cb20 1em calc(1em + 1px)),#fffbea;
+ border-radius:.65em;border:.13em solid #fff;box-shadow:0 .2em var(--ink),0 .32em .45em #29113b90;
+ overflow:hidden
+}
+.inkPrint figcaption{
+ display:flex;align-items:center;gap:.38em;background:#321551;color:white;
+ padding:.21em .5em;min-width:0
+}
+.inkPrint b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:900}
+.inkPrint strong{margin-left:auto;font-weight:1000}
+.inkPrint small{font-size:.68em;opacity:.84}
+.inkPrint i{font-style:normal}
+.inkPrint.inkBest figcaption{color:#331555;background:linear-gradient(#fff58a,#ffc232)}
+.inkPrint.inkMe{border-color:#5afaff}
+.inkPrint svg{width:100%;height:100%;padding:.18em .32em;min-height:0;min-width:0}
+.inkPrint path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.inkGold{stroke:#ffc72d;stroke-width:clamp(4px,1.1dvh,16px)}
+.inkLine{stroke:var(--ink);stroke-width:var(--brush,clamp(2px,.49dvh,8px));animation:inkUnroll .7s ease-out both}
+.inkLine path:first-child{stroke:#481c5a;stroke-width:calc(var(--brush,clamp(2px,.49dvh,8px)) + 1.7px)}
+.inkPrint span{position:absolute;justify-self:center;top:55%;background:#321551;color:white;padding:.14em .48em;border-radius:1em}
+@keyframes inkUnroll{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media(max-aspect-ratio:1/1){
+ .inkGallery{grid-template-columns:repeat(2,minmax(0,1fr));max-height:calc(var(--pairs)*47vw);gap:clamp(6px,1.15dvh,14px)}
+ .inkGold{stroke-width:clamp(4px,1.55vw,11px)}
+ .inkLine{--brush:clamp(2.2px,.74vw,5px)}
+ body.arena[data-game="44"] #panel:has(.inkGallery){max-height:61dvh;top:calc(var(--headerH) + 3dvh)}
+}
+@media(max-height:450px){
+ .inkPrint figcaption{padding:.08em .4em}
+ .inkPrint svg{padding:0 .24em}
+ .inkGallery{font-size:12px}
+ .inkPrint small{display:none}
+}
+@media(prefers-reduced-motion:reduce){.inkLine{animation:none}}

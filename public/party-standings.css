@@ -1,0 +1,148 @@
+/* Shortcuts launch immediately. Only editable settings use a selected state. */
+.playlists{display:flex;gap:9px;margin:0 auto 16px}
+#dialog .playlists button{margin:0;flex:1;flex-direction:column;gap:2px;line-height:1.1;padding:10px 4px;border-radius:17px;background:linear-gradient(#773cca,#4c248b);border:2px solid #c492ff;font-size:clamp(14px,4vw,17px)}
+.playlists small{font-size:.83em;color:#eedaff}
+.customLabel{display:flex;align-items:center;gap:10px;font-size:.85rem;color:#dac5ff}
+.customLabel:before,.customLabel:after{content:"";height:1px;background:#c998ff6b;flex:1}
+#dialog .seg button[aria-pressed=true]{background:linear-gradient(#acfff4,#35e5f3);color:#231047;border-color:white;box-shadow:0 4px #078094,inset 0 2px white}
+#dialog h2[tabindex]{outline:0}
+@media(max-height:680px){
+ #dialog:has(.playlists){padding:12px}
+ #dialog:has(.playlists) :is(p,h2,.seg,.playlists){margin-block:6px 10px}
+ #dialog:has(.playlists) button{min-height:36px;padding-block:6px}
+}
+
+/* The same clock and leader strip sit above every game. */
+main{--topGap:clamp(5px,1.1dvh,15px);--clockH:clamp(35px,5.9dvh,70px);--rowH:clamp(27px,4.3dvh,53px);--headerH:calc(var(--topGap) + var(--clockH) + var(--rowH) + 13px)}
+#gameHeader,.raceHeader{display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;justify-items:center;gap:7px;pointer-events:none}
+#gameHeader{position:absolute;top:var(--topGap);z-index:4}
+#gameHeader #hud{position:static;flex-wrap:nowrap;min-height:var(--clockH);gap:6px;padding:0 2%}
+#gameHeader #hud .pill{padding:.46em .76em}
+#tapRace .raceTop{padding:0 0 0 1em;min-height:var(--clockH);background:#23094de6;border-radius:2em;max-width:100%;gap:clamp(8px,3vw,22px)}
+#raceScore{white-space:nowrap;color:#9dfff6}
+#clock,#tapRace #raceTime{
+ flex:none;display:grid;place-items:center;position:relative;overflow:hidden;
+ height:var(--clockH);min-width:2.85em;padding:0 .42em .12em;
+ color:#300c49;border:2px solid white;border-radius:1.3em;
+ font:1000 clamp(21px,min(6.9vw,3.9dvh),46px)/1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.04em;
+ background:linear-gradient(#fff79b,#ffcc21);box-shadow:0 3px #9b4c0e,0 5px 9px #2005459c
+}
+#clock:after,#raceTime:after{content:"";position:absolute;bottom:7%;left:17%;width:66%;height:10%;background:linear-gradient(to right,currentColor var(--remaining,100%),#25034838 0);border-radius:4px}
+#clock.previewTime,#tapRace #raceTime.previewTime{background:linear-gradient(#c4ffff,#44e7ff);box-shadow:0 3px #026690}
+#clock.urgentTime,#tapRace #raceTime.urgentTime{color:white;background:linear-gradient(#ff396a,#bd003a);box-shadow:0 3px #82002e,0 0 17px #ff2367ad}
+#leaders{display:flex;width:min(98%,110dvh,1060px);justify-content:center;gap:clamp(3px,.85vw,10px);font-size:clamp(12px,min(3.45vw,2.3dvh),26px);font-variant-numeric:tabular-nums;line-height:1.06;pointer-events:none}
+.medal1{--medal:#ffdf45;--base:#ffa71b}
+.medal2{--medal:#e1edff;--base:#97b2de}
+.medal3{--medal:#ffb47d;--base:#e38358}
+.leader,.totalRow{display:flex;align-items:center;gap:.32em;padding:.17em .45em .17em .22em;min-width:0;color:white;background:#210741ef;border:1px solid #ae83e9;border-radius:2em;font-weight:850}
+.leader{flex:1 1 0;max-width:14em;height:var(--rowH);box-shadow:0 2px 0 #200645}
+.leader b,.step b,.totalRow b{display:grid;place-items:center;border-radius:100%;background:var(--medal,#c3a1ff);color:#310c4b;width:1.43em;height:1.43em;font-weight:1000;flex:none}
+.leader span,.totalRow span,.step span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.leader strong,.totalRow strong{font-weight:1000;margin-left:auto;font-size:1.14em;color:var(--medal,#fff)}
+.leader.self,.totalRow.self{background:#093c67;border-color:#71fff4;box-shadow:inset 0 0 0 1px #71fff4}
+.leader.outside{flex:0 0 auto}
+@media(max-width:420px){.leader.outside span{display:none}.leader.outside b{background:#82fff4}.leader{gap:3px;padding-right:5px}}
+
+/* Let the board grow down into the unused portrait space. */
+#tapRace{inset:var(--topGap) 1.6% 55px;gap:clamp(4px,.75dvh,10px);grid-template-columns:minmax(0,1fr)}
+#tapRace:not(.tapTV) #raceSet{height:99cqh;width:min(99cqw,103cqh,820px)}
+#tapRace:not(.tapTV):is(.tap14,.tap21,.tap27) #raceSet #raceBoard{height:min(61%,102cqw);bottom:2.5%}
+#tapRace.tap11:not(.tapTV) #raceSet #raceBoard{height:53%;bottom:1%}
+.tap11.web #parcel{width:min(42%,34cqh);height:83%}
+.tap11.web #raceBoard button{margin:4%}
+#tapRace.tap29:not(.tapTV) #raceBoard{height:98cqh;width:min(98cqw,106cqh,760px)}
+#tapRace:is(.tap15,.tap26):not(.tapTV) #raceBoard{height:min(97cqh,151cqw);width:min(98cqw,113cqh);aspect-ratio:auto}
+#raceCall{font-size:clamp(18px,min(5.6vw,4dvh),50px)}
+#raceLine,#raceFoot{line-height:1.12}
+@media(max-height:650px){
+ #tapRace{bottom:46px;gap:4px}
+ .tapping #bar{bottom:6px}
+ #raceFoot,#raceLine{font-size:13px}
+ #tapRace.tap29 #raceFoot button{min-height:39px}
+ #tapRace .raceTop{font-size:14px}
+}
+@media(orientation:landscape) and (max-height:530px){
+ main{--clockH:31px;--rowH:23px}
+ #tapRace{bottom:44px;gap:2px}
+ #tapRace:not(.tapTV) #raceSet{width:min(98cqw,118cqh)}
+ #tapRace #raceCall{font-size:15px}
+}
+
+/* Keep the canvas clear of the header and thumb controls. */
+.arena #board:not(.clawBoard){display:none}
+.arena #world,.arena.live #world,.arena.live.display #world{top:var(--headerH);height:calc(100% - var(--headerH) - 10%)}
+.live #board.clawBoard{top:var(--headerH)}
+.arena.grabbing #world{top:calc(var(--headerH) + 33px);height:calc(100% - var(--headerH) - 10% - 33px)}
+.arena #hint,.arena.live #hint,.arena:not(.live) #hint{bottom:9%;max-width:55%;top:auto}
+@media(max-aspect-ratio:1/1){
+ .arena main{--lower:calc(min(30vw,14dvh) + 18%);--claw:0px}
+ .arena.grabbing main{--claw:32px}
+ .arena #world,.arena.live #world,.arena:not(.live) #world{top:calc(var(--headerH) + var(--claw));height:calc(100% - var(--headerH) - var(--lower) - var(--claw))}
+ .arena.live #hint,.arena:not(.live) #hint{top:calc(100% - var(--lower) + 3px);max-width:98%;bottom:auto;font-size:clamp(12px,3.5vw,16px);padding:.35em .68em}
+ .arena #pad,.arena.live #pad,.arena:not(.live) #pad{bottom:10%;width:min(30vw,14dvh)}
+ .arena.live #skills{bottom:12%;width:49%}
+ .arena #bar,.busy #bar{bottom:1.6%}
+ #gameHeader #hud .pill{padding:5px 7px;font-size:clamp(12px,3.55vw,17px)}
+ .live #board.clawBoard span{padding:3px 8px}
+}
+.social #panel,.busy #panel.results{width:min(95%,660px);top:calc(50% + (var(--headerH) - 65px)/2);max-height:calc(100% - var(--headerH) - 73px);padding:clamp(12px,2.3dvh,22px)}
+.social #sketch{width:min(100%,42dvh,420px)}
+.social.display #panel{width:min(96%,1050px)}
+.busy #panel.results{top:50%;max-height:calc(100% - 2 * var(--clockH) - 70px);padding:clamp(10px,1.7dvh,23px);font-size:clamp(14px,min(4.1vw,2dvh),24px)}
+.busy.display #panel.results{width:min(92%,1050px)}
+.results h2{margin:0 0 .2em;overflow-wrap:anywhere;font-size:1.58em}
+.gameLabel{font-size:.95em;color:#f6eaff}
+.podium{display:flex;align-items:end;justify-content:center;margin:.3em 0 .65em;gap:5px}
+.step{flex:1;min-width:0;max-width:11em;position:relative;animation:rise .38s ease-out both}
+.step:nth-child(2){order:-1}
+.step:first-child{animation-delay:.12s}
+.step i{display:block;margin:auto;width:min(100%,10dvh,6em);aspect-ratio:1;background-image:var(--faces);background-size:500% 400%;background-repeat:no-repeat;font-size:2em;font-style:normal;filter:drop-shadow(0 2px 1px #27013c)}
+.step>div{display:grid;justify-items:center;align-content:start;position:relative;gap:.12em;padding:.9em .16em .25em;border-radius:14px 14px 7px 7px;background:linear-gradient(var(--medal),var(--base));color:#300b4e;box-shadow:inset 0 3px #fffe,0 4px #43105d;min-height:3.65em}
+.step.medal1>div{min-height:5.15em}
+.step.medal2>div{min-height:4.38em}
+.step b{position:absolute;top:-.68em;left:50%;transform:translateX(-50%);box-shadow:0 0 0 2px white,0 2px 4px #23034672}
+.step span{max-width:100%;font-weight:950}
+.step strong{font-size:1.1em;font-weight:1000}
+.step.self>div{outline:3px solid #65fffc}
+.totalTitle,.ownScore{display:flex;justify-content:space-between;align-items:center;padding:.34em 0;color:#aefff8}
+.ownScore{justify-content:center}
+.totalTitle small{font-size:.84em;color:#e4cbff}
+.totalList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(var(--count),auto);gap:.33em .5em}
+.totalRow{font-size:.94em;padding:.2em .5em .2em .23em}
+.totalRow em{font-style:normal;color:#88ffdf;font-size:.93em;margin-left:auto}
+.totalRow em+strong{margin-left:.17em}
+.results .survivalResult{padding:6px;gap:2px;margin:7px auto 0;font-size:.95em}
+@keyframes rise{from{transform:translateY(14px);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.step{animation:none}}
+@media(max-height:660px){
+ .busy #panel.results{font-size:13px;max-height:calc(100% - 122px)}
+ .results .survivalResult{font-size:12px}
+ .results .survivalResult small{font-size:11px}
+ .totalList{gap:3px}
+}
+.leader.contender b{position:relative}
+.leader.contender b:after{content:'★';position:absolute;top:-.54em;right:-.29em;color:#ffe748;font-size:1.04em;text-shadow:0 1px 2px #410831}
+.leader.lastStanding b:after{content:'♛';font-size:1.2em}
+.leader.lastStanding{border-color:#fff78a;box-shadow:0 0 9px #ffd520}
+.tag.index{width:auto;min-width:24px;padding:0 3px;border-radius:1em;font-size:11px}
+.personalBest{font-size:.9em;color:#e2d4ff;margin-top:7px}
+
+/* Personal score and place stay on the timer row. The three chips
+   below it are confirmed by the room, including on a remote phone. */
+.raceHeader #leaders.liveThree{
+ width:min(100%,65dvh,660px);align-items:center;gap:clamp(3px,1.1vw,8px);
+ font-size:clamp(12px,min(3.25vw,2.25dvh),21px)
+}
+.liveThree .leader{height:clamp(25px,3.95dvh,44px);padding-block:0}
+.liveThree .leader:not(.self){background:#1c0a48ed}
+.liveThree .leader.self{background:#07586c;border-color:#a6fff4}
+@media(min-width:390px) and (min-height:470px){
+ #leaders.liveThree:before{
+  content:"LIVE";font-size:.76em;letter-spacing:.07em;color:#9effef;
+  font-weight:1000;text-shadow:0 1px 3px #160034;
+ }
+}
+@media(max-width:420px){
+ #tapRace:not(.tapTV) .raceTop{gap:7px;font-size:clamp(13px,3.7vw,16px);padding-left:.7em}
+ #tapRace .raceTop strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}

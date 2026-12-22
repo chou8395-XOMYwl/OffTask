@@ -1,0 +1,867 @@
+.partyDemo{
+ --pd-color:#8251cc;--pd-bottom:#421580;--pd-edge:#c599ff;
+ grid-column:1/-1;display:block;width:100%;min-width:0;height:92px;
+ border-radius:18px;overflow:hidden;border:2px solid var(--pd-edge);
+ background:radial-gradient(ellipse at 50% 70%,#ffffff26,transparent 68%),linear-gradient(var(--pd-color),var(--pd-bottom));
+ box-shadow:inset 0 4px #ffffff1f,inset 0 -5px #26094b33,0 3px #19083166;pointer-events:none
+}
+.partyDemo.mint{--pd-color:#159f92;--pd-bottom:#147383;--pd-edge:#74ffe2}
+.partyDemo.blue{--pd-color:#1c91d2;--pd-bottom:#2757aa;--pd-edge:#8debff}
+.partyDemo.showtime{--pd-color:#21256c;--pd-bottom:#693cb7;--pd-edge:#56d7ff;--pd-beat:1.8s}
+.partyDemo.summit{--pd-color:#d992ce;--pd-bottom:#ffbf71;--pd-edge:#ffd981}
+.partyDemo.berry{--pd-color:#ca499a;--pd-bottom:#7a309b;--pd-edge:#ff99d5}
+.partyDemo text{font-weight:950;stroke:#301449;stroke-width:4px;paint-order:stroke fill;text-shadow:none}
+.display .partyDemo{height:clamp(100px,15dvh,154px)}
+@media(max-height:720px){.partyDemo,.display .partyDemo{height:58px}}
+@media(max-height:475px){.partyDemo,.display .partyDemo{height:44px}}
+.partyDemo .pd-spark{animation:pd-spark 1.5s ease-in-out alternate infinite}
+.partyDemo .pd-tap{animation:pd-tap 3s infinite}
+.partyDemo .pd-score{animation:pd-score 3s infinite}
+.partyDemo .pd-run{animation:pd-run 3s infinite}
+.partyDemo .pd-pose{animation:pd-pose 3s infinite}
+.partyDemo .pd-spill{animation:pd-spill 3s infinite;transform-origin:-42px 0}
+.partyDemo .pd-pickup{animation:pd-pickup 3s var(--when,0s) infinite}
+.partyDemo .pd-jump{animation:pd-jump 3s infinite}
+.partyDemo .pd-drop{animation:pd-drop 3s infinite}
+.partyDemo .pd-shoot{animation:pd-shoot 3s infinite}
+.partyDemo .pd-bump{animation:pd-bump 3s infinite}
+.partyDemo .pd-zone ellipse{animation:pd-zone 3s infinite}
+.partyDemo .pd-claw{animation:pd-claw 3s infinite}
+.partyDemo .pd-lift{animation:pd-lift 3s infinite}
+.partyDemo .pd-dodge{animation:pd-dodge 3s infinite}
+.partyDemo .pd-drive{animation:pd-drive 3s infinite}
+.partyDemo .pd-leader{animation:pdLeader 3s infinite}
+@keyframes pdLeader{0%,7%{transform:none}25%{transform:translateX(59px)}39%{transform:translate(113px,-31px)}53%,100%{transform:translate(193px,-38px)}49%{opacity:1}54%,100%{opacity:0}}
+.partyDemo .pd-wiggle{animation:pd-wiggle .72s infinite}
+.partyDemo .pd-victory{animation:pd-victory 3s infinite}
+.partyDemo .pd-order{animation:pd-order 3s infinite}
+.partyDemo .pd-repeat{animation:pd-tap .37s infinite}
+.partyDemo .pd-plank{animation:pd-plank 3s var(--lag) infinite backwards}
+.partyDemo .pd-steps{animation:pd-steps 3s infinite}
+.partyDemo .pd-mole{animation:pd-mole 3s infinite}
+.partyDemo .pd-note{animation:pd-note 3.4s var(--lag) infinite backwards}
+.partyDemo .pd-copy{animation:pd-copy 3.4s infinite}
+.partyDemo .pd-glass{animation:pd-glass 3s infinite}
+@keyframes pd-spark{to{opacity:.32;transform:scale(.6) rotate(40deg)}}
+@keyframes pd-tap{0%,29%,77%,100%{opacity:0;transform:translate(12px,14px)}43%,62%{opacity:1;transform:none}52%{transform:scale(.8)}}
+@keyframes pd-score{0%,55%,100%{opacity:0;transform:translateY(6px) scale(.7)}66%,82%{opacity:1;transform:none}94%{opacity:0;transform:translateY(-7px)}}
+@keyframes pd-run{0%,7%{transform:none}56%,90%{transform:translateX(var(--dist))}93%{opacity:1}96%,100%{opacity:0;transform:translateX(var(--dist))}}
+@keyframes pd-pose{0%,55%,100%{transform:none}62%,85%{transform:rotate(-15deg) scale(1.08)}}
+@keyframes pd-spill{0%,100%{transform:scaleX(.13)}28%{transform:scaleX(.92)}37%,84%{transform:scaleX(.07)}}
+@keyframes pd-pickup{0%,24%,100%{opacity:1}34%,95%{opacity:0;transform:translateY(-8px)}}
+@keyframes pd-jump{0%,6%{transform:none}28%{transform:translateX(59px)}42%{transform:translate(109px,-29px) rotate(15deg)}57%,92%{opacity:1;transform:translateX(190px)}100%{opacity:0;transform:translateX(203px)}}
+@keyframes pd-drop{0%,19%{transform:translateY(-96px)}40%,54%{transform:none;opacity:1}64%,100%{opacity:0}}
+@keyframes pd-shoot{0%,30%{transform:none}49%{transform:translateX(84px)}65%,89%,100%{transform:translateX(55px)}91%{opacity:1}99%,100%{opacity:0}}
+@keyframes pd-bump{0%,48%{transform:none}70%,90%,100%{transform:translateX(94px) rotate(30deg)}90%{opacity:1}99%,100%{opacity:0}}
+@keyframes pd-zone{0%,35%,94%,100%{stroke:#ffee55}38%,85%{stroke:#ff2949;fill:#f9234877}}
+@keyframes pd-claw{0%,100%{transform:translateX(-58px)}27%,35%{transform:translateX(-14px)}52%,59%{transform:translateY(24px)}76%,88%{transform:none}}
+@keyframes pd-lift{0%,59%,100%{transform:none}76%,88%{transform:translateY(-24px)}}
+@keyframes pd-dodge{0%,37%,100%{transform:none}52%,88%{transform:translateX(101px)}}
+@keyframes pd-drive{0%,7%{transform:none}32%{transform:translateX(135px)}48%{transform:translate(195px,-29px) rotate(-12deg)}61%,89%,100%{transform:translate(261px,-43px)}91%{opacity:1}98%,100%{opacity:0}}
+@keyframes pd-wiggle{25%{transform:translateY(-5px) rotate(12deg)}75%{transform:translateY(-2px) rotate(-12deg)}}
+@keyframes pd-victory{0%,49%{transform:scale(.8)}63%{transform:translateY(-4px) scale(1.12)}79%,100%{transform:none}}
+@keyframes pd-order{0%,22%{transform:none}12%{transform:scale(.82)}42%{transform:translateX(-81px) scale(.82)}75%{transform:translateX(81px) scale(.82)}35%,49%{transform:translateX(-81px)}68%,82%{transform:translateX(81px)}88%,100%{opacity:0}}
+@keyframes pd-plank{0%,85%,100%{opacity:0}3%,75%{opacity:1}}
+@keyframes pd-steps{0%,12%{transform:none}19%,25%{transform:translateX(40px)}32%,37%{transform:translateX(80px)}44%,49%{transform:translateX(120px)}56%,89%,100%{transform:translateX(160px)}91%{opacity:1}99%,100%{opacity:0}}
+@keyframes pd-mole{0%,12%,63%,100%{transform:translateY(16px) scale(0)}25%,51%{transform:none}}
+@keyframes pd-note{0%,18%,100%{opacity:0}5%,13%{opacity:1}}
+@keyframes pd-copy{0%,44%,95%,100%{opacity:0;transform:translate(-18px,-18px)}52%,61%{opacity:1;transform:translate(-18px,-18px)}71%,84%{opacity:1;transform:translate(26px,22px)}}
+@keyframes pd-glass{0%,25%{transform:none}37%,53%{transform:translate(-36px,-26px)}66%,100%{transform:translate(36px,-52px)}85%{opacity:1}94%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .partyDemo *{animation:none!important}
+ .partyDemo .pd-jump{transform:translate(108px,-29px)}
+ .partyDemo .pd-copy{transform:translate(-18px,-18px)}
+}
+.partyDemo .pd-alternate{animation:pd-alternate 1.3s infinite}
+.partyDemo .pd-splash{animation:pd-splash 2s infinite}
+.partyDemo .pd-once{animation:pd-once 3s infinite}
+.partyDemo .pd-twice{animation:pd-twice 3s infinite}
+.partyDemo .pd-seek{animation:pd-seek 3s infinite}
+.partyDemo .pd-hop{animation:pd-hop 2.4s infinite}
+.partyDemo .pd-duck{animation:pd-duck 2.4s infinite;transform-origin:0 14px}
+.partyDemo .pd-roll{animation:pd-roll 2.4s linear infinite}
+@keyframes pd-splash{0%,15%,68%,100%{opacity:0}15%{transform:none}26%,52%{opacity:1}64%,100%{transform:translateX(47px)}}
+@keyframes pd-alternate{0%,28%,100%{transform:none}14%{transform:scale(.78)}50%,78%{transform:translateX(60px)}64%{transform:translateX(60px) scale(.78)}}
+@keyframes pd-once{0%,12%,26%,100%{transform:none}19%{transform:translateY(-5px) rotate(16deg)}}
+@keyframes pd-twice{0%,12%,26%,40%,100%{transform:none}19%,33%{transform:translateY(-5px) rotate(16deg)}}
+@keyframes pd-seek{0%,45%,91%,100%{opacity:0;transform:translate(10px,10px)}56%,76%{opacity:1;transform:none}65%{transform:scale(.78)}}
+@keyframes pd-roll{0%,10%,90%,100%{opacity:0}10%{transform:translateX(94px)}29%,71%{opacity:1}90%{transform:translateX(-94px)}}
+@keyframes pd-hop{0%,23%,77%,100%{transform:none}34%,66%{transform:translateY(-20px)}}
+@keyframes pd-duck{0%,23%,77%,100%{transform:none}34%,66%{transform:scale(1.15,.52)}}
+@media(prefers-reduced-motion:reduce){
+ .partyDemo .pd-hop{transform:translateY(-20px)}
+ .partyDemo .pd-duck{transform:scale(1.15,.52)}
+}
+/* Every arena lesson plays on one three-second beat. A payoff lands after
+   the action so a player who watches only once sees what caused the score. */
+.partyDemo .pd-prize{animation:pd-score 3s .26s infinite backwards}
+.partyDemo .pd-rain{animation:pd-rain 3s var(--lag) infinite backwards}
+.partyDemo .pd-chomp{animation:pd-chomp 3s infinite}
+.partyDemo .pd-cupcake{animation:pd-munch 3s infinite}
+.partyDemo .pd-goldCake{animation:pd-munch 3s 1s infinite backwards}
+.partyDemo .pd-crumb{animation:pd-crumb 3s infinite}
+.partyDemo .pd-kick{animation:pd-kick 3s infinite}
+.partyDemo .pd-ball{animation:pd-ball 3s infinite}
+.partyDemo .pd-stomp{animation:pd-stomp 3s infinite}
+.partyDemo .pd-wave{animation:pd-wave 3s linear infinite}
+.partyDemo .pd-leap{animation:pd-leap 3s infinite}
+.partyDemo .pd-escape{animation:pd-escape 3s infinite}
+.partyDemo .pd-shine{animation:pd-shine 3s infinite}
+.partyDemo .pd-tag{animation:pd-tag 3s infinite}
+.partyDemo .pd-caught{animation:pd-caught 3s infinite}
+@keyframes pd-rain{
+ 0%,54%,83%,100%{opacity:0}
+ 54%{transform:translateY(-40px)}
+ 60%,76%{opacity:1}
+ 79%{transform:translateY(52px)}
+ 83%,100%{transform:translateY(54px) scale(2,.2)}
+}
+@keyframes pd-chomp{
+ 0%,10%{transform:none}
+ 31%{transform:translateX(55px) rotate(15deg)}
+ 37%,47%{transform:translateX(55px) scale(1.12,1)}
+ 64%{transform:translateX(180px) rotate(15deg)}
+ 70%,92%{opacity:1;transform:translateX(180px) scale(1.48,1.17)}
+ 98%,100%{opacity:0;transform:translateX(180px)}
+}
+@keyframes pd-munch{
+ 0%,30%{opacity:1;transform:none}
+ 36%,96%{opacity:0;transform:translateX(-23px) scale(.05)}
+ 97%{opacity:0;transform:none}
+ 100%{opacity:1}
+}
+@keyframes pd-crumb{
+ 0%,31%,61%,100%{opacity:0}
+ 31%{transform:translateY(9px)}
+ 40%,52%{opacity:1;transform:none}
+ 60%{transform:translateY(-8px)}
+}
+@keyframes pd-kick{
+ 0%,8%{transform:none}
+ 31%{transform:translateX(36px) rotate(-13deg)}
+ 36%{transform:translateX(52px) rotate(15deg)}
+ 45%,86%,100%{transform:translateX(41px)}
+ 89%{opacity:1}98%,100%{opacity:0}
+}
+@keyframes pd-ball{
+ 0%,35%{transform:none}
+ 49%{transform:translate(74px,-20px) rotate(180deg)}
+ 66%,93%,100%{transform:translateX(144px) rotate(348deg)}
+ 91%{opacity:1}98%,100%{opacity:0}
+}
+@keyframes pd-stomp{
+ 0%,12%,45%,100%{transform:none}
+ 21%{transform:translateY(-6px)}
+ 30%,33%{transform:scale(1.22,.57)}
+}
+@keyframes pd-wave{
+ 0%,29%{opacity:0;transform:scale(.1)}
+ 32%,78%{opacity:1}
+ 86%,100%{opacity:0;transform:scale(1.2)}
+}
+@keyframes pd-leap{
+ 0%,48%,82%,100%{transform:none}
+ 61%,69%{transform:translateY(-21px) rotate(10deg)}
+}
+@keyframes pd-escape{
+ 0%,9%{transform:none}
+ 37%{transform:translateX(63px)}
+ 55%{transform:translateX(183px)}
+ 74%,95%,100%{transform:translateX(245px)}
+ 90%{opacity:1}98%,100%{opacity:0}
+}
+@keyframes pd-shine{
+ 0%,32%,65%,100%{opacity:0}
+ 38%,56%{opacity:1}
+}
+@keyframes pd-tag{
+ 0%,38%,84%,100%{transform:none}
+ 46%,66%{transform:translateX(-21px) rotate(-17deg)}
+}
+@keyframes pd-caught{
+ 0%,10%{transform:none}
+ 44%{transform:translateX(68px)}
+ 61%,92%,100%{transform:translateX(27px) rotate(-24deg)}
+ 92%{opacity:1}99%,100%{opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .partyDemo .pd-rain{transform:translateY(28px)}
+ .partyDemo .pd-leap{transform:translateY(-21px)}
+ .partyDemo .pd-wave{transform:scale(.8)}
+}
+/* Collect, then bank. The opponent moves only after the button press. */
+.partyDemo .pd-grocery{animation:pd-grocery 4s var(--lag,0s) infinite backwards}
+.partyDemo .pd-values{animation:pd-values 4s infinite}
+.partyDemo .pd-cashier{animation:pd-cashier 4s linear infinite}
+.partyDemo .pd-banked{animation:pd-banked 4s infinite}
+.partyDemo .pd-press{animation:pd-press 4s infinite}
+.partyDemo .pd-ram{animation:pd-ram 4s infinite}
+.partyDemo .pd-rammed{animation:pd-rammed 4s infinite}
+.partyDemo .pd-swipe{animation:pd-swipe 4s infinite}
+.partyDemo .pd-profit{animation:pd-profit 4s infinite}
+.partyDemo .pd-chase{animation:pd-chase 4s infinite}
+.partyDemo .pd-starGain{animation:pd-starGain 4s infinite}
+.partyDemo .pd-swing{animation:pd-swing 4s infinite}
+.partyDemo .pd-impact{animation:pd-impact 4s infinite}
+.partyDemo .pd-knocked{animation:pd-knocked 4s infinite}
+@keyframes pd-grocery{
+ 0%,18%{opacity:1;transform:none}
+ 24%,79%{opacity:0;transform:translateY(-9px) scale(.3)}
+ 80%{opacity:0;transform:none}84%,100%{opacity:1}
+}
+@keyframes pd-values{0%,47%,100%{opacity:1}53%,94%{opacity:0}}
+@keyframes pd-cashier{
+ 0%,6%{transform:none}
+ 55%,94%,100%{transform:translateX(125px)}
+ 94%{opacity:1}99%,100%{opacity:0}
+}
+@keyframes pd-banked{0%,65%,100%{opacity:0;transform:scale(.5)}71%,94%{opacity:1;transform:none}}
+@keyframes pd-press{0%,31%,65%,100%{opacity:0;transform:translate(10px,8px)}42%,54%{opacity:1;transform:none}47%{transform:scale(.75)}}
+@keyframes pd-ram{0%,46%{transform:none}54%{transform:translateX(44px)}61%,100%{transform:translateX(29px)}94%{opacity:1}99%,100%{opacity:0}}
+@keyframes pd-rammed{0%,54%{transform:none}66%,100%{transform:translateX(16px) rotate(12deg)}94%{opacity:1}99%,100%{opacity:0}}
+@keyframes pd-swipe{0%,54%{transform:none}64%{transform:translate(-48px,-28px)}74%,100%{transform:translate(-95px,19px)}}
+@keyframes pd-profit{0%,59%,100%{opacity:0;transform:scale(.6)}68%,92%{opacity:1;transform:none}}
+@keyframes pd-chase{0%,7%{transform:none}39%,100%{transform:translateX(88px)}94%{opacity:1}99%,100%{opacity:0}}
+@keyframes pd-starGain{0%,18%,47%,100%{opacity:0}24%,39%{opacity:1}}
+@keyframes pd-swing{0%,42%,76%,100%{transform:rotate(11deg)}48%{transform:rotate(-31deg)}54%,60%{transform:rotate(83deg)}}
+@keyframes pd-impact{0%,52%,62%,100%{opacity:0;transform:scale(.4)}55%{opacity:1;transform:scale(1.22)}}
+@keyframes pd-knocked{0%,54%{transform:none}65%{transform:translate(65px,-11px) rotate(28deg)}75%,100%{transform:translateX(94px)}94%{opacity:1}99%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .partyDemo .pd-banked,.partyDemo .pd-starGain,.partyDemo .pd-impact{opacity:0}
+ .partyDemo .pd-chase{transform:translateX(88px)}
+ .partyDemo .pd-swing{transform:rotate(75deg)}
+ .partyDemo .pd-ram{transform:translateX(39px)}
+ .partyDemo .pd-knocked{transform:translateX(64px)}
+}
+/* The guide pauses on gold at the press. A new flag appears only after the sink. */
+.partyDemo .pd-cupFirst{animation:pd-cupFirst 4s infinite}
+.partyDemo .pd-cupNext{animation:pd-cupNext 4s infinite}
+.partyDemo .pd-sight{animation:pd-sight 4s infinite}
+.partyDemo .pd-aimHand{animation:pd-aimHand 4s infinite}
+.partyDemo .pd-putter{animation:pd-putter 4s infinite}
+.partyDemo .pd-putt{animation:pd-putt 4s infinite}
+.partyDemo .pd-golfPrize{animation:pd-golfPrize 4s infinite}
+@keyframes pd-cupFirst{0%,65%,100%{opacity:1}68%,96%{opacity:0}}
+@keyframes pd-cupNext{0%,65%,100%{opacity:0}68%,96%{opacity:1}}
+@keyframes pd-sight{
+ 0%,9%,100%{opacity:1;transform:none}
+ 30%,47%{opacity:1;transform:translateX(var(--dx))}
+ 51%,92%{opacity:0;transform:translateX(var(--dx))}
+ 93%{opacity:0;transform:none}
+}
+@keyframes pd-aimHand{
+ 0%,5%,100%{opacity:0;transform:none}
+ 9%{opacity:1;transform:none}
+ 30%{opacity:1;transform:translateX(100px)}
+ 35%,92%{opacity:0;transform:translateX(100px)}
+}
+@keyframes pd-putter{0%,39%,62%,100%{transform:none}44%{transform:rotate(40deg)}49%{transform:translate(8px,-3px) rotate(-20deg)}}
+@keyframes pd-putt{
+ 0%,47%{transform:none;opacity:1}
+ 63%{transform:translate(100px,-34px);opacity:1}
+ 67%,90%{transform:translate(100px,-31px) scale(.2);opacity:0}
+ 91%{opacity:0;transform:none}96%,100%{opacity:1}
+}
+@keyframes pd-golfPrize{0%,63%,98%,100%{opacity:0;transform:scale(.5)}68%,90%{opacity:1;transform:none}}
+/* Reaching the ring turns it mint and launches the balloon automatically. */
+.partyDemo .pd-receive{animation:pd-receive 4s infinite}
+.partyDemo .pd-covered{animation:pd-covered 4s infinite}
+.partyDemo .pd-dropZone{animation:pd-dropZone 4s infinite}
+.partyDemo .pd-toRing{animation:pd-toRing 4s infinite}
+.partyDemo .pd-volleyX{animation:pd-volleyX 4s linear infinite}
+.partyDemo .pd-volleyY{animation:pd-volleyY 4s infinite}
+.partyDemo .pd-volleyPoint{animation:pd-volleyPoint 4s infinite}
+@keyframes pd-receive{0%,29%,100%{opacity:1}31%,93%{opacity:0}}
+@keyframes pd-covered{0%,29%,64%,100%{opacity:0}31%,56%{opacity:1}}
+@keyframes pd-dropZone{0%,36%,83%,100%{opacity:0}45%,76%{opacity:1}}
+@keyframes pd-toRing{
+ 0%,9%{transform:none}22%{transform:translateX(38px)}31%,94%{transform:translateX(78px)}
+ 93%{opacity:1}97%{opacity:0;transform:translateX(78px)}98%{opacity:0;transform:none}100%{opacity:1}
+}
+@keyframes pd-volleyX{
+ 0%,36%{transform:none;opacity:1}
+ 76%,92%{transform:translateX(113px);opacity:1}
+ 96%{transform:translateX(113px);opacity:0}97%{transform:none;opacity:0}100%{opacity:1}
+}
+@keyframes pd-volleyY{
+ 0%,5%{transform:none;animation-timing-function:ease-in}
+ 36%{transform:translateY(11px);animation-timing-function:ease-out}
+ 54%{transform:translateY(-3px);animation-timing-function:ease-in}
+ 76%,88%,96%{transform:translateY(43px)}
+ 81%{transform:translateY(35px)}97%,100%{transform:none}
+}
+@keyframes pd-volleyPoint{0%,75%,99%,100%{opacity:0;transform:scale(.5)}80%,94%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+ .partyDemo .pd-cupNext,.partyDemo .pd-golfPrize,.partyDemo .pd-covered,.partyDemo .pd-dropZone,.partyDemo .pd-volleyPoint{opacity:0}
+ .partyDemo .pd-sight{transform:translateX(var(--dx))}
+ .partyDemo .pd-aimHand{transform:translateX(100px)}
+}
+/* Reach the spot, tap on contact, then show where the other player lands.
+   Shift the contact moment to line up with a kick, a jump or a bite. */
+.partyDemo .pd-toss{animation:pd-toss 3s var(--delay,0s) infinite backwards}
+.partyDemo .pd-burst{animation:pd-burst 3s var(--delay,0s) infinite backwards}
+.partyDemo .pd-rush{animation:pd-rush 3s infinite}
+.partyDemo .pd-charge{animation:pd-charge 3s infinite}
+.partyDemo .pd-hitTap{animation:pd-hitTap 3s infinite}
+.partyDemo .pd-dashTwice{animation:pd-dashTwice 3s infinite}
+.partyDemo .pd-surf{transform:scaleX(-1);animation:pd-surf 3s infinite}
+@keyframes pd-surf{
+ 0%,9%{transform:scaleX(-1)}
+ 45%,100%{transform:translateX(-278px) scaleX(-1)}
+ 0%,42%{opacity:1}46%,100%{opacity:0}
+}
+.partyDemo .pd-landWave{animation:pd-landWave 3s infinite}
+.partyDemo .pd-out{animation:pd-out 3s infinite}
+.partyDemo .pd-early{animation:pd-early 3s infinite}
+.partyDemo .pd-late{animation:pd-late 3s infinite}
+.partyDemo .pd-fly{animation:pd-fly 3s infinite}
+@keyframes pd-toss{
+ 0%,50%{transform:none}53%{transform:scale(1.2,.73)}
+ 61%{transform:translate(calc(var(--throw)*.68),calc(var(--land)*.72 - 12px)) rotate(26deg)}
+ 69%{transform:translate(var(--throw),var(--land)) scale(1.14,.81)}
+ 74%,96%{transform:translate(var(--throw),var(--land))}
+ 90%{opacity:1}96%,97%{opacity:0}97%,100%{transform:none}100%{opacity:1}
+}
+@keyframes pd-burst{
+ 0%,48%,66%,100%{opacity:0;transform:scale(.18)}
+ 54%{opacity:1;transform:scale(1.15)}60%{opacity:.8;transform:scale(.88)}
+}
+@keyframes pd-rush{
+ 0%,6%{transform:none}42%{transform:translateX(77px)}
+ 51%{transform:translateX(100px) rotate(14deg)}
+ 69%,98%{transform:translateX(var(--dist))}92%{opacity:1}98%,99%{opacity:0}
+ 99%,100%{transform:none}100%{opacity:1}
+}
+@keyframes pd-charge{
+ 0%,6%{transform:none}32%,46%{transform:translateX(var(--dist))}
+ 51%{transform:translateX(calc(var(--dist) + var(--lean,9px))) rotate(11deg)}
+ 61%,98%{transform:translateX(var(--dist))}
+ 91%{opacity:1}98%,99%{opacity:0}99%,100%{transform:none}100%{opacity:1}
+}
+@keyframes pd-hitTap{
+ 0%,23%,65%,100%{opacity:0;transform:translate(11px,14px)}
+ 38%,54%{opacity:1;transform:none}47%{transform:scale(.72)}
+}
+/* Press once to reach shelter, wait for Dash to recharge, tap again. */
+@keyframes pd-dashTwice{
+ 0%,22%,32%,65%,100%{opacity:0;transform:translate(10px,10px)}
+ 3%,14%,40%,55%{opacity:1;transform:none}
+ 7%,48%{transform:scale(.72)}
+}
+@keyframes pd-landWave{
+ 0%,56%,75%,100%{opacity:0}56%{transform:scale(.12)}
+ 63%{opacity:1}75%{transform:scale(1.58)}
+}
+@keyframes pd-out{0%,54%,89%,100%{opacity:0}65%,80%{opacity:1}}
+@keyframes pd-early{0%,16%,49%,100%{opacity:0}24%,42%{opacity:1}}
+@keyframes pd-late{0%,51%,85%,100%{opacity:0}59%,76%{opacity:1}}
+@keyframes pd-fly{
+ 0%,15%{transform:none}39%{transform:translate(53px,-35px) rotate(10deg)}
+ 64%,97%{transform:translateX(132px)}91%{opacity:1}97%,98%{opacity:0}
+ 98%,100%{transform:none}100%{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+ .partyDemo .pd-toss{transform:translate(var(--throw),var(--land))}
+ .partyDemo .pd-charge{transform:translateX(var(--dist))}
+ .partyDemo .pd-rush{transform:translateX(98px)}
+ .partyDemo .pd-early,.partyDemo .pd-burst,.partyDemo .pd-landWave{opacity:0}
+ .partyDemo .pd-fly{transform:translateX(132px)}
+}
+.partyDemo .pd-stride{animation:pd-stride 3s infinite}
+.partyDemo .pd-stepA{animation:pd-shoeA 3s infinite}
+.partyDemo .pd-stepB{animation:pd-shoeB 3s infinite}
+.partyDemo .pd-ride{animation:pd-ride 3s infinite}
+.partyDemo .pd-sink{animation:pd-sink 3s infinite}
+.partyDemo .pd-inflate{animation:pd-inflate 3s infinite}
+.partyDemo .pd-bankTap{animation:pd-bankTap 3s infinite}
+.partyDemo .pd-balloonPop{animation:pd-balloonPop 3s infinite}
+.partyDemo .pd-saved{animation:pd-saved 3s infinite}
+.partyDemo .pd-inkTrail{stroke-dasharray:352;animation:pd-ink 3s linear infinite}
+.partyDemo .pd-inkTip{animation:pd-trace 3s linear infinite}
+@keyframes pd-stride{0%,100%{transform:none}20%,70%{transform:translate(9px,-12px) rotate(-8deg)}45%,92%{transform:translate(18px,0)}}
+/* L R R L R. Two separate pulses make the repeated foot explicit. */
+@keyframes pd-shoeA{
+ 0%,14%,60%,74%{transform:scale(1.07);filter:brightness(1.24)}
+ 18%,56%,78%,96%{transform:scale(.84);filter:brightness(.68)}
+}
+@keyframes pd-shoeB{
+ 0%,16%,37%,56%,76%,97%,100%{transform:scale(.84);filter:brightness(.68)}
+ 20%,33%,41%,53%,80%,94%{transform:scale(1.07);filter:brightness(1.24)}
+}
+@keyframes pd-ride{0%,13%,100%{transform:none}37%{transform:translate(68px,-10px)}56%,90%{transform:translate(136px,6px)}}
+@keyframes pd-sink{0%,40%,100%{transform:none;opacity:1}57%,90%{transform:translateY(20px);opacity:0}}
+@keyframes pd-inflate{0%{transform:scale(.38)}42%{transform:scale(.91)}70%{transform:scale(1.14);opacity:1}71%,100%{opacity:0}}
+@keyframes pd-bankTap{0%,37%,69%,100%{transform:translateY(15px)}48%,55%{transform:translateY(-7px)}}
+@keyframes pd-balloonPop{0%,70%,98%,100%{opacity:0}73%,88%{opacity:1}}
+@keyframes pd-saved{0%,48%,100%{opacity:0}53%,94%{opacity:1}}
+@keyframes pd-ink{from{stroke-dashoffset:352}to{stroke-dashoffset:0}}
+@keyframes pd-trace{0%{transform:none}12.5%{transform:translate(34px,-26px)}25%{transform:translate(68px,0)}37.5%{transform:translate(102px,26px)}50%{transform:translate(136px,0)}62.5%{transform:translate(170px,-26px)}75%{transform:translate(204px,0)}87.5%{transform:translate(238px,26px)}100%{transform:translate(272px,0)}}
+@media(prefers-reduced-motion:reduce){.partyDemo g{animation:none!important}.partyDemo .pd-balloonPop{opacity:0}.partyDemo .pd-cookieNext{opacity:0}}
+
+@media(prefers-reduced-motion:no-preference){
+ .partyDemo .pd-meteor{animation:pd-meteor 3s infinite}
+ .partyDemo .pd-chomp{animation:pd-chomp 3s infinite}
+ .partyDemo .pd-heat{animation:pd-heat 3s infinite}
+ .partyDemo .pd-smash{animation:pd-smash .24s infinite}
+ .partyDemo .pd-unroll{animation:pd-unroll 3s var(--lag) infinite backwards}
+ .partyDemo .pd-cross{animation:pd-cross 3s infinite}
+}
+@keyframes pd-meteor{0%,5%{transform:translateY(-70px)}53%,59%{transform:none;opacity:1}67%,100%{opacity:0}}
+@keyframes pd-chomp{0%,45%,100%{transform:scale(.5);opacity:0}55%,58%{transform:none;opacity:1}66%{transform:scale(1.15);opacity:0}}
+@keyframes pd-heat{0%,27%,56%,100%{opacity:0}30%,53%{opacity:1}}
+@keyframes pd-smash{0%,100%{transform:translateY(11px)}50%{transform:translateY(-2px) scale(.9)}}
+@keyframes pd-unroll{0%,4%,100%{opacity:0;transform:translateY(16px)}8%,91%{opacity:1;transform:none}}
+@keyframes pd-cross{0%,8%,100%{transform:none}58%,86%{transform:translateX(142px);opacity:1}92%{opacity:0;transform:translateX(142px)}96%{opacity:0}}
+
+/* The cone crosses the center of the band at the moment the thumb lands. */
+@media(prefers-reduced-motion:no-preference){
+ .partyDemo .pd-coneTravel{animation:pd-coneTravel 2.8s linear infinite}
+ .partyDemo .pd-coneRise{animation:pd-coneRise 2.8s infinite}
+ .partyDemo .pd-coneCue{animation:pd-coneCue 2.8s infinite}
+ .partyDemo .pd-coneFinger{animation:pd-coneFinger 2.8s infinite}
+ .partyDemo .pd-coneBonus{animation:pd-coneBonus 2.8s infinite}
+ .partyDemo .pd-coneRoll{animation:pd-coneRoll 2.8s linear infinite}
+ .partyDemo .pd-coneDodge{animation:pd-coneDodge 2.8s infinite}
+ .partyDemo .pd-cookieFirst{animation:pd-cookieFirst 4s infinite}
+ .partyDemo .pd-cookieNext{animation:pd-cookieNext 4s infinite}
+ .partyDemo .pd-cookieSave{animation:pd-cookieSave 4s infinite}
+ .partyDemo .pd-cookieDrop{animation:pd-cookieDrop 4s infinite}
+ .partyDemo .pd-cookieDash{animation:pd-cookieDash 4s infinite}
+ .partyDemo .pd-cookieRival{animation:pd-cookieRival 4s infinite}
+}
+@keyframes pd-coneTravel{0%{transform:translateX(64px)}55%{transform:none}69%{opacity:1}76%,100%{transform:translateX(-89px);opacity:0}}
+@keyframes pd-coneRoll{0%,55%{opacity:0;transform:translateX(-68px)}61%{opacity:1}76%{transform:none}92%{opacity:1}100%{opacity:0;transform:translateX(99px)}}
+@keyframes pd-coneDodge{0%,76%,100%{transform:none}88%{transform:translateY(-28px) rotate(-14deg)}}
+@keyframes pd-coneRise{0%,55%,86%,100%{transform:none}67%{transform:translateY(-28px) rotate(15deg)}}
+@keyframes pd-coneCue{0%,29%,62%,100%{opacity:.56}36%,54%{opacity:1;transform:scale(1.05)}}
+@keyframes pd-coneFinger{0%,28%,62%,100%{opacity:0;transform:translateY(11px)}44%,56%{opacity:1;transform:none}}
+@keyframes pd-coneBonus{0%,57%,96%,100%{opacity:0}66%,89%{opacity:1}}
+@keyframes pd-cookieFirst{0%,22%,100%{opacity:1}29%,96%{opacity:0}}
+@keyframes pd-cookieNext{0%,27%,52%,100%{opacity:0}31%,47%{opacity:1}}
+@keyframes pd-cookieSave{0%,60%,93%,100%{opacity:0}66%,86%{opacity:1}}
+@keyframes pd-cookieDrop{0%,55%,90%,100%{transform:translateY(-9px)}65%,78%{transform:translateY(40px)}}
+@keyframes pd-cookieDash{0%,12%,100%{transform:translateX(-86px)}30%,39%,51%,90%{transform:none}44%{transform:translateX(14px) rotate(12deg)}}
+@keyframes pd-cookieRival{0%,42%,100%{transform:translateX(-78px)}52%{transform:translate(-12px,-16px) rotate(26deg)}59%,85%{transform:none}65%,78%{transform:translateY(14px) scale(1.42,.22)}}
+.pd-ropeBack{opacity:0}
+.pd-clearRope{transform:translateY(-13px)}
+@media(prefers-reduced-motion:no-preference){
+ .pd-ropeSweep{animation:pdSweep var(--pd-beat) ease-in-out infinite;transform-origin:160px 29px}
+ .pd-ropeSweep path{animation:pdSignal var(--pd-beat) linear infinite}
+ .pd-ropeBack{animation:pdBackSpan var(--pd-beat) steps(1) infinite}
+ .pd-ropeFront{animation:pdBackSpan var(--pd-beat) steps(1) infinite reverse}
+ .pd-ropeCursor{animation:pdTakeoff var(--pd-beat) linear infinite}
+ .pd-clearRope{animation:pdHop var(--pd-beat) ease-in-out infinite}
+ .pd-layTile{animation:pdPlace 3.4s infinite}
+ .pd-summitJump{animation:pdAscend 3.4s linear infinite}
+}
+@keyframes pdSweep{0%,100%{transform:scaleY(-1)}50%{transform:scaleY(1)}}
+@keyframes pdSignal{0%,25%,53%,100%{stroke:#ff5499}28%,36%,45%,50%{stroke:#ffeb55}37%,41%{stroke:#55ffc0}}
+@keyframes pdBackSpan{0%,100%{opacity:0}50%{opacity:1}}
+@keyframes pdTakeoff{0%,25%{opacity:0;transform:translateX(-85px)}28%{opacity:1;transform:translateX(-85px)}38%,60%{opacity:1;transform:none}68%,100%{opacity:0;transform:none}}
+@keyframes pdHop{0%,36%,67%,100%{transform:none}50%{transform:translateY(-16px)}}
+@keyframes pdPlace{0%,6%,100%{opacity:0;transform:translateY(-24px)}20%,94%{opacity:1;transform:none}}
+@keyframes pdAscend{
+ 0%,20%{transform:none}
+ 26%{transform:translate(16px,-14px)}
+ 31%{transform:translate(30px,-18px)}
+ 36%{transform:translate(44px,-17px)}
+ 42%{transform:translate(61px,-8px)}
+ 48%{transform:translate(80px,-21px)}
+ 53%{transform:translate(94px,-24px)}
+ 58%{transform:translate(111px,-23px)}
+ 63%{transform:translate(127px,-17px)}
+ 69%{transform:translate(148px,-23px)}
+ 75%{transform:translate(169px,-24px)}
+ 81%{transform:translate(190px,-21px)}
+ 88%,94%{transform:translate(214px,-11px);opacity:1}
+ 100%{transform:translate(214px,-11px);opacity:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .pd-thumbs{animation:pdThumbs 3.4s infinite}
+ .pd-swimA,.pd-swimB{animation:pdStroke 3.4s infinite}
+ .pd-swimB{animation-delay:.34s}
+ .pd-wallFlash{animation:pdWallFlash 3.4s infinite}
+}
+@keyframes pdThumbs{0%,34%,100%{transform:none;opacity:0}5%,28%{transform:translateY(12px);opacity:1}}
+@keyframes pdStroke{0%,34%,44%,54%,64%,100%{opacity:.62;transform:scale(.9)}36%,42%,56%,62%{opacity:1;transform:scale(1.11)}}
+@keyframes pdWallFlash{0%,75%,90%,100%{opacity:0}78%,84%{opacity:1}}
+/* Start each lesson with all actions visible. The cue lights up as the
+   example plays, including when a player gets to answer another's move. */
+.partyDemo :is(.pd-counter,.pd-combo,.pd-guard,.pd-wallFlash,.pd-thumbs){opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .pd-jabL{animation:pdJabL 3.4s infinite}
+ .pd-jabR{animation:pdJabR 3.4s infinite}
+ .pd-recoil{animation:pdRecoil 3.4s infinite}
+ .pd-rivalJab{animation:pdRival 3.4s infinite}
+ .pd-combo{animation:pdCombo 3.4s infinite}
+ .pd-guard{animation:pdGuard 3.4s infinite}
+ .pd-counter{animation:pdCounter 3.4s infinite}
+ .pd-comboBeat,.pd-diveBeat{animation:pdStart 3.4s infinite}
+ .pd-guardBeat,.pd-pullBeat{animation:pdMiddle 3.4s infinite}
+ .pd-hitBeat,.pd-turnBeat{animation:pdFinish 3.4s infinite}
+ .pd-swimmer{animation:pdSwimmer 3.4s infinite}
+ .pd-bridgeA{animation:pdSlideA 3.4s infinite}
+ .pd-bridgeB{animation:pdSlideB 3.4s infinite}
+ .pd-slideBeat{animation:pdStart 3.4s infinite}
+ .pd-runBeat{animation:pdCrossCue 3.4s infinite}
+ .partyDemo .pd-runner{animation:pdRunner 3.4s ease-in-out infinite}
+ .pd-returnBeat{animation:pdReturnBeat 2.8s infinite}
+ .pd-placeBeat{animation:pdStart 3.4s -.4s infinite}
+ .pd-boundBeat{animation:pdMiddle 3.4s -.4s infinite}
+ .pd-flagBeat{animation:pdFinish 3.4s infinite}
+}
+@keyframes pdStart{0%,34%,98%,100%{opacity:1}40%,93%{opacity:.6}}
+@keyframes pdMiddle{0%,34%,72%,100%{opacity:.6}39%,67%{opacity:1}}
+@keyframes pdFinish{0%,66%,100%{opacity:.6}71%,96%{opacity:1}}
+@keyframes pdCrossCue{0%,38%,98%,100%{opacity:.6}44%,93%{opacity:1}}
+@keyframes pdJabL{
+ 0%,3%,13%,24%,35%,100%{transform:none}
+ 8%,30%{transform:translateX(75px) rotate(11deg)}
+}
+@keyframes pdJabR{
+ 0%,13%,24%,67%,84%,100%{transform:none}
+ 19%{transform:translateX(75px)}
+ 74%{transform:translate(79px,-12px) rotate(-17deg) scale(1.26)}
+}
+@keyframes pdRecoil{
+ 0%,8%,16%,19%,27%,30%,43%,73%{transform:none}
+ 11%,22%{transform:translateX(9px) rotate(12deg)}
+ 34%{transform:translateX(21px) rotate(20deg)}
+ 80%{transform:translate(44px,-7px) rotate(54deg)}
+ 85%,96%{transform:translate(48px,7px) rotate(85deg)}
+ 93%{opacity:1}97%,98%{opacity:0}98%,100%{transform:none}
+}
+@keyframes pdRival{
+ 0%,49%,64%,73%{transform:none}
+ 56%{transform:translate(-42px,-9px)}
+ 85%,96%{transform:translate(45px,2px) rotate(55deg)}
+ 90%{opacity:1}97%,98%{opacity:0}98%,100%{transform:none}
+}
+@keyframes pdCombo{0%,30%,53%,100%{opacity:0;transform:scale(.6)}34%,47%{opacity:1;transform:none}}
+@keyframes pdGuard{0%,43%,67%,100%{opacity:0;transform:scale(.4)}49%,61%{opacity:1;transform:none}56%{transform:scale(1.15)}}
+@keyframes pdCounter{0%,74%,97%,100%{opacity:0;transform:scale(.6)}80%,92%{opacity:1;transform:none}}
+@keyframes pdSwimmer{
+ 0%,5%,100%{transform:none}
+ 28%{transform:translate(42px,3px)}
+ 36%{transform:translate(78px,-3px) rotate(7deg)}
+ 46%{transform:translateX(98px) rotate(-7deg)}
+ 56%{transform:translateX(121px) rotate(7deg)}
+ 66%,78%{transform:translateX(153px)}
+ 89%,96%{opacity:1;transform:translateX(86px) scaleX(-1)}
+ 97%,98%{opacity:0}98%{transform:none}
+}
+@keyframes pdSlideA{0%,6%,100%{transform:translateY(-30px)}22%,95%{transform:none}}
+@keyframes pdSlideB{0%,24%,100%{transform:translateY(-30px)}40%,95%{transform:none}}
+@keyframes pdRunner{
+ 0%,24%{transform:none}41%{transform:translateX(46px)}
+ 78%,90%{transform:translateX(174px);opacity:1}95%{transform:translateX(174px);opacity:0}98%{transform:none;opacity:0}
+}
+@keyframes pdReturnBeat{0%,62%,100%{opacity:.58}68%,91%{opacity:1}}
+/* Keep static examples readable when motion is disabled. */
+@media(prefers-reduced-motion:reduce){
+ .partyDemo .pd-defend{transform:translate(180px,0)}
+ .partyDemo .pd-dashTwice,.partyDemo .pd-surf,.partyDemo .pd-rain{opacity:0}
+ .partyDemo .pd-goldBeat,.partyDemo .pd-guardTell{opacity:0}
+ .partyDemo .pd-lateSave{transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .pd-tick{animation:pdTick 3s var(--lag) infinite backwards}
+ .pd-goldBeat{animation:pdGoldBeat 3s infinite}
+ .pd-buildTap{animation:pdBuild 3s infinite}
+ .pd-alarmOne,.pd-alarmTwo{animation:pdAlarm 3s infinite}
+ .pd-alarmTwo{animation-delay:.48s}
+ .pd-ringBeat{animation:pdMiddle 3s infinite}
+ .pd-defend{animation:pdDefend 3s infinite}
+ .pd-guardTell{animation:pdTell 3s infinite}
+ .pd-spot{animation:pdSpot 3s infinite}
+ .pd-greenShot{animation:pdGreenShot 3s infinite}
+ .pd-juke{animation:pdJuke 3s infinite}
+ .pd-gate{animation:pdGate 4s infinite}
+ .pd-lateSave{animation:pdSave 4s infinite}
+ .pd-fuse ellipse{animation:pdFuse 3s infinite}
+ .pd-amberCue{animation:pdAmberCue 3s infinite}
+}
+@keyframes pdTick{0%,94%,100%{opacity:.33}4%,86%{opacity:1}}
+@keyframes pdGoldBeat{0%,32%,60%,100%{opacity:0}36%,55%{opacity:1}}
+@keyframes pdBuild{
+ 0%,8%,16%,24%,36%,54%,62%,70%,78%,86%,94%,100%{transform:translateY(10px)}
+ 4%,12%,20%,47%,58%,66%,74%,82%,90%,98%{transform:translateY(-2px) scale(.88)}
+}
+@keyframes pdAlarm{0%,7%,64%,100%{opacity:.38}12%,56%{opacity:1}13%{transform:scale(1.24)}18%{transform:none}}
+@keyframes pdDefend{0%,25%,78%,100%{opacity:0}30%,68%{opacity:1}}
+@keyframes pdTell{0%,26%,57%,100%{opacity:0;transform:scale(.7)}33%,48%{opacity:1;transform:scale(1)}}
+@keyframes pdSpot{0%,96%,100%{opacity:0}0%{transform:translateX(94px)}8%,85%{opacity:1}34%,95%{transform:none}}
+@keyframes pdGreenShot{0%,22%,46%,100%{opacity:0}28%,38%{opacity:1}}
+@keyframes pdJuke{0%,14%,47%,100%{transform:none}26%{transform:translateY(-19px) rotate(-15deg)}36%{transform:translateY(8px) rotate(8deg)}}
+@keyframes pdGate{0%,65%,100%{opacity:1}70%,94%{opacity:.2}}
+@keyframes pdSave{0%,15%,34%,100%{opacity:0}21%,29%{opacity:1}}
+@keyframes pdFuse{0%,24%{fill:#3dbce0}28%,44%{fill:#ffb421}47%,100%{fill:#fb375c}}
+@keyframes pdAmberCue{0%,20%,56%,100%{opacity:0}27%,51%{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .pd-thumbPad{animation:pdReadyPad 3.4s infinite}
+ .pd-dropBeat{animation:pdDropBeat 3s linear infinite}
+}
+@keyframes pdReadyPad{0%,30%,100%{opacity:1}36%,94%{opacity:.52}}
+@keyframes pdDropBeat{0%,8%{transform:translateY(-42px)}48%,56%{transform:none;opacity:1}65%,96%{opacity:0;transform:scale(1.4)}97%{transform:translateY(-42px);opacity:0}}
+
+/* Movement, action, result. Use the same clock for the button and its effect.
+   Default positions double as a static diagram with reduced motion enabled. */
+.partyDemo :is(.pd-reward,.pd-fullGauge,.pd-boilerHeat,.pd-air,.pd-lightning,.pd-zap,.pd-spray,.pd-glint,.pd-breaker){opacity:0}
+.partyDemo .pd-patch{clip-path:inset(0 55% 0 0);transform-box:fill-box}
+.partyDemo .pd-stitch{stroke-dasharray:247;stroke-dashoffset:136}
+@media(prefers-reduced-motion:no-preference){
+ .partyDemo .pd-lessonStart{animation:pdStart 3.4s infinite}
+ .partyDemo .pd-lessonInput{animation:pdMiddle 3.4s infinite}
+ .partyDemo .pd-lessonEnd{animation:pdFinish 3.4s infinite}
+ .partyDemo .pd-reward{animation:pdReward 3.4s infinite}
+ .partyDemo .pd-glint{animation:pdGlint 3.4s var(--lag) infinite backwards}
+ .partyDemo .pd-storm{animation:pdStorm 3.4s infinite}
+ .partyDemo .pd-kiteGlide{animation:pdGlide 3.4s infinite}
+ .partyDemo .pd-air{animation:pdAir 3.4s infinite}
+ .partyDemo .pd-blown{animation:pdBlown 3.4s infinite}
+ .partyDemo .pd-lightning,.partyDemo .pd-zap{animation:pdLightning 3.4s infinite}
+ .partyDemo .pd-bounce{animation:pdBounce 3.4s infinite}
+ .partyDemo .pd-updraft{animation:pdUpdraft 3.4s infinite}
+ .partyDemo .pd-landing{animation:pdLanding 3.4s infinite}
+ .partyDemo .pd-springUp{animation:pdSpringUp 3.4s infinite}
+ .partyDemo .pd-shortHop{animation:pdHopLow 3.4s infinite}
+ .partyDemo .pd-touchGold{animation:pdTouch 3.4s infinite}
+ .partyDemo .pd-herdWarning{animation:pdHerdWarning 3.4s infinite}
+ .partyDemo .pd-herdA{animation:pdHerdA 3.4s linear infinite}
+ .partyDemo .pd-herdB{animation:pdHerdB 3.4s linear infinite}
+ .partyDemo .pd-dive{animation:pdDive 3.4s infinite}
+ .partyDemo .pd-suitcase{animation:pdBag 3.4s infinite}
+ .partyDemo .pd-robbed{animation:pdRobbed 3.4s infinite}
+ .partyDemo .pd-charged{animation:pdCharged 3.4s infinite}
+ .partyDemo .pd-field{animation:pdField 3.4s infinite}
+ .partyDemo .pd-pulses{animation:pdPulses 3.4s infinite}
+ .partyDemo .pd-slingshot{animation:pdSling 3.4s infinite}
+ .partyDemo .pd-sails{animation:pdSails 3.4s linear infinite}
+ .partyDemo .pd-carve{animation:pdCarve 3.4s infinite}
+ .partyDemo .pd-spray{animation:pdSpray 3.4s infinite}
+ .partyDemo .pd-splashed{animation:pdSplashed 3.4s infinite}
+ .partyDemo .pd-breaker{animation:pdBreaker 3.4s infinite}
+ .partyDemo .pd-gardener{animation:pdGardener 3.4s infinite}
+ .partyDemo .pd-flower{animation:pdFlower 3.4s var(--lag) infinite backwards}
+ .partyDemo .pd-blasted{animation:pdBlasted 3.4s infinite}
+ .partyDemo .pd-patch{animation:pdPatch 3.4s linear infinite}
+ .partyDemo .pd-stitch{animation:pdStitch 3.4s linear infinite}
+ .partyDemo .pd-sew{animation:pdSew 3.4s linear infinite}
+ .partyDemo .pd-switch{animation:pdSwitch 3.4s infinite}
+ .partyDemo .pd-platform{animation:pdPlatform 3.4s infinite}
+ .partyDemo .pd-ghost{animation:pdGhost 3.4s linear infinite}
+ .partyDemo .pd-chooseTrack{animation:pdTouch 3.4s infinite}
+ .partyDemo .pd-lantern{animation:pdLantern 3.4s infinite}
+ .partyDemo .pd-firefly{animation:pdFly 3.4s infinite}
+ .partyDemo .pd-delivery{animation:pdDeliver 3.4s infinite}
+ .partyDemo .pd-snatched{animation:pdSnatch 3.4s infinite}
+ .partyDemo .pd-pumpLevel{animation:var(--fill) 3.4s infinite}
+ .partyDemo .pd-boilerHeat{animation:pdBoilerHeat 3.4s infinite}
+ .partyDemo .pd-fullGauge{animation:pdFull 3.4s infinite}
+ .partyDemo .pd-plunger{animation:pdPump 3.4s infinite}
+ .partyDemo .pd-launch{animation:pdLaunch 3.4s infinite}
+}
+@keyframes pdReward{
+ 0%,71%,98%,100%{opacity:0;transform:scale(.55)}
+ 76%,92%{opacity:1;transform:none}
+}
+@keyframes pdStorm{
+ 0%,7%{transform:translateX(34px)}
+ 43%,94%{transform:none}
+}
+@keyframes pdGlide{
+ 0%,6%{transform:none}
+ 32%{transform:translate(70px,4px) rotate(12deg)}
+ 43%,57%,94%{transform:translate(76px,0)}
+ 50%{transform:translate(66px,-2px) rotate(-13deg)}
+ 94%{opacity:1}97%,98%{opacity:0}98%{transform:none}
+}
+@keyframes pdAir{
+ 0%,44%,68%,100%{opacity:0}
+ 44%{transform:translateX(-10px) scale(.36)}
+ 51%,62%{opacity:1}
+ 68%{transform:translateX(80px)}
+}
+@keyframes pdBlown{
+ 0%,51%{transform:none}
+ 68%,75%{transform:translate(92px,1px) rotate(12deg)}
+ 83%,95%{transform:translate(99px,11px) rotate(34deg)}
+ 93%{opacity:1}97%,98%{opacity:0}98%{transform:none}
+}
+@keyframes pdLightning{
+ 0%,70%,97%,100%{opacity:0;transform:scale(.3)}
+ 75%,84%{opacity:1;transform:scale(1.06)}
+}
+@keyframes pdGlint{
+ 0%,44%,61%,100%{opacity:0}
+ 44%{transform:scale(.15)}49%{opacity:1;transform:scale(1.06)}61%{transform:scale(1.50)}
+}
+@keyframes pdTouch{
+ 0%,26%,67%,100%{opacity:0;transform:translate(10px,7px)}
+ 34%,54%{opacity:1;transform:none}44%{transform:scale(.79)}
+}
+/* Lift with the fruit, then let the treetops fall out of shot. */
+@keyframes pdBounce{
+ 0%,100%{transform:none}21%{transform:translateY(-11px)}
+ 43%,46%{transform:translateY(9px) scale(1.2,.77)}
+ 52%{transform:translateY(-3px) scale(.84,1.24)}
+ 67%,74%{transform:translateY(-11px)}86%{transform:translateY(-6px)}
+}
+@keyframes pdLanding{
+ 0%,32%,62%,100%{opacity:0}37%,55%{opacity:1}
+}
+@keyframes pdSpringUp{
+ 0%,33%,62%,100%{transform:none}
+ 43%,46%{transform:translateY(4px) scale(1.12,.91)}
+ 52%{transform:translateY(-8px) scale(.91,1.18)}
+}
+@keyframes pdHopLow{
+ 0%,34%,100%{transform:none}15%,65%{transform:translateY(-7px)}87%{transform:translateY(3px)}
+}
+@keyframes pdUpdraft{
+ 0%,45%{transform:none;opacity:.4}61%{opacity:.8}
+ 77%{transform:translateY(30px);opacity:0}78%{transform:translateY(-24px);opacity:0}
+ 100%{opacity:.4;transform:none}
+}
+@keyframes pdHerdWarning{0%,9%,25%,100%{opacity:1}18%,35%,96%{opacity:.12}}
+@keyframes pdHerdA{
+ 0%,19%,58%,100%{opacity:0}
+ 19%{transform:translate(-10px,-28px)}
+ 30%,47%{opacity:1}58%{transform:translate(49px,39px)}
+}
+@keyframes pdHerdB{
+ 0%,29%,63%,100%{opacity:0}
+ 29%{transform:translate(-37px,-43px)}
+ 35%,55%{opacity:1}63%{transform:translate(22px,18px)}
+}
+@keyframes pdDive{
+ 0%,7%{transform:none}
+ 36%{transform:translateX(55px)}
+ 48%{transform:translate(102px,-22px) rotate(54deg)}
+ 60%{transform:translate(165px,-3px) rotate(8deg)}
+ 74%,94%{transform:translate(152px,-1px)}
+ 93%{opacity:1}97%,98%{opacity:0}98%{transform:none}
+}
+@keyframes pdRobbed{
+ 0%,58%{transform:none}
+ 71%{transform:translate(50px,-11px) rotate(44deg)}
+ 78%,92%{transform:translate(69px,2px) rotate(78deg)}
+ 92%{opacity:1}96%,98%{opacity:0}98%{transform:none}
+}
+@keyframes pdBag{
+ 0%,58%{transform:none}68%{transform:translate(-14px,-2px) rotate(-16deg)}
+ 74%,93%{transform:translate(-21px,1px)}93%{opacity:1}96%,98%{opacity:0}98%{transform:none}
+}
+@keyframes pdCharged{0%,21%,45%,100%{opacity:.65}11%,33%,56%,91%{opacity:1}}
+@keyframes pdField{
+ 0%,37%,69%,100%{opacity:0}37%{transform:scale(.2)}
+ 45%,57%{opacity:1}69%{transform:scale(1.88,1.36)}
+}
+@keyframes pdPulses{
+ 0%,8%,100%{transform:none}
+ 35%,56%,94%{transform:translateX(27px)}
+ 44%{transform:translateX(22px) scale(1.1)}
+ 94%{opacity:1}97%,98%{opacity:0}
+}
+@keyframes pdSling{
+ 0%,48%{transform:none}
+ 72%{transform:translateX(130px) rotate(69deg)}
+ 81%,92%{transform:translate(109px,8px) rotate(148deg)}
+ 93%{opacity:1}97%,98%{opacity:0}98%{transform:none}
+}
+@keyframes pdSails{
+ 0%,8%{transform:translateY(-13px)}
+ 52%{transform:translateY(7px)}77%,94%{transform:translateY(63px)}
+ 0%,8%,62%{opacity:1}73%,94%{opacity:0}96%,100%{transform:translateY(-13px);opacity:1}
+}
+@keyframes pdCarve{
+ 0%,7%{transform:none}35%{transform:translateX(99px) rotate(11deg)}
+ 46%{transform:translateX(115px)}58%{transform:translate(125px,-21px) scale(1.1)}
+ 69%{transform:translate(145px,-1px) scale(1.2,.75)}
+ 74%,92%{transform:translate(145px,-8px)}
+ 92%{opacity:1}96%,97%{opacity:0}97%{transform:none}
+}
+@keyframes pdSpray{0%,42%,73%,100%{opacity:0;transform:scaleY(.5)}50%,64%{opacity:1;transform:none}}
+@keyframes pdSplashed{
+ 0%,69%{transform:none}77%{transform:translate(33px,-10px) rotate(25deg)}
+ 87%,93%{transform:translate(48px,5px) rotate(48deg)}
+ 93%{opacity:1}97%,98%{opacity:0}98%{transform:none}
+}
+@keyframes pdBreaker{
+ 0%,65%,91%,100%{opacity:0}65%{transform:scale(.2)}72%{opacity:1}88%{transform:scale(1.38)}
+}
+@keyframes pdGardener{
+ 0%,7%,98%{transform:none}33%,43%{transform:translateX(39px)}
+ 55%{transform:translate(11px,-11px) rotate(-10deg)}68%,91%{transform:translateX(6px)}
+}
+@keyframes pdFlower{
+ 0%,32%,81%,100%{transform:none;opacity:1}43%{transform:scale(1.18)}
+ 53%,73%{opacity:0;transform:scale(.14) rotate(64deg)}
+}
+@keyframes pdBlasted{
+ 0%,65%{transform:none}77%{transform:translate(35px,-13px) rotate(140deg)}
+ 86%,94%{transform:translate(48px,7px) rotate(238deg)}
+ 93%{opacity:1}97%,98%{opacity:0}98%{transform:none}
+}
+/* A narrow first run, followed by a broad, faster return over the rival dye. */
+@keyframes pdPatch{
+ 0%,7%{clip-path:inset(52% 92% 0 0)}
+ 35%,42%{clip-path:inset(52% 63% 0 0)}
+ 48%{clip-path:inset(0 47% 0 0)}
+ 65%,94%{clip-path:inset(0)}
+ 93%{opacity:1}97%,98%{opacity:0}98%{clip-path:inset(52% 92% 0 0)}
+}
+@keyframes pdStitch{0%,7%,97%,100%{stroke-dashoffset:247}35%,42%{stroke-dashoffset:162}65%,94%{stroke-dashoffset:0}94%{opacity:1}97%,98%{opacity:0}}
+@keyframes pdSew{
+ 0%,7%{transform:none}35%,42%{transform:translateX(78px)}
+ 51%{transform:translateX(143px) rotate(16deg)}
+ 65%,94%{transform:translateX(234px)}
+ 93%{opacity:1}97%,98%{opacity:0}98%{transform:none}
+}
+@keyframes pdSwitch{0%,9%,39%,100%{opacity:.65}17%,30%{opacity:1}}
+@keyframes pdPlatform{0%,42%,94%,100%{opacity:0}46%,88%{opacity:1}}
+@keyframes pdGhost{
+ 0%,16%{transform:none}38%{transform:translate(70px,12px)}
+ 64%,92%{transform:translate(103px,13px)}
+ 86%{opacity:1}95%,96%{opacity:0}96%{transform:none}
+}
+@keyframes pdLantern{0%,23%,97%,100%{opacity:.65}14%,31%,72%,90%{opacity:1}}
+@keyframes pdFly{
+ 0%,100%{transform:none}19%{transform:translate(-4px,-6px)}
+ 46%{transform:translate(4px,2px)}55%{transform:translate(50px,0)}
+ 66%{transform:translate(115px,-4px)}79%{transform:translate(164px,10px) scale(.28)}
+ 0%,72%{opacity:1}80%,96%{opacity:0}96%{transform:none}
+}
+@keyframes pdDeliver{
+ 0%,4%{transform:none}
+ 27%,37%{transform:translateX(36px)}51%{transform:translate(115px,-9px) rotate(14deg)}
+ 64%{transform:translateX(160px)}77%,90%{transform:translateX(194px)}
+ 91%{opacity:1}95%,96%{opacity:0}96%{transform:none}
+}
+@keyframes pdSnatch{
+ 0%,48%{transform:none}58%{transform:translate(-14px,-15px) rotate(-12deg)}
+ 68%,92%{transform:translate(-31px,4px) rotate(-36deg)}
+ 92%{opacity:1}95%,96%{opacity:0}96%{transform:none}
+}
+/* Each of six strokes advances the gauge. All pips empty on the same blast. */
+@keyframes pdPressure0{0%,3%,62%,100%{opacity:.14}4%,57%{opacity:1}}
+@keyframes pdPressure1{0%,9%,62%,100%{opacity:.14}10%,57%{opacity:1}}
+@keyframes pdPressure2{0%,15%,62%,100%{opacity:.14}16%,57%{opacity:1}}
+@keyframes pdPressure3{0%,21%,62%,100%{opacity:.14}22%,57%{opacity:1}}
+@keyframes pdPressure4{0%,27%,62%,100%{opacity:.14}28%,57%{opacity:1}}
+@keyframes pdPressure5{0%,33%,62%,100%{opacity:.14}34%,57%{opacity:1}}
+@keyframes pdPump{
+ 0%,7%,13%,19%,25%,31%,37%,100%{transform:none}
+ 4%,10%,16%,22%,28%,34%{transform:translateY(7px)}
+}
+@keyframes pdBoilerHeat{
+ 0%,56%,76%,100%{opacity:0}56%{transform:scale(.33)}61%{opacity:1}76%{transform:scale(1.32)}
+}
+@keyframes pdFull{
+ 0%,34%,60%,100%{opacity:0;transform:scale(.58)}38%,54%{opacity:1;transform:none}
+}
+@keyframes pdLaunch{
+ 0%,55%{transform:none}58%{transform:translateY(3px) scale(1.15,.77)}
+ 75%,91%{transform:translateY(-20px)}
+ 91%{opacity:1}96%,98%{opacity:0}98%{transform:none}
+}

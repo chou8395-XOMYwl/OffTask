@@ -1,0 +1,150 @@
+/* All geometry derives from the free area between the score strip and controls. */
+#duel .pbSpace{
+ container-type:size;display:grid;flex:1 1 auto;width:100%;height:100%;min-width:0;min-height:0;text-align:center;
+}
+#duel .pbStage{
+ width:100cqw;height:100cqh;display:grid;grid-template:17% 66% 17% / minmax(0,1fr);justify-items:center;align-items:center;
+ color:#fff;letter-spacing:0;line-height:1.1;isolation:isolate
+}
+#duel .pbPrompt,#duel .pbWatch{width:100%;min-width:0;display:grid;gap:1.2cqh;justify-items:center;align-content:center}
+#duel .pbPrompt span{
+ background:linear-gradient(#3e238c,#230d52);border-radius:99px;border:1px solid #adcdff;
+ font-weight:900;font-size:clamp(13px,min(2.45cqh,4cqw),25px);padding:.26em 1em;box-shadow:0 2px #1d063e;color:#c7ffff
+}
+#duel .pbPrompt h2{
+ margin:0;line-height:1.05;max-width:99%;text-wrap:balance;overflow-wrap:anywhere;
+ font-size:clamp(18px,min(6.6cqw,4.8cqh),44px);color:#fff9c5;font-weight:1000;
+ text-shadow:0 .09em #621565,0 .17em #260f54,0 0 .52em #28034f
+}
+#duel .pbFloe{
+ position:relative;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));
+ width:min(98cqw,72cqh);height:min(97cqw,63cqh);padding:1.7cqh 2cqh 2.2cqh;gap:.6cqh;
+ border:clamp(2px,.55cqh,5px) solid #a7ffff;border-radius:6cqh;overflow:hidden;
+ background:radial-gradient(ellipse at 25% 3%,#74fbf8b0,transparent 35%),
+  radial-gradient(ellipse at 84% 16%,#7f50e9a8,transparent 43%),linear-gradient(180deg,#2845bb,#067ddb 51%,#11ccda);
+ box-shadow:inset 0 4px #ffffff42,inset 0 -.85cqh #2082cc99,0 .75cqh #422379,0 1cqh 3cqh #1c054b60
+}
+#duel .pbFloe:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse,#fff8 1px,transparent 2px) 0 0/7cqh 5cqh,
+ radial-gradient(ellipse,#fff6 1.2px,transparent 2px) 1cqh 2cqh/9cqh 6cqh;
+}
+#duel .pbFloe button.pbBird{
+ position:relative;touch-action:manipulation;width:100%;height:100%;display:grid;place-items:center;
+ min-height:0;min-width:0;background:none;color:white;filter:none;opacity:1;outline-offset:-3px;
+ border:0;box-shadow:none;border-radius:27%;padding:0;transform:none
+}
+#duel .pbBird svg{position:absolute;pointer-events:none;width:100%;height:100%;overflow:visible}
+#duel .pbBird>b{
+ position:absolute;left:2%;bottom:3%;display:grid;place-items:center;font-weight:950;line-height:1;
+ width:1.52em;height:1.52em;font-size:clamp(12px,min(3.1cqh,4.4cqw),29px);border-radius:50%;
+ color:white;background:#1a235e;border:.12em solid #effffb;box-shadow:0 2px #1c0a58;z-index:1
+}
+#duel .pbFloe button.pbMine{background:#57299163;box-shadow:inset 0 0 0 .58cqh #fbfbff}
+#duel .pbFloe button.pbHit{background:radial-gradient(#fff8a9,#ffbc37);box-shadow:inset 0 0 0 .7cqh #fff89d}
+#duel .pbFloe button.pbHit>b{background:#602368;color:#fff66d}
+#duel .pbHit .pbTux{opacity:0}
+#duel .pbReveal{position:absolute;inset:0;display:grid;place-items:center;animation:pbPop .35s cubic-bezier(.24,.97,.42,1.38)}
+#duel .pbReveal .guestFace{width:min(100%,18cqh);font-size:8cqh;filter:drop-shadow(0 .7cqh .2cqh #72274b88)}
+#duel .pbDance .pbTux{transform-origin:56px 92px;animation:pbWag var(--pace) var(--delay) ease-in-out var(--beats)}
+#duel .pbDance>b{animation:pbCount var(--pace) var(--delay) ease-in-out var(--beats)}
+#duel .pbPick .pbBird:not(.pbMine)>b{border-color:#ffed66;box-shadow:0 2px #1c0a58,0 0 .28em #fff497}
+@keyframes pbCount{
+ 0%,90%,100%{background:#1a235e;color:white}
+ 14%,61%{background:#fff17a;color:#241546}
+}
+@keyframes pbWag{
+ 0%,100%{transform:none}
+ 26%{transform:translateY(-6px) rotate(-16deg)}
+ 70%{transform:translateY(-1px) rotate(15deg)}
+}
+@keyframes pbPop{from{transform:scale(.12)}to{transform:none}}
+#duel .pbCaption{
+ font-size:clamp(14px,min(3.1cqh,5cqw),30px);font-weight:950;text-align:center;color:#fff7ab;
+ text-shadow:0 2px #1d124a,0 2px 9px #241673;text-wrap:balance;line-height:1.05
+}
+#duel .pbRoll{display:flex;justify-content:center;align-items:center;width:98%;min-width:0;gap:.28cqw}
+#duel .pbVote{
+ min-width:0;width:min(8.7cqh,14cqw);flex:0 1 auto;position:relative;display:grid;place-items:center;
+ background:#301656d9;border-radius:50%;aspect-ratio:1;box-shadow:inset 0 0 0 2px #b391ee;
+}
+#duel .pbVote .guestFace{width:97%;min-width:0;font-size:min(4cqh,5cqw)}
+#duel .pbVote.waiting .guestFace{opacity:.48}
+#duel .pbVote.self{outline:2px solid #fff58e}
+#duel .pbVote>b{
+ position:absolute;right:-2%;bottom:-5%;width:1.33em;border-radius:50%;color:white;
+ line-height:1.33;font-size:clamp(11px,min(2.85cqh,4.25cqw),24px);font-weight:950;
+ background:#b62a74;box-shadow:0 1px #270340;border:1px solid #ffd2ef
+}
+#duel .pbVote.right>b{background:#007353;border-color:#79ffe4}
+@container (min-aspect-ratio: 1/1){
+ #duel .pbStage{grid-template:1fr 1fr / 37% 61%;column-gap:2%;padding:1cqh}
+ #duel .pbFloe{grid-row:1/3;grid-column:2;width:min(100%,105cqh);height:min(60cqw,95cqh);padding:2cqh}
+ #duel .pbReveal .guestFace{width:min(100%,27cqh);font-size:12cqh}
+ #duel .pbPrompt{align-self:end;padding-bottom:2cqh;gap:3cqh}
+ #duel .pbPrompt span{font-size:clamp(13px,4cqh,34px)}
+ #duel .pbPrompt h2{font-size:clamp(18px,min(5.4cqw,8cqh),72px)}
+ #duel .pbWatch{align-self:start;padding-top:1cqh;gap:3cqh}
+ #duel .pbCaption{font-size:clamp(14px,min(3.25cqw,4.3cqh),40px)}
+ #duel .pbRoll{display:grid;grid-template-columns:repeat(auto-fit,minmax(14%,1fr));gap:1cqh;justify-items:center}
+ #duel .pbVote{width:min(100%,13cqh)}
+ #duel .pbVote .guestFace{font-size:4cqh}
+ #duel .pbVote>b{font-size:clamp(11px,min(2.1cqw,4cqh),26px)}
+ #duel .pbBird>b{font-size:clamp(12px,4.7cqh,42px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #duel .pbDance .pbTux{animation-name:pbSignal}
+ #duel .pbReveal{animation:none}
+}
+@keyframes pbSignal{
+ 0%,100%{opacity:1}
+ 20%,68%{opacity:.34}
+}
+/* A distraction lives on the bird's outer box. Its genuine wobble stays
+   visible underneath and still runs exactly once or twice on the same cue. */
+#duel .pbFish{
+ position:absolute;top:4%;right:4%;width:45%;height:26%;display:none;pointer-events:none;
+ filter:drop-shadow(0 .2em .08em #2e025991);transform-origin:52% 85%
+}
+#duel .pbSplash .pbFish{display:block;animation:pbFishToss .76s var(--late,0s) ease-out both}
+#duel .pbFish i{display:block;position:absolute;inset:5% 20% 5% 0;border-radius:60% 54% 55% 61%;
+ background:radial-gradient(circle at 23% 45%,#211645 0 8%,#fffee3 9% 14%,transparent 15%),
+ linear-gradient(100deg,transparent 43%,#ffe9be 44% 53%,transparent 54% 66%,#fff1ba 67% 75%,transparent 76%),
+ linear-gradient(#ff7687,#ff4922 56%,#ff9d20);
+ box-shadow:inset 0 .24em .08em #fff8,inset 0 0 0 .12em #ffedb3
+}
+#duel .pbFish:after{
+ content:"";position:absolute;inset:7% 0 7% 72%;background:#ffb429;clip-path:polygon(0 50%,100% 0,86% 50%,100% 100%)
+}
+#duel .pbSplash svg{animation:pbBop .65s var(--late,0s) ease-out both}
+#duel .pbFishing{outline:.22em solid #ffd85b}
+#duel .pbPile{
+ position:absolute;right:1%;top:2%;padding:.08em .25em;background:#47257a;color:#fff8b0;line-height:1;
+ font-size:clamp(14px,min(3.9cqh,5.5cqw),36px);font-weight:1000;border:.12em solid white;
+ border-radius:1em;text-shadow:0 2px #401260;animation:pbPop .35s ease-out
+}
+#duel .pbHit .pbPile{background:#116349}
+#duel .pbVote.right{box-shadow:0 0 .56em #64ffbb,inset 0 0 0 2px #7affd8}
+#duel .pbVote.wrong .guestFace{filter:saturate(.56);opacity:.72}
+@keyframes pbFishToss{
+ 0%{transform:translate(110%,-180%) rotate(-145deg);opacity:0}
+ 27%{opacity:1;transform:translate(-36%,3%) rotate(8deg)}
+ 53%{opacity:1;transform:translate(-43%,-44%) rotate(-16deg)}
+ 100%{opacity:0;transform:translate(24%,100%) rotate(65deg)}
+}
+@keyframes pbBop{0%,28%,100%{translate:0 0}40%{translate:0 6%}69%{translate:0 -12%}}
+@media(prefers-reduced-motion:reduce){
+ #duel .pbSplash svg,#duel .pbPile{animation:none}
+ #duel .pbSplash .pbFish{animation:pbFade .76s var(--late,0s) linear both}
+}
+@keyframes pbFade{0%,70%{opacity:1}100%{opacity:0}}
+
+/* Show the beat on the ice too. This cue remains visible if a bird is
+   obscured by a finger or if a player requests reduced motion. */
+#duel .pbRipple{
+ position:absolute;inset:46% 3% 2%;border-radius:50%;pointer-events:none;
+ border:clamp(2px,.58cqh,6px) solid #fff59b;opacity:0;
+ box-shadow:0 0 .36em #fff354,inset 0 0 .3em #ffe900;
+ animation:pbPulse var(--pace) var(--delay) ease-in-out var(--beats)
+}
+@keyframes pbPulse{0%,92%,100%{opacity:0}14%,61%{opacity:1}}

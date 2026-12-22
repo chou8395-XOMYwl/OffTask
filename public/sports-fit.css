@@ -1,0 +1,18 @@
+/* Keep the court and actions in the available phone viewport. */
+body:not(.hub-mode) #game,body:not(.hub-mode) #precision{height:100dvh;min-height:0;overflow:hidden;gap:0}
+#game header,#precision header{margin:0 0 7px;flex:none;gap:6px}
+#game header h1,#game header h1 span,#precision header h1,#precision header h1 span{font-size:22px;text-shadow:none}
+#game header .sub{display:none}
+#game header button{margin:0;padding:7px;min-height:44px;font-size:12px;white-space:nowrap;box-shadow:none}
+#game header>div{margin-right:auto;min-width:0}
+#game .court,#precision .p-arena{min-height:0;flex:1}
+#game .overlay,#precision .overlay{padding:12px;overflow:hidden}
+#game .sheet,#precision .sheet{padding:0;max-width:340px;width:100%;min-height:0}
+#game .sheet h2,#precision .sheet h2{font-size:clamp(24px,4dvh,36px);line-height:1.05;margin:8px 0;text-shadow:none}
+#game .sheet p,#precision .sheet p{font-size:13px;line-height:1.4;margin:8px 0}
+#game .sheet .chips{margin:8px 0}#game .sheet .chips span{padding:6px 9px}
+#game .sheet .primary,#precision .sheet .primary{min-height:44px;padding:10px;box-shadow:none}
+#precision header{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
+#precision header>div{grid-column:1;grid-row:1}#precision #p-home{grid-column:2;grid-row:1}#precision #p-sound{grid-column:3;grid-row:1}#precision #p-leaders{grid-column:1/-1;grid-row:2;min-height:36px;padding:6px}
+#p-status:empty,#score-status:empty{display:none}
+@media(max-height:650px){#game,#precision{padding:6px 8px}#precision .p-hud{margin-bottom:4px}#precision .p-distance{margin:0 0 4px;min-height:16px}#game .sheet p,#precision .sheet p{font-size:12px;line-height:1.3;margin:6px 0}#game .sheet .chips{margin:6px 0}#game header h1,#game header h1 span,#precision header h1,#precision header h1 span{font-size:19px}#game header button{font-size:11px;padding:6px}#game .eyebrow,#precision .eyebrow{font-size:9px;letter-spacing:1px}}

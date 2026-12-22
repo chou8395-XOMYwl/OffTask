@@ -1,0 +1,195 @@
+/* The backdrop outside the 3D stage is part of the same environment. The plaza
+   retains the midway panorama, each venue gets its own lighting. */
+body[data-game]{--sky1:#8633b0;--sky2:#e670ab;--sky3:#370f69;--light:#fff7be;--shade:#290a51}
+body[data-game="0"]{--sky1:#51c8da;--sky2:#ffe498;--sky3:#08858f}
+body[data-game="1"]{--sky1:#07a8ff;--sky2:#a5fcfc;--sky3:#016ca7}
+body[data-game="2"]{--sky1:#80323c;--sky2:#ef832e;--sky3:#241d31}
+body[data-game="3"]{--sky1:#c63b4c;--sky2:#ffe492;--sky3:#892e21}
+body[data-game="4"]{--sky1:#631350;--sky2:#f68878;--sky3:#541145}
+body[data-game="5"]{--sky1:#fde1a2;--sky2:#f88099;--sky3:#af335e}
+body[data-game="6"]{--sky1:#f757a7;--sky2:#8d48cc;--sky3:#40155f}
+body[data-game="7"]{--sky1:#3f1f65;--sky2:#fa4879;--sky3:#461438}
+body[data-game="8"]{--sky1:#4e3bb2;--sky2:#fd86dc;--sky3:#361864}
+body[data-game="9"]{--sky1:#263db7;--sky2:#75bbf2;--sky3:#151444}
+body[data-game="10"]{--sky1:#67bda6;--sky2:#ffda95;--sky3:#922f4a}
+body[data-game="11"]{--sky1:#137a98;--sky2:#8de4d2;--sky3:#10566c}
+body[data-game="12"]{--sky1:#17376e;--sky2:#c08025;--sky3:#121c47}
+body[data-game="13"]{--sky1:#3a9ddd;--sky2:#84d99c;--sky3:#10605e}
+body[data-game="14"]{--sky1:#37259a;--sky2:#508bef;--sky3:#1c2365}
+body[data-game="15"]{--sky1:#2781cf;--sky2:#84f0f1;--sky3:#096695}
+body[data-game="16"]{--sky1:#075055;--sky2:#31b591;--sky3:#043b4a}
+body[data-game="17"]{--sky1:#112495;--sky2:#f34d78;--sky3:#232762}
+body[data-game="18"]{--sky1:#48a4da;--sky2:#a7f1dd;--sky3:#174e74}
+body[data-game="19"]{--sky1:#6d249d;--sky2:#f563a9;--sky3:#391075}
+body[data-game="20"]{--sky1:#121b54;--sky2:#be144b;--sky3:#170b3c}
+body[data-game="21"]{--sky1:#1277c4;--sky2:#b7f4ff;--sky3:#1959a9}
+body[data-game="22"]{--sky1:#501868;--sky2:#c552b0;--sky3:#250d47}
+body[data-game="23"]{--sky1:#1e76bd;--sky2:#80ddda;--sky3:#012c6d}
+body[data-game="26"]{--sky1:#ef6278;--sky2:#ffc989;--sky3:#842465}
+body[data-game="27"]{--sky1:#098bc9;--sky2:#aeec78;--sky3:#186a5a}
+body[data-game="28"]{--sky1:#201573;--sky2:#8d259d;--sky3:#100932}
+body[data-game="29"]{--sky1:#1289eb;--sky2:#b6fcff;--sky3:#2166d6}
+body[data-game="30"]{--sky1:#219fbc;--sky2:#88efb5;--sky3:#064460}
+body[data-game="31"]{--sky1:#162267;--sky2:#9a37d6;--sky3:#0d0a36}
+body[data-game="32"]{--sky1:#ec697e;--sky2:#ffdf96;--sky3:#9d285d}
+body[data-game="33"]{--sky1:#47c5eb;--sky2:#77f3d9;--sky3:#1751a3}
+body[data-game="34"]{--sky1:#33d7f2;--sky2:#fff2ba;--sky3:#017fbb}
+body[data-game="35"]{--sky1:#7648da;--sky2:#f9a0e4;--sky3:#45278d}
+body[data-game="36"]{--sky1:#189ca1;--sky2:#86ebbb;--sky3:#185868}
+body[data-game="37"]{--sky1:#8d39bc;--sky2:#ffb1cd;--sky3:#40278d}
+body[data-game="38"]{--sky1:#1ab5eb;--sky2:#92e6ba;--sky3:#05585c}
+body[data-game="40"]{--sky1:#8b3ea0;--sky2:#ffb596;--sky3:#682682}
+body[data-game="41"]{--sky1:#136ccf;--sky2:#85edff;--sky3:#174193}
+body[data-game="42"]{--sky1:#137e8c;--sky2:#85e6b9;--sky3:#164b69}
+body[data-game="43"]{--sky1:#211555;--sky2:#8f3eca;--sky3:#18093e}
+body[data-game="44"]{--sky1:#6654bc;--sky2:#ffb1d5;--sky3:#702e95}
+body[data-game="39"]{--sky1:#1797dc;--sky2:#7ae6ff;--sky3:#02429d}
+body[data-game]:not([data-game="-1"]) #sky{
+ filter:none;background:radial-gradient(ellipse at 52% 37%,#fff5,transparent 56%),linear-gradient(var(--sky1),var(--sky2) 47%,var(--sky3))
+}
+body[data-game]:not([data-game="-1"]) #sky:after{
+ background:linear-gradient(#0b153e60,transparent 28%,transparent 67%,#130c4280),radial-gradient(ellipse 72% 78%,transparent 48%,#24144f50)
+}
+body:is(.arena,.tapping,.dueling,.social,.busy)[data-game]:not([data-game="-1"]) #sky:before{
+ content:"";position:absolute;inset:0;
+ background:
+  radial-gradient(ellipse at 12% 31%,#fff5 0 5%,transparent 5.3%),
+  radial-gradient(ellipse at 68% 74%,#fff3 0 7%,transparent 7.2%),
+  radial-gradient(circle at 82% 20%,#fff2 0 3%,transparent 3.3%);
+ background-size:28vmax 17vmax,37vmax 22vmax,24vmax 30vmax;
+ opacity:.47;mask-image:linear-gradient(transparent,#000 19%,#000 81%,transparent)
+}
+body[data-game="29"] #sky:before,body[data-game="15"] #sky:before,body[data-game="21"] #sky:before,body[data-game="27"] #sky:before{
+ background:radial-gradient(ellipse at 30% 54%,#fff8 8%,transparent 8.7%),
+ radial-gradient(ellipse at 28% 58%,#fff9 13%,transparent 13.6%),
+ radial-gradient(ellipse at 43% 58%,#fffa 9%,transparent 9.6%),
+ radial-gradient(ellipse at 91% 20%,#fff8 6%,transparent 6.5%),
+ radial-gradient(ellipse at 85% 23%,#fff7 8%,transparent 8.5%);
+ background-size:55vmax 33vmax;opacity:.92
+}
+body.arena[data-game]:not([data-game="51"]) main #world:not(:has(#fallback)){top:0;bottom:0;height:100%}
+body.arena main #world:not(:has(#fallback)) #stage{pointer-events:none}
+body.arena main:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#21074468,transparent 15%,transparent 84%,#1d063671)}
+body.arena #bar,body.arena #pad,body.arena #skills,body.arena #hint{z-index:3}
+body.arena #hud .pill:first-child,body.tapping .raceTop>strong,body.busy[data-phase="intro"] #hud .pill:first-child{
+ color:white;font-style:italic;letter-spacing:-.045em;font-weight:1000;line-height:1.05;
+ background:none;border:0;box-shadow:none;text-shadow:0 .10em #331052,0 .15em .18em #33105290;
+ paint-order:stroke fill;-webkit-text-stroke:.24em #361056;
+}
+body.arena #gameHeader #hud>.pill:first-child{padding:.18em .3em;font-size:clamp(17px,4.95vw,31px)}
+body.arena #gameHeader #hud>.pill:nth-child(2){color:#fff7b4;background:#300944db}
+body.arena #hint,body.arena.live #hint{
+ background:#271140ed;color:#fffaf5;line-height:1.14;border-radius:24px;padding:.46em .98em;
+ border:2px solid #ffffff68;box-shadow:0 3px 0 #2b0c51,0 6px 16px #17081d30;
+ text-shadow:0 2px 1px #281153;font-weight:900
+}
+body.arena #hint.urgent{background:#b10b45;color:white;border-color:#fff28c}
+body.arena #labels .tag.localPlayer{border:2px solid white;background:#ffffbd;color:#23103b;text-shadow:none;font-weight:1000}
+body.display.arena #labels .tag.index{padding:.19em .51em;line-height:1.08;border-width:2px;box-shadow:0 2px 2px #17133b38}
+body.arena #hud #clock{border-radius:1.3em;border:3px solid #fff;box-shadow:0 .1em 0 #41154e,0 .15em .27em #440d4c66}
+@media (min-width:850px) and (min-aspect-ratio:7/5){
+ body.arena main{--topGap:1.6dvh;--clockH:clamp(40px,6.6dvh,80px);--rowH:clamp(31px,5.2dvh,72px);--headerH:calc(var(--topGap) + var(--clockH))}
+ body.arena #gameHeader{display:block;padding-inline:1.5%;height:var(--clockH)}
+ body.arena #gameHeader #hud{width:100%;padding:0;gap:8px;justify-content:flex-start}
+ body.arena #gameHeader #hud>.pill:first-child{padding:0;max-width:22vw;font-size:clamp(20px,min(2.45vw,4.38dvh),62px);text-align:left;line-height:1}
+ body.arena #gameHeader #hud>.pill:nth-child(2){font-size:clamp(14px,1.2vw,25px);padding:.4em .54em}
+ body.arena #gameHeader #hud>.pill:has(#survivalRound){position:absolute;right:13.4%;font-size:1.4vw}
+ body.arena #gameHeader #hud #clock{position:absolute;right:1.4%;top:0;font-size:clamp(24px,4.1dvh,65px)}
+ body.arena #gameHeader #spill{position:absolute;right:13%}
+ body.arena #gameHeader #leaders{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:43%;font-size:clamp(13px,min(1.42vw,2.64dvh),36px)}
+ body.arena #arenaCue{top:calc(var(--headerH) + 6px)}
+ body.display.arena #bar{width:auto;right:1.4%;left:auto;transform:none;bottom:1.4%}
+ body.arena.display #hint{bottom:2.2%;font-size:clamp(18px,2.85dvh,44px);max-width:51%}
+ body.arena #bar button{min-height:37px;font-size:clamp(14px,1.86dvh,26px);padding:.48em 1em}
+ body.arena:not(.display) #hint{bottom:8%;font-size:clamp(15px,2.43dvh,32px)}
+ body.arena #board.clawBoard{top:calc(var(--headerH) + 6px)}
+}
+@media(max-aspect-ratio:1/1){
+ body.arena #gameHeader #hud{gap:6px}
+ body.arena #gameHeader #hud>.pill:nth-child(n+2){padding:5px 8px;font-size:clamp(12px,3.54vw,18px)}
+ body.arena #gameHeader #hud>.pill:first-child{max-width:62%}
+ body.arena #gameHeader #hud:has(#survivalRound)>.pill:first-child{font-size:clamp(16px,4.6vw,26px)}
+ body.arena #gameHeader #hud:has(#survivalRound)>.pill:nth-child(2):not(:has(#survivalRound)){display:none}
+ body.arena.live #hint,body.arena:not(.live) #hint{max-width:96%;width:max-content;font-size:clamp(14px,min(4.2vw,2.2dvh),23px);padding:.4em .75em;top:calc(100% - var(--lower) + .2dvh)}
+ body.arena.display #hint{top:auto;bottom:11%}
+ body.arena #skills button{border-radius:23px;font-size:clamp(18px,5vw,29px)}
+ body.arena #skills:has(#tilt) button{font-size:clamp(14px,4vw,20px);min-height:41px}
+ body.arena #skills:has(#tilt){gap:4px;width:53%}
+ body.arena #skills:has(#tilt) button:first-child{flex:1 1 52%}
+ body.arena #skills:has(#tilt) button:last-child{flex:1 1 28%}
+ body.arena:not(.display) #labels .tag{font-size:clamp(11px,3.1vw,16px)}
+ body.arena:not(.display)[data-crowd="large"] #labels .tag.miniTag:not(.localPlayer){font-size:11px;max-width:23vw}
+ body.arena main #world:not(:has(#fallback)) #stage{mask-image:linear-gradient(transparent 0%,black 14%,black 67%,transparent 86%)}
+}
+@media(min-aspect-ratio:6/5) and (min-width:760px){
+ .rehearsal main #world{width:58%;top:12%;height:77%;left:0;pointer-events:none;mask-image:linear-gradient(to left,transparent,#000 6%),linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
+ .rehearsal #panel.brief{left:77.8%;width:41%;padding:clamp(13px,2dvh,30px)}
+ .rehearsal #panel.brief .rules{display:flex;flex-direction:column;gap:1.2dvh}
+ .rehearsal #panel.brief .rules h2{font-size:clamp(23px,min(2.5vw,4.7dvh),59px)}
+ .rehearsal #panel.brief .rules div{font-size:clamp(15px,min(1.45vw,2.65dvh),34px)}
+ .rehearsal #panel.brief .partyDemo{height:clamp(72px,15dvh,220px)}
+ .rehearsal #panel.brief .readyRow{margin-top:1.4dvh}
+}
+body[data-phase="intro"] #panel.brief{border:3px solid #fffc;box-shadow:0 8px #290a51,0 14px 42px #120a5040;background:linear-gradient(155deg,#461881f2,#210f46fa)}
+body[data-phase="intro"] .rules>strong{color:#90ffeb}
+@media(prefers-reduced-motion:no-preference){
+ body[data-phase="intro"] #panel.brief .partyDemo{animation:demoIn .36s both}
+ @keyframes demoIn{from{opacity:0;transform:translateY(12px) scale(.94)}}
+}
+body.display.arena #labels .tag.index,body.display.arena #labels .tag.miniTag{font-size:clamp(13px,1.17vw,22px);height:auto;min-height:1.55em;line-height:1.1}
+body[data-phase="intro"].busy #hud .pill:first-child{font-size:clamp(19px,3.75dvh,50px)}
+@media(max-width:720px){
+ body.busy #gameHeader #hud{min-width:0;width:100%;max-width:100%;gap:5px}
+ body.busy #gameHeader #hud .pill{min-width:0;white-space:normal;line-height:1.05;padding:.4em .55em}
+ body.busy #gameHeader #hud .pill.leg{flex:none;font-size:clamp(12px,3.3vw,18px)}
+ body.busy #gameHeader #hud .pill.leg~.pill:last-of-type,body.busy #gameHeader #hud .pill.leg~.pill:nth-child(3){display:none}
+ body.busy #gameHeader #hud .pill:nth-last-child(2):not(:first-child){flex:none}
+ body.busy #gameHeader #hud .pill.leg+.pill{flex:0 1 auto;max-width:52vw}
+ body.arena.live.putting:not(.display) main{--lower:27%}
+ body.arena.live.putting:not(.display) #skills{bottom:10.5%}
+}
+@media(min-width:760px) and (min-aspect-ratio:6/5){
+ .display.busy[data-phase="intro"]:not(.rehearsal) #panel.brief .partyDemo{height:clamp(104px,24dvh,280px)}
+ .display.busy[data-phase="intro"]:not(.rehearsal) #panel.brief{width:min(84vw,113dvh)}
+ .display.busy[data-phase="intro"]:not(.rehearsal) #world{mask-image:radial-gradient(ellipse,#0003 45%,#000)}
+}
+
+/* The light on the edge of the game stage continues behind the controls. */
+body[data-game="48"]{--sky1:#1554bb;--sky2:#4bdcca;--sky3:#12398c}
+body[data-game="50"]{--sky1:#1c78cd;--sky2:#71edd1;--sky3:#1e477e}
+body[data-game="51"]{--sky1:#341575;--sky2:#fe886b;--sky3:#16113a}
+body:is(.arena,.busy)[data-game="46"] #sky{
+ background:radial-gradient(ellipse 55% 40% at 50% 19%,#c053a53d,transparent),
+ linear-gradient(#171642,#552470 35%,#273282 62%,#100b31)
+}
+body:is(.arena,.busy)[data-game="47"] #sky{
+ background:radial-gradient(ellipse 38% 51% at 50% 42%,#25c2f62b,transparent),
+ linear-gradient(#191440,#334798 45%,#783baf 72%,#401784)
+}
+body:is(.arena,.busy)[data-game="49"] #sky{
+ background:radial-gradient(ellipse 39% 35% at 76% 51%,#fff7ba88,transparent),
+ linear-gradient(#625eca,#e687a8 30%,#ffbf79 51%,#ffe7a2 65%,#bc80ae 86%,#3d387a)
+}
+body:is(.arena,.busy):is([data-game="46"],[data-game="47"],[data-game="49"]) #sky:before{display:none}
+body.arena:is([data-game="46"],[data-game="47"],[data-game="49"]) #sky:after{
+ background:linear-gradient(#120c4780,transparent 23%,transparent 76%,#140b4190)
+}
+/* The fallback uses the same camera and safe area as WebGL. */
+body.arena.live:is([data-game="46"],[data-game="47"],[data-game="49"],[data-game="53"],[data-game="59"],[data-game="61"]) main #world:has(#fallback){
+ top:0;bottom:0;height:100%
+}
+body.arena.live:is([data-game="41"],[data-game="47"],[data-game="49"]) #labels .tag{
+ display:block;max-width:18vw;padding:.12em .39em;line-height:1.08;
+ font-size:clamp(12px,min(1.23vw,2.1dvh),24px);border-width:2px;box-shadow:0 2px 0 #20103a80;
+ background:#211335ed;color:white
+}
+body.arena.live:is([data-game="41"],[data-game="47"],[data-game="49"]) #labels .tag.localPlayer{
+ color:#241234;background:#ffec63;border-color:#fff
+}
+body.arena.live:is([data-game="41"],[data-game="47"],[data-game="49"]) #labels .tag[hidden]{display:none}
+@media(max-height:540px) and (orientation:landscape){
+ body.arena.live:is([data-game="46"],[data-game="47"],[data-game="49"]) #arenaCue{font-size:14px}
+}
+
+body.arena #labels .tag.cookieIn{background:#055245;color:#cefff2;border-color:#61ffd7}
+body.arena #labels .tag.cookieOut{background:#8b0f33;color:#fff;border-color:#ff97a6}

@@ -1,0 +1,5 @@
+import {brainApi} from '../worker/brain-api.mjs';
+// Isolated local QA fixtures. This file is never bundled into the Worker.
+import {dailyApi} from '../worker/daily-api.mjs';
+export async function dailyPreview(req,env){if(!/^\/api\/(daily|courses|groups|brain)(?:\/|$)/.test(new URL(req.url).pathname))return null;const who=req.headers.get('x-daily-preview');if(!['alice','bob'].includes(who))return null;const id='preview-daily-'+who,name='Preview '+who;await env.DB.prepare('INSERT OR IGNORE INTO players(id,name,best,rounds,achieved_at) VALUES(?,?,0,0,?)').bind(id,name,Date.now()).run();return new URL(req.url).pathname.startsWith('/api/brain')?brainApi(req,env,{id,username:name}):dailyApi(req,env,{id,username:name});}
+export function previewHTML(html,who='alice'){return html.replace('</body>','<script src="/qa-swing.js"></script></body>').replace('<head>','<head><script>const f=fetch.bind(window);window.fetch=(input,opts={})=>{const headers=new Headers(opts.headers);headers.set("x-daily-preview","'+who+'");return f(input,{...opts,headers});};</script>');}

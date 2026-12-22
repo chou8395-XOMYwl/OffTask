@@ -1,0 +1,150 @@
+/* Candy tiles use two symbols as well as contrasting paint colors. */
+#duel .turfStage{width:100%;height:100%;container-type:size;isolation:isolate}
+#duel .turfStack{
+ --size:min(96cqw,72cqh);height:100%;display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:2.7cqh;font-weight:950;line-height:1.08;text-align:center;
+ font-size:clamp(14px,min(4.8cqw,3.65cqh),44px);text-shadow:0 .1em .16em #260644
+}
+#duel .turfColor0{--light:#ff85bd;--paint:#ff3381;--depth:#b90858}
+#duel .turfColor1{--light:#77f7ff;--paint:#13b9ff;--depth:#0066c6}
+#duel .turfColor-1{--light:#fff;--paint:#f5edff;--depth:#b296e1}
+#duel .turfCount{
+ width:min(100%,max(86cqh,18em));display:grid;grid-template-columns:1fr auto 1fr;
+ align-items:center;gap:.4em;flex:none;color:white;font-variant-numeric:tabular-nums
+}
+#duel .turfCount strong{
+ color:#fff6a5;font-size:.95em;letter-spacing:-.02em;font-style:italic;font-weight:1000;
+ background:#25074cd9;border-radius:1em;padding:.45em .55em;white-space:nowrap
+}
+#duel .turfSide{
+ display:flex;align-items:center;justify-content:center;gap:.42em;border:.107em solid #fff;white-space:nowrap;
+ border-radius:2em;background:linear-gradient(var(--paint),var(--depth));padding:.18em .3em;
+ font-size:.95em;box-shadow:0 .15em 0 #2e065b,inset 0 .17em #ffffff4f
+}
+#duel .turfSide b{
+ display:grid;place-items:center;background:#fff;width:1.4em;height:1.4em;border-radius:50%;color:#240944;
+ font-size:1.2em;font-weight:1000;text-shadow:none
+}
+#duel .turfBoard{
+ width:var(--size);height:var(--size);flex:none;box-sizing:border-box;padding:calc(var(--size)*.026) calc(var(--size)*.026) calc(var(--size)*.036);
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));
+ gap:calc(var(--size)*.026) calc(var(--size)*.016);
+ background:linear-gradient(150deg,#652d99,#350d69 62%);border:calc(var(--size)*.007) solid #e8c0ff;
+ border-radius:calc(var(--size)*.099);box-shadow:0 .24em #6c23a9,0 .5em 1em #1704428c,inset 0 0 .8em #c281ed;
+ touch-action:none;user-select:none
+}
+#duel .turfBoard .turfTile{
+ --bevel:calc(var(--size)*.014);position:relative;display:grid;place-items:center;
+ background:radial-gradient(ellipse at 70% 25%,#ffffff65,transparent 37%),linear-gradient(156deg,var(--light),var(--paint) 65%);
+ box-shadow:0 var(--bevel) var(--depth),inset 0 .15em #fff5,inset 0 -.11em #3103601a;
+ border:calc(var(--size)*.006) solid #ffffffa3;min-width:0;min-height:0;border-radius:22%;padding:0;margin:0;
+ cursor:default;touch-action:none;transition:transform .09s;transform:none;opacity:1;filter:none
+}
+#duel .turfReady .turfTile:not(.turfSet){
+ cursor:pointer;border-color:#ffeb4c;outline:calc(var(--size)*.006) solid #fff9ab;
+ outline-offset:calc(var(--size)*-.012);box-shadow:0 var(--bevel) var(--depth),0 0 .48em #ffdf43
+}
+#duel .turfReady .turfMine:not(.turfStar){filter:brightness(.82)}
+#duel .turfReady .turfSet:not(.turfMine){filter:saturate(.5)}
+#duel .turfWet .turfMark:after{
+ content:"";position:absolute;inset:2%;border-radius:21%;pointer-events:none;
+ background:linear-gradient(126deg,transparent 40%,#fffffff0 48%,#ffffff6e 51%,transparent 59%) 0 0/280% 100%;
+ animation:turfShine .36s ease-out both
+}
+@keyframes turfShine{from{background-position:100% 0}to{background-position:0 0}}
+#duel .turfReady .turfTile.turfPending{
+ border-color:#fff;outline-color:#fff;box-shadow:0 var(--bevel) var(--depth),inset 0 0 0 .28em #fff
+}
+#duel .turfReady .turfPending:after{
+ content:"✓";position:absolute;top:2%;right:2%;display:grid;place-items:center;
+ background:#291755;color:white;width:1.36em;height:1.36em;border-radius:50%;font-size:calc(var(--size)*.06)
+}
+#duel .turfReady .turfTile:focus-visible{outline-color:#29054a;outline-offset:0}
+#duel .turfReady .turfTile:not(.turfMine):active,#duel .turfTile.turfPending{transform:translateY(.13em) scale(.93)}
+#duel .turfBoard .turfWon{border-color:#fff467;box-shadow:0 var(--bevel) #ffbc26,0 0 .66em #ffdb38aa}
+#duel .turfBlank{
+ width:27%;height:27%;position:absolute;top:37%;left:37%;background:#cab5e8;
+ clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%)
+}
+#duel .turfReady .turfBlank{animation:turfWink 1.4s infinite ease-in-out}
+#duel .turfMark{position:absolute;inset:0;display:grid;justify-items:center;align-items:start;animation:turfSplat .31s both;pointer-events:none}
+#duel .turfMark:before{
+ content:"";position:absolute;inset:7% 3%;transform:rotate(-16deg);
+ background:radial-gradient(circle at 12% 64%,#ffffff8c 0 5%,transparent 5.7%),
+ radial-gradient(circle at 84% 23%,#ffffff92 0 3%,transparent 4%),
+ radial-gradient(circle at 90% 39%,#ffffff91 0 5%,transparent 6%)
+}
+#duel .turfMark em{
+ position:absolute;left:5%;top:3%;color:white;font-size:calc(var(--size)*.054);text-shadow:0 .09em var(--depth);
+ line-height:1.1;font-style:normal
+}
+#duel .turfMark .guestFace{position:relative;top:-2%;width:81%;filter:drop-shadow(0 .075em var(--depth))}
+#duel .turfMark b{
+ position:absolute;bottom:4%;padding:.15em .55em;background:#2d0a52d9;border-radius:1em;
+ white-space:nowrap;max-width:95%;overflow:hidden;text-overflow:ellipsis;
+ font-size:clamp(12px,calc(var(--size)*.043),28px);color:white;text-shadow:none
+}
+#duel .turfCall{width:100%;height:2.25em;display:grid;place-items:center;align-content:center;gap:.33em;flex:none}
+#duel .turfCall b{font-size:1.12em;font-weight:1000;color:#fff685;letter-spacing:-.02em;background:#28064fcf;padding:.21em .74em;border-radius:1.5em}
+#duel .turfCall progress{
+ appearance:none;width:min(80%,10.5em);height:clamp(6px,1.35cqh,14px);border-radius:99px;
+ border:1px solid #fff9;overflow:hidden;background:#28064f;color:var(--paint)
+}
+#duel .turfCall progress::-webkit-progress-bar{background:#28064f}
+#duel .turfCall progress::-webkit-progress-value{background:linear-gradient(90deg,var(--paint),var(--light))}
+#duel .turfCall progress::-moz-progress-bar{background:linear-gradient(90deg,var(--paint),var(--light))}
+#duel .turfBoard.turfResult+.turfCall b{background:linear-gradient(var(--paint),var(--depth));border:.09em solid white;color:white;animation:turfSplat .3s both}
+#duel .turfBoard.turfResult+.turfCall.turfColor-1 b{color:#321447;text-shadow:none}
+@keyframes turfSplat{0%{transform:scale(.62) rotate(-13deg)}54%{transform:scale(1.11) rotate(6deg)}100%{transform:scale(1)}}
+@keyframes turfWink{50%{transform:rotate(18deg) scale(.81)}}
+@media(prefers-reduced-motion:reduce){#duel .turfStage *,#duel .turfWet .turfMark:after{animation:none!important;transition:none!important}}
+@container (max-height:315px){
+ #duel .turfStack{--size:min(91cqw,63cqh);gap:2cqh;font-size:13px}
+ #duel .turfMark b{display:none}
+ #duel .turfMark .guestFace{width:95%;top:1%}
+}
+/* Active bonus tiles can still be hit even if a friendly painter got there first. */
+#duel .turfBoard .turfStar{
+ cursor:pointer;border-color:#ffcf21;z-index:1;
+ box-shadow:inset 0 0 .72em #fda924,0 var(--bevel) #e99200,0 0 1.1em #ffb624ed
+}
+#duel .turfStar:after{
+ content:"★";position:absolute;display:grid;place-items:center;inset:0;color:#ffdc25;line-height:1;
+ font-size:calc(var(--size)*.222);pointer-events:none;animation:turfSpin 1.2s infinite ease-in-out;
+ -webkit-text-stroke:.035em #fffdec;text-shadow:0 .07em #f47c05,0 .1em .07em #971655
+}
+#duel .turfStar :is(.turfMark,.turfBlank){opacity:.32}
+#duel .turfPop:before{
+ content:"";pointer-events:none;z-index:2;position:absolute;inset:0;border-radius:50%;border:.28em solid #fff99b;
+ box-shadow:0 -2.6em 0 -2em #fff8a5,2.8em 1em 0 -1.9em #ffe35d,-2.4em 1.1em 0 -2em #fff;
+ animation:turfBurst .46s ease-out both
+}
+#duel .turfBoost:before{
+ border-color:#76ffe1;border-radius:28%;
+ box-shadow:0 0 .42em .14em #1f756b,inset 0 0 .35em #defdf5
+}
+#duel .turfBoost{outline:.2em dashed #80ffde;outline-offset:-.24em}
+#duel .turfRush{border-color:#ffe560;box-shadow:0 .22em #962788,0 0 .85em #f85798}
+@keyframes turfSpin{0%,100%{transform:rotate(-9deg) scale(.91)}50%{transform:rotate(12deg) scale(1.02)}}
+@keyframes turfBurst{0%{transform:scale(.39);opacity:1}100%{transform:scale(1.25);opacity:0}}
+@container (min-aspect-ratio: 1.4/1){
+ #duel .turfStack{--size:90cqh;display:grid;grid-template:1fr 1fr/minmax(0,1fr) var(--size);column-gap:4cqh;padding:0 5cqw}
+ #duel .turfCount{align-self:end;grid-template-columns:1fr;gap:2.7cqh;width:100%;font-size:1.38em}
+ #duel .turfCount strong{grid-row:1}
+ #duel .turfBoard{grid-area:1/2/3/3}
+ #duel .turfCall{align-self:start;height:auto;margin-top:.5em}
+}
+@media(prefers-reduced-motion:reduce){
+ #duel .turfStar:after{animation:none}
+ #duel .turfPop:before{animation:none;display:none}
+}
+/* Stage the winning paint across the three columns without moving the grid. */
+@media(prefers-reduced-motion:no-preference){
+ #duel .turfResult .turfWon .turfMark{animation:turfVictory .48s ease-out both}
+ #duel .turfResult .turfWon:nth-child(3n+2) .turfMark{animation-delay:.09s}
+ #duel .turfResult .turfWon:nth-child(3n) .turfMark{animation-delay:.18s}
+ @keyframes turfVictory{
+  36%{transform:translateY(-7%) rotate(-6deg) scale(1.07);filter:brightness(1.15)}
+  70%{transform:scale(1.06,.94)}
+ }
+}

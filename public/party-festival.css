@@ -1,0 +1,44 @@
+/* Party playlists and the shared arena countdown. */
+#dialog:has(.playlists){padding:clamp(10px,2dvh,18px);max-height:95%}
+#dialog .tourLaunch{
+ width:100%;justify-content:space-between;text-align:left;isolation:isolate;overflow:hidden;
+ background:radial-gradient(ellipse at 88% 112%,#4effe8 0,#0da5fd 27%,transparent 52%),linear-gradient(115deg,#9629cd,#513ce5 63%,#1f74ec);
+ border:2px solid white;box-shadow:inset 0 4px #ffffff30,0 5px #421487,0 6px 14px #18043f70;
+ padding:5px 11px;border-radius:20px;gap:4px;margin:0 0 13px
+}
+.tourLaunch b{font-size:clamp(19px,5.6vw,25px);font-weight:1000;display:block;font-style:italic;letter-spacing:-.04em;text-shadow:0 2px #551878}
+.tourLaunch small{font-size:clamp(11px,3.4vw,14px);font-weight:800}
+.tourArt{width:42%;display:flex;align-items:center;justify-content:center}
+.tourArt .guestFace{width:42%;max-width:62px;transform:rotate(-17deg) translateY(4%);filter:drop-shadow(0 3px 1px #26055f75)}
+.tourArt .guestFace:nth-child(2){transform:scale(1.17) translateY(-3%);margin-inline:-11%;z-index:1}
+.tourArt .guestFace:last-child{transform:rotate(16deg) translateY(7%)}
+#dialog .playlists{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px 7px}
+#dialog .playlists button{grid-column:span 2;padding:7px 0;font-size:clamp(13px,3.9vw,17px)}
+#dialog .playlists button:nth-last-child(-n+2){grid-column:span 3}
+#dialog .playlists .bossesPick{background:linear-gradient(#c12d82,#80185e);border-color:#ffadd8}
+#dialog .playlists .rivalsPick{background:linear-gradient(#2777c9,#4332ad);border-color:#88dfff}
+#dialog .seg.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.library strong{display:flex;gap:6px;align-items:center;width:100%;justify-content:space-between}
+.library .playType{border-radius:8px;color:#fff5b3;background:#2c064885;white-space:nowrap;padding:4px 7px;font-size:clamp(11px,3.3vw,14px)}
+@media(max-height:785px){
+ #dialog:has(.playlists) :is(h2,p,.seg,.playlists){margin-block:5px 10px}
+ #dialog:has(.playlists) button{min-height:37px;padding-block:5px}
+ #dialog:has(.playlists) :is(p,label){font-size:14px;line-height:1.2}
+ #dialog:has(.playlists) h2{font-size:22px}
+}
+#arenaCue{pointer-events:none;position:absolute;left:50%;top:calc(var(--headerH) + 2px);transform:translateX(-50%);
+ font-size:clamp(15px,2.65dvh,30px);line-height:1.14;font-weight:1000;letter-spacing:-.025em;
+ text-align:center;padding:.16em .8em;background:linear-gradient(#fff7a8,#ffce4a);color:#370958;
+ border:2px solid #fff6c9;box-shadow:0 3px #661770,0 5px 13px #27046766;z-index:4;border-radius:2em;
+ width:max-content;max-width:96%}
+@media (max-aspect-ratio:1/1){
+ .arena.live.festival main{--claw:clamp(31px,5dvh,52px)}
+ #arenaCue{font-size:clamp(13px,min(4.25vw,2.65dvh),22px)}
+}
+/* Keep personal feedback like “Center +6” readable on small screens. */
+#labels .tag.localPlayer.miniTag{max-width:min(34vw,12em)}
+/* The aiming rail and putt button share the lower control area. */
+@media(max-aspect-ratio:1/1){
+ .arena.live.putting #skills{right:50%;transform:translateX(50%);width:min(72%,310px)}
+ .arena.live.putting #skills #ability{font-size:clamp(19px,3dvh,26px);min-height:clamp(48px,7.8dvh,82px)}
+}

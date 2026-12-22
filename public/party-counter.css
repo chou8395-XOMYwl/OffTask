@@ -1,0 +1,117 @@
+/* Mail depot. Three generous native touch zones register with the physical
+   chute openings. A flat board remains available without WebGL. */
+#tapRace.tap11.web:not(.showdown) #raceSet {
+ width:min(100cqw,146cqh,1150px);
+ height:min(99cqh,141cqw);
+ overflow:hidden;
+ border-radius:min(6.5cqw,5.5cqh);
+ background:
+  radial-gradient(ellipse at 19% 7%,#fffec598,transparent 22%),
+  radial-gradient(ellipse at 81% 7%,#fffec578,transparent 22%),
+  repeating-linear-gradient(90deg,#29979718 0 14%,#104e630f 14% 16%) center top / 43% 100%,
+  linear-gradient(#158b9f,#7cddd5 51%,#f2e3be 61%,#2c8ba0 67%,#105476);
+ box-shadow:inset 0 0 1.4em #00466457,0 6px 0 #103561,0 13px 24px #1a154c73
+}
+#tapRace.tap11.web:not(.showdown) #raceSet:before {
+ content:''; position:absolute; inset:0 0 84%;
+ background:
+  radial-gradient(ellipse 7% 24% at 19% 19%,#fff9b1 0 71%,#ffb741 78% 94%,transparent 99%),
+  radial-gradient(ellipse 7% 24% at 81% 19%,#fff9b1 0 71%,#ffb741 78% 94%,transparent 99%);
+ filter:drop-shadow(0 .75cqh 1.7cqh #fff8a6)
+}
+#tapRace.tap11.web #raceSet #raceBoard {
+ height:min(34%,39cqw);bottom:2%;grid-template-rows:1fr;z-index:3;
+ grid-template-columns:repeat(3,minmax(0,1fr))
+}
+#tapRace.tap11.web #raceBoard #parcel{display:none}
+#tapRace.tap11.web:not(.parcelHunt) #raceBoard button[data-tap] {
+ margin:0;border:0;background:transparent;color:transparent;
+ text-shadow:none;box-shadow:none;filter:none;transform:none;overflow:visible
+}
+#tapRace.tap11.web #raceBoard button[data-tap]:focus-visible {outline:4px solid #fff24a}
+#tapRace.tap11.web #raceBoard button[data-tap].hit:after,
+#tapRace.tap11.web #raceBoard button[data-tap].bad:after {
+ top:-20%;left:0;width:100%;margin:0;
+ font-size:min(8cqw,8cqh);text-shadow:0 .066em #3f185c,.055em 0 #3f185c,-.055em 0 #3f185c
+}
+#tapRace.tap11.web #raceBoard.bonusParcel:before{
+ content:'×2'; position:absolute;right:3%;bottom:141%;transform:rotate(8deg);
+ background:linear-gradient(#fff9aa,#ffbc03);padding:.05em .4em;border-radius:100px;
+ color:#461b60;font-size:min(6.8cqw,6cqh);font-weight:1000;border:2px solid white;box-shadow:0 .12em #c75011
+}
+/* Gates use native numerals over physical panels. The hit areas cover all
+   of each gate and remain stable while the door receives the hit. */
+#tapRace.tap14.web #raceSet #raceBoard{
+ z-index:3;background:none;border:0;box-shadow:none;grid-template-rows:repeat(3,minmax(0,1fr))
+}
+#tapRace.tap14.web #raceBoard button[data-tap]{
+ margin:0;box-shadow:none;border:none;background:none;
+ font-size:min(12.6cqw,11cqh);line-height:1;letter-spacing:-.03em;
+ text-shadow:0 .075em #123072;transform:none
+}
+#tapRace.tap14.web #raceBoard button.nudge{text-shadow:none}
+#tapRace.tap14.web #raceBoard button.checked{color:#89afd9}
+#tapRace.tap14.web #raceBoard button.checked:after{right:17%;bottom:14%;font-size:min(4cqw,4cqh)}
+#tapRace.tap14.web #raceBoard button.hit:after,
+#tapRace.tap14.web #raceBoard button.bad:after{top:6%;left:82%;font-size:min(7cqw,7cqh)}
+/* Leave space between the floes so a sideways wiggle is always distinct. */
+#tapRace.tap21.web #raceBoard{
+ background:radial-gradient(ellipse 6% 1.4% at 22% 20%,#b9ffff7d 80%,transparent) 0 0/44% 44%,
+  linear-gradient(#aef5ff,#47caea 39%,#007ab8);
+ box-shadow:inset 0 2px 6px #fff9,0 .72cqh #1e548c,0 1.55cqh #002e7061;
+ border-radius:6%
+}
+#tapRace.tap21.web #raceBoard button:before{background:none}
+#tapRace.tap21.web #raceBoard .encore:after{z-index:4;top:0;right:3%}
+/* The 3D scene draws the jumping surface and the bridge itself. */
+#tapRace.tap26.web .course .jumpZone,
+#tapRace.tap15.web .course:before,
+#tapRace.tap15.web .course:after{display:none}
+#tapRace:is(.tap15,.tap26).web #raceBoard {
+ border:0;border-radius:min(6cqw,5cqh);box-shadow:0 .85cqh #19074b,0 1.7cqh 4cqh #10105355;
+ background:linear-gradient(#1c437b 65%,#224685 68%,#142550)
+}
+#tapRace.tap26.web .course:before{height:25%;background:linear-gradient(#bb3755,#861d5b)}
+#tapRace:is(.tap15,.tap26).web #raceBoard button[data-tap]{
+ font-size:min(9cqw,8.7cqh);height:72%;border-radius:min(6cqw,6cqh)
+}
+#tapRace.tap15.web.crewPlay #raceBoard button[data-tap]{font-size:min(8cqw,7cqh)}
+#tapRace.tap15.web #paceBoat span{top:38%;font-size:clamp(11px,min(3.8cqw,3.8cqh),18px)}
+/* The public contests keep their stable TV nameplates over each station.
+   Background bands are quieter than the teams and their tools. */
+#tapRace:is(.tap11,.tap15) #rivalField.crewStage{
+ background:linear-gradient(90deg,#803461aa 0 40%,#10245399 42% 58%,#12478baa 60%),
+ linear-gradient(#669dc8,#163266);
+ border-radius:min(4cqh,3cqw);box-shadow:inset 0 3px #fff5,0 5px #15073db3
+}
+#tapRace:is(.tap11,.tap15) #rivalField.crewStage:before{background:linear-gradient(#ffffff14,transparent 40%)}
+#tapRace.tap11 .crewStage .act:before{display:none}
+#tapRace.tap11 .mailRun{
+ background:repeating-linear-gradient(0deg,#398698 0 6%,#175369 6% 7.5%,#78adbd 7.5% 8%);
+ box-shadow:inset 0 0 3cqw #064461;border-inline:.64cqw solid #87d4d6
+}
+#tapRace.tap11 .mailRun b{font-size:min(5.5cqw,11cqh);padding:.55em .38em}
+#tapRace.tap11 .mailRun div{width:90%;left:5%;transform:none;height:5%}
+#tapRace.tap11 .mailRun div:last-child{transform:rotate(180deg)}
+#tapRace.tap15 .stiltRace {
+ background:radial-gradient(ellipse 6% 1.5% at 16% 20%,#e0ffff6b 80%,transparent) 0 0/47% 28%,
+ linear-gradient(#2398cc,#52dbda,#267cb3);box-shadow:0 0 0 .28cqw #f6ffff9e
+}
+#tapRace.tap15 .stiltRace b{
+ background:repeating-linear-gradient(90deg,#ffba57 0 1.28cqw,#c56d2e 1.28cqw 1.5cqw);
+ box-shadow:inset 0 .85cqh 0 #fff5a6aa,0 .9cqh #7e4239,0 1.6cqh 1.3cqh #07355691
+}
+
+/* A gold run lights only the crew that actually landed the swing. */
+#tapRace.tap15.flat :is(.stiltRace b,#raceBoard .course #pace).bonusWood{
+ background:repeating-linear-gradient(90deg,#fff38a 0 1.28cqw,#f4a818 1.28cqw 1.5cqw);
+ box-shadow:0 0 2cqh #fff688,0 .76cqh #a55719
+}
+@media(prefers-reduced-motion:no-preference){
+ #tapRace.tap15.flat .bonusWood{animation:buildCascade .54s ease-out}
+}
+@keyframes buildCascade{
+ 0%{transform:translateY(-1.4cqh)}
+ 47%{transform:translateY(.7cqh)}
+ 70%{transform:translateY(-.3cqh)}
+}

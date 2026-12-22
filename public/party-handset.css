@@ -1,0 +1,191 @@
+/* The arena keeps its inputs when a second screen is connected. With a
+   positional stick, the whole lower half of the phone becomes the controller. */
+body.handset #world{opacity:0}
+body.handset #guide,body.handset #photo,body.handset #labels{visibility:hidden}
+body.handset #controlSeat{
+ position:absolute;inset:25% 3% auto;z-index:2;pointer-events:none;
+ display:flex;align-items:center;flex-direction:column;gap:clamp(5px,1.2dvh,14px);
+ font-size:clamp(16px,2.5dvh,32px);font-weight:950;text-align:center
+}
+.lookUp{display:flex;align-items:center;gap:.55em;color:white;font-weight:900;line-height:1.15;
+ text-shadow:0 2px 0 #381452,0 0 7px #381452;font-size:.91em}
+.lookUp svg{filter:drop-shadow(0 2px 1px #381452);width:1.3em;height:1.05em}
+.padPlayer{
+ display:flex;align-items:center;text-align:left;justify-content:center;padding:.42em .85em .42em .42em;gap:.62em;
+ min-width:min(75vw,16em);max-width:98%;border-radius:1.5em;border:2px solid #fffb;
+ background:linear-gradient(160deg,#4e1f83f5,#201044fa);box-shadow:inset 0 3px 0 #ffffff24,0 .26em #301641,0 .6em 1.5em #24094940
+}
+#controlSeat .padPlayer i.guestFace{
+ display:block;background-size:500% 400%;background-image:var(--faces);background-color:#fff3;
+ border-radius:50%;margin:0;width:clamp(50px,10dvh,120px);height:clamp(50px,10dvh,120px);
+ box-shadow:inset 0 0 0 2px #ffffff6b;flex-shrink:0;line-height:clamp(50px,10dvh,120px);text-align:center
+}
+.padPlayer div{min-width:0;flex:1;line-height:1.14}
+.padPlayer small{color:#8dfffa;font-size:.81em}
+.padPlayer strong{display:block;color:white;font-size:1.25em;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.padPlayer b{color:#ffe463;font-weight:1000;white-space:nowrap}
+body.handset.arena.live[data-game] main #hint{
+ top:46%;bottom:auto;left:50%;max-width:91%;font-size:clamp(15px,min(5.2vw,2.8dvh),32px);
+ text-align:center;line-height:1.08;min-height:1.5em;transform:translateX(-50%);
+ text-wrap:balance;padding:.49em .85em;pointer-events:none
+}
+body.handset.live.arena main #pad{
+ left:4%;bottom:13.5%;width:min(43vw,28dvh);transform:none;touch-action:none;
+ border:3px solid #ffffffbb;background:radial-gradient(#26134eb3 12%,#1b0a42db 55%,#522378cd 74%);
+ box-shadow:inset 0 .55em .75em #1c03284f,0 .42em #200c43,0 .5em 1.4em #18102b61
+}
+body.handset #pad:before,body.handset #pad:after{content:"";position:absolute;inset:4%;background:#ffffff78;
+ clip-path:polygon(42% 8%,50% 1%,58% 8%,42% 8%,42% 92%,58% 92%,50% 99%,42% 92%)}
+body.handset #pad:after{transform:rotate(90deg)}
+body.handset #pad span{z-index:1;position:relative;background:radial-gradient(circle at 37% 22%,white,#8bfaff 12%,#34bffb 39%,#086dd6 81%);border:3px solid #bbfdff;box-shadow:0 6px 0 #1a489e,0 12px 14px #130c38aa}
+body.handset.arena.live main #skills:not(.choices){
+ right:4%;bottom:13.5%;width:43%;height:min(43vw,28dvh);align-items:center;justify-content:center;
+ display:flex;transform:none
+}
+body.handset.arena.live main #skills #ability{
+ min-width:0;flex:none;width:min(43vw,26dvh);height:min(43vw,26dvh);min-height:0;border-radius:50%;border:4px solid #fff7c1;
+ font-size:clamp(18px,min(6.35vw,4.8dvh),42px);font-weight:1000;line-height:1.08;
+ padding:.26em;overflow-wrap:anywhere;text-wrap:balance;box-shadow:inset 0 .22em #fff7,0 .29em #be520d,0 .54em 1em #1e093666
+}
+body.handset.arena.live #skills.choices{left:50%;right:auto;transform:translateX(-50%);justify-content:space-between;bottom:14%;height:22%;width:min(92%,780px)}
+body.handset.arena.live #skills.choices button{flex:1;flex-direction:column;justify-content:center;gap:.3em;font-size:clamp(20px,min(6.5vw,4.2dvh),40px)}
+body.handset.arena.live #skills.choices .partner{top:-1.5em;bottom:auto;left:50%;transform:translateX(-50%);max-width:96%}
+body.arena.live #bar:has(#viewSwitch:not([hidden])),body.tapping #bar:has(#viewSwitch:not([hidden])),body.dueling #bar:has(#viewSwitch:not([hidden])){
+ display:flex;flex-flow:row nowrap;gap:6px;align-items:center;justify-content:center;max-width:99%
+}
+body #bar:has(#viewSwitch:not([hidden])) button{font-size:clamp(13px,2dvh,20px);padding:.54em .87em;min-width:0;white-space:nowrap}
+body #bar #viewSwitch{order:-1;background:linear-gradient(#1bacc7,#1553a6);border:2px solid #9dfbf7;box-shadow:0 4px #1e185d}
+body.arena.handset #bar{bottom:2.6%}
+body.arena.handset #board.clawBoard,body.arena.handset #arenaCue{top:17%;bottom:auto}
+@media(min-aspect-ratio:1/1){
+ body.handset #controlSeat{inset:27% 0 auto}
+ body.handset.arena.live[data-game] main #hint{top:54%;max-width:48%}
+ body.handset.arena.live main #pad{width:min(25vw,44dvh);bottom:21%}
+ body.handset.arena.live main #skills:not(.choices){bottom:21%;width:min(25vw,44dvh);height:min(25vw,44dvh)}
+ body.handset.arena.live main #skills #ability{width:min(24vw,42dvh);height:min(24vw,42dvh)}
+ body.handset .padPlayer{max-width:42vw;min-width:0}
+ body.handset:has(.choices) #controlSeat{top:21%}
+ body.handset.arena.live[data-game]:has(.choices) main #hint{top:45%;max-width:86%}
+ body.handset.arena.live #skills.choices{height:17.5%;bottom:14%}
+}
+@media(max-height:530px) and (min-aspect-ratio:1/1){
+ body.handset #controlSeat{top:29%}
+ body.handset .lookUp{display:none}
+ body.handset .padPlayer{font-size:13px}
+ body.handset.arena.live #skills.choices button{flex-direction:row;font-size:18px}
+ body.handset:has(.choices) #controlSeat{display:none}
+ body.handset.arena.live[data-game]:has(.choices) main #hint{top:34%}
+ body.handset.arena.live #skills.choices{bottom:17%;width:75%;height:21%}
+ body.handset.arena.live #skills.choices .partner{top:-1.45em}
+ body.handset #bar button{min-height:30px}
+}
+@media(max-height:645px) and (max-aspect-ratio:1/1){
+ body.handset #controlSeat{top:28%;font-size:15px}
+ body.handset .lookUp{font-size:13px}
+ body.arena.handset #board.clawBoard,body.arena.handset #arenaCue{top:20%;font-size:13px}
+ body.handset.arena.live[data-game] main #hint{font-size:14px;top:47%}
+ body.handset.arena.live #bar button{min-height:31px}
+}
+
+/* The three ticks sit at the same normalized x coordinates as the real
+   targets. Give the aiming thumb and the Putt button separate hit areas. */
+body.arena.live.putting:not(.display) main #skills{
+ width:min(93vw,650px);right:50%;transform:translateX(50%);
+ display:flex;flex-flow:row nowrap;align-items:stretch;gap:clamp(10px,2vw,24px);
+ bottom:11%;height:clamp(52px,9dvh,86px)
+}
+body.arena.live.putting:not(.display) #skills #ability{
+ flex:0 0 30%;min-height:0;min-width:0;font-size:clamp(18px,3.4dvh,32px);padding:.25em;line-height:1.1
+}
+#aimRail{
+ display:flex;flex:1;min-width:0;position:relative;align-items:center;justify-content:center;
+ border-radius:18px;border:2px solid #a2fffd;background:linear-gradient(180deg,#2d216f,#170e3c);
+ box-shadow:0 4px #1b0c36;color:#c4ffff;font-size:clamp(13px,2dvh,21px);
+ font-weight:900;touch-action:none
+}
+#aimRail span{position:absolute;top:6%;pointer-events:none}
+#puttAim{margin:0;padding:0 0 0;appearance:none;-webkit-appearance:none;touch-action:none;cursor:ew-resize;box-sizing:border-box;
+ position:absolute;inset:0;min-height:0;width:100%;height:100%;background:none;border:none;box-shadow:none;outline-offset:3px}
+#aimRail:before{content:"";position:absolute;inset:65% 14px auto;height:7px;transform:translateY(-50%);border-radius:10px;
+ background:linear-gradient(90deg,#806aaf 2%,#b7fff7 2% 21%,#806aaf 21% 41%,#b7fff7 41% 59%,#806aaf 59% 79%,#b7fff7 79% 98%,#806aaf 98%)}
+#puttAim::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;margin-top:clamp(13px,2.6dvh,25px);width:28px;height:28px;border:3px solid white;border-radius:50%;background:#33dcf7;box-shadow:0 3px #1164a2}
+body.arena.putting #world{cursor:grab}
+body.arena.putting #world:active{cursor:grabbing}
+#puttAim:active::-webkit-slider-thumb{background:#ffbd08;box-shadow:0 3px #ac4b1a}
+#puttAim::-moz-range-thumb{width:24px;height:24px;transform:translateY(30%);border:2px solid white;border-radius:50%;background:#33dcf7}
+#puttAim::-moz-range-track{background:transparent;border:0}
+@media(min-aspect-ratio:1/1){
+ /* Reserve separate columns for Voice, the aim rail and the footer.
+    Keep the rail centered in the safe area even when the footer wraps. */
+ body.arena.live.putting:not(.display) main #skills{bottom:2%;height:clamp(44px,8dvh,82px);width:min(49%,560px)}
+ body.arena.live.putting:not(.display) main:has(#skills) #bar{
+  left:auto;right:1%;bottom:2%;transform:none;width:23%;padding:0;flex-wrap:wrap;gap:7px
+ }
+ body.arena.live.putting:not(.display) main #bar:has(#warmTimer):not(:has(#sprintBoost)){flex-wrap:wrap}
+ body.arena.live.putting:not(.display) main #hint{bottom:max(12%,56px);max-width:49%}
+}
+@media(min-aspect-ratio:1/1) and (max-height:530px){
+ body.arena.live.putting:not(.display) main #hint{font-size:12px;bottom:max(14%,56px);padding:4px 10px}
+ body.arena.live.putting.trying #trialTime::before{content:none}
+ body.arena.live.putting:not(.display) main #bar button{padding:6px;font-size:12px}
+ #aimRail span{font-size:11px}
+ #puttAim::-webkit-slider-thumb{width:24px;height:24px}
+}
+
+/* Keep seat, team and score anchored when a role changes mid-round.
+   The rank in the top bar can change. The P number never does. */
+#controlSeat .compactSeat{display:none}
+#controlSeat #myRole{
+ display:block;color:#a5fffa;font-weight:1000;line-height:1.22;
+ text-overflow:ellipsis;white-space:nowrap;overflow:hidden
+}
+#controlSeat #myCounter{font-variant-numeric:tabular-nums}
+#controlSeat #myAssignment{
+ display:block;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+@media(orientation:landscape) and (max-height:530px){
+ body.arena.live.handset #controlSeat{
+  top:32%;max-width:42%;margin:auto;gap:3px
+ }
+ body.arena.live.handset #controlSeat .padPlayer{
+  font-size:clamp(12px,3.5dvh,16px);padding:.22em .56em;gap:.4em;
+  min-width:min(36vw,15em);box-shadow:inset 0 1px #ffffff52,0 3px #201044
+ }
+ body.arena.live.handset #controlSeat .padPlayer i.guestFace{width:9dvh;height:9dvh;line-height:9dvh}
+ body.arena.live.handset #controlSeat .padPlayer strong{font-size:1em}
+ body.arena.live.handset #controlSeat #myAssignment{font-size:clamp(12px,3.6dvh,16px)}
+ body.handset.arena.live[data-game] main #hint{
+  top:56%;max-width:43%;font-size:clamp(13px,3.9dvh,17px);padding:.34em .58em
+ }
+ body.arena.live.handset:has(#skills.choices) main #controlSeat{
+  top:46%;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:.45em;max-width:80%
+ }
+ body.arena.live.handset:has(#skills.choices) #controlSeat .compactSeat{
+  display:block;flex:none;padding:.11em .5em;border-radius:1em;font-weight:1000;
+  background:#ffeb69;color:#22103f;line-height:1.1;font-size:clamp(13px,3.9dvh,18px)
+ }
+ body.arena.live.handset:has(#skills.choices) #controlSeat .padPlayer{display:none}
+ body.handset.arena.live[data-game]:has(#skills.choices) main #hint{
+  top:32%;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+ }
+ body.arena.live.handset:has(#skills.choices .partner) main #controlSeat{
+  justify-content:flex-start;top:54%;max-width:91%
+ }
+ body.arena.live.handset #skills.choices .partner{max-width:83%}
+}
+
+/* Match the corner header on the television after each change of rival. */
+body.handset[data-game="46"] #controlSeat #myAssignment:is(.redCorner,.blueCorner){
+ padding:.27em .68em;border-radius:1.5em;border:2px solid #fff;color:#170d39;text-shadow:none;font-weight:950
+}
+body.handset[data-game="46"] #controlSeat #myAssignment.redCorner{background:#ff86a6}
+body.handset[data-game="46"] #controlSeat #myAssignment.blueCorner{background:#65ebff}
+
+#bellRoute[data-mark]::before {
+ content:attr(data-mark);
+ color:var(--bell-tone);
+ padding-right:.32em;
+ text-shadow:0 2px 0 #29124c;
+}
+body.handset[data-game="50"] #controlSeat #myAssignment.crewNext{background:#73f4fc;color:#201849;text-shadow:none}
+body.handset[data-game="50"] #controlSeat #myAssignment.crewTap{background:#58ffae;color:#201849;text-shadow:none}
