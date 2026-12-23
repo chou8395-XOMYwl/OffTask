@@ -748,7 +748,7 @@ function sync(r,roundTrip=0,teleport=false){
  }
  // A shared rank always comes from a room snapshot, never unconfirmed local taps.
  if(!C.plaza(r)&&!['intro','done','break','run','race'].includes(r.phase))
-  showLeaders(r,r.world?C.points(r.world):null);
+  showLeaders(r,r.world?displayPoints(r.world):null);
  if(r.phase==='team'&&r.game===12&&$('crewMeter')){
   const self=r.people[r.me],mates=r.people.filter(p=>!p.left&&(!self||p.crew===self.crew));
   const waiting=mates.filter(p=>p!==self&&!p.ready);
@@ -841,6 +841,9 @@ function sideBoard(s){
   const label=(!i&&C.teams.bosses.includes(s.game)&&s.me<0)?s.people[s.lead].name:name;
   return '<div class="teamScore side'+i+(mine?' mine':'')+'"><span>'+(champion?'★ ':'')+(mine?'You · ':'')+esc(label)+'</span><strong>'+Number(scores[i].toFixed(2))+'</strong></div>'
  }).join('')
+}
+function displayPoints(w){
+ return w.g===53?C.festival.games[53].displayPoints(w):C.points(w)
 }
 function showLeaders(s,points){
  if(s.sidesBySeat&&!s.quick){
@@ -1175,7 +1178,7 @@ function inkGallery(s){
 }
 function arenaHUD(w,s,ms,text){
  const def=C.festival.games[w.g],me=s.me;
- const message=def.banner?.(w)||'';
+ const message=(w.g===53?def.banner?.(w,me):def.banner?.(w))||'';
  if(w.g===53&&me<0&&def.inRange(w,0)&&arenaTick!==w.play.turn){
   arenaTick=w.play.turn;chime([784,988],.025)
  }
@@ -2247,23 +2250,56 @@ document.addEventListener('click',async e=>{
 });
 function analogSpotlight(g){return g===52||g>=54&&g<=58||g===60}
 function resetStick(){
- if(stick?.floating){
+ if(stick?.floating&&stick.bounds){
   pad.removeAttribute('data-floating');
   pad.style.translate=pad.style.scale=''
  }
  stick=null
 }
-function moveSpotlightStick(e){
- const s=stick,dx=e.clientX-s.x,dy=s.rail?0:e.clientY-s.y;
- const d=Math.hypot(dx,dy);
- // Keep the origin within a short thumb roll after a long swipe. When
- // starting on the printed pad, preserve its resting center inside the rim.
- if(d>s.r&&(s.floating||d>s.rim)){
-  s.x=e.clientX-dx*s.r/d;
-  if(!s.rail)s.y=e.clientY-dy*s.r/d;
-  s.floating=true
+function startStick(e){
+ if((e.button!=null&&e.button!==0)||dialog.open||practiceOver())return;
+ // A new primary touch means the last finger is up. Recover if a browser
+ // dropped its release while moving between the game and another app.
+ if(stick){
+  if(!e.isPrimary||e.pointerType!=='touch'||stick.type!=='touch'||world.hasPointerCapture?.(stick.id))return;
+  resetStick()
  }
- if(s.floating){
+ e.preventDefault?.();
+ const rect=pad.getBoundingClientRect(),bounds=world.parentElement?.getBoundingClientRect();
+ const homeX=(rect.left??rect.x)+rect.width/2,homeY=(rect.top??rect.y)+rect.height/2;
+ const rail=state.world.g===56,dx=e.clientX-homeX,dy=e.clientY-homeY;
+ const rim=rect.width/2,r=Math.max(21,Math.min(24,rect.width*.19));
+ // Grabbing the middle of the knob starts at the thumb, even slightly
+ // off centre. The surrounding ring and rail arrows are instant directions.
+ const grip=e.target===bpad&&Math.hypot(dx,rail?0:dy)<=Math.min(24,rim*.5);
+ const onPad=pad.contains(e.target)||(rail?Math.abs(dx)<=rim+10&&Math.abs(dy)<=rect.height/2+10:Math.hypot(dx,dy)<=rim+10);
+ const scale=Math.min(1,(rail?116:88)/Math.max(1,rect.width));
+ // A finger landing against a screen edge must still have room to steer
+ // outward. Never let its floating origin get closer than one throw.
+ const edgeX=bounds?Math.max(bounds.left+r,Math.min(bounds.right-r,e.clientX)):e.clientX;
+ stick={id:e.pointerId,type:e.pointerType,rail,grip,homeX,homeY,r,rim,
+  x:onPad&&!grip?homeX:edgeX,y:onPad&&!grip?homeY:e.clientY,
+  floating:!onPad,bounds,scale,halfW:rect.width*scale/2,halfH:rect.height*scale/2};
+ // Some mobile browsers can lose cross-element capture from pad to
+ // world. The window listeners below keep tracking only this pointer.
+ try{world.setPointerCapture(e.pointerId)}catch{}
+ moveStick(e)
+}
+function moveStick(e){
+ const s=stick,home=Math.hypot(e.clientX-s.homeX,s.rail?0:e.clientY-s.homeY);
+ if(home>s.rim+10)s.floating=true;
+ // Cap the input offset independently of the visible pad size. On a
+ // large TV controller a 75px push used to take 75px just to stop.
+ if(!s.floating&&!s.grip&&home<=3){s.x=s.homeX;s.y=s.homeY}
+ let dx=e.clientX-s.x,dy=s.rail?0:e.clientY-s.y;
+ if(Math.abs(dx)>2&&Math.abs(dy)<=2+Math.abs(dx)*.1)dy=0;
+ else if(Math.abs(dy)>2&&Math.abs(dx)<=2+Math.abs(dy)*.1)dx=0;
+ const d=Math.hypot(dx,dy);
+ if(d>s.r){
+  s.x=e.clientX-dx*s.r/d;
+  if(!s.rail)s.y=e.clientY-dy*s.r/d
+ }
+ if(s.floating&&s.bounds){
   const {homeX,homeY,scale,bounds,halfW,halfH}=s;
   const cx=Math.max(bounds.left+halfW,Math.min(bounds.right-halfW,s.x));
   const cy=Math.max(bounds.top+halfH,Math.min(bounds.bottom-halfH,s.y));
@@ -2273,8 +2309,7 @@ function moveSpotlightStick(e){
   }
   pad.style.translate=(cx-homeX)+'px '+(cy-homeY)+'px'
  }
- // Two CSS pixels absorb fingertip wobble. Travel beyond that starts
- // immediately, with a continuous ramp instead of eight fixed headings.
+ // Keep a quiet centre without discarding short sideways strokes.
  const speed=d<=2?0:Math.min(1,(d-2)/(s.r-2))/d;
  setAxis(dx*speed,dy*speed)
 }
@@ -2342,6 +2377,14 @@ world.onpointerdown=e=>{
  }
  const i=state.me;if(i<0||state.draw&&now()>=state.draw.at)return;
  if(state.world){
+  if(state.world.g===53||state.world.g===59){
+   // Tapping the visible spring or a painted platform is equivalent to
+   // its button. Keep the controller-only phone and TV spectator inert.
+   if(e.button!==0||!extra?.field||handset?.big||dialog.open||practiceOver())return;
+   const {left,top}=world.getBoundingClientRect();
+   if(extra.field(e.clientX-left,e.clientY-top,scene.project))e.preventDefault();
+   return
+  }
   if(state.world.g===38){
    if(e.button!==0||localMoves.aimFinger!=null)return;
    e.preventDefault();
@@ -2349,19 +2392,8 @@ world.onpointerdown=e=>{
    localMoves.aimFinger={id:e.pointerId,left,drag:C.putt.drag(scene.project,state.world.b[i],puttTarget(),e.clientX-left,e.clientY-top)};
    world.setPointerCapture(e.pointerId);aimOnGreen(e);return
   }
-  if([41,43,44,46,47,48,53,59,61].includes(state.world.g))return;
-  if(stick)return;
-  const r=pad.getBoundingClientRect(),onPad=pad.contains(e.target);
-  if(analogSpotlight(state.world.g)){
-   if(e.button!==0||dialog.open||practiceOver())return;
-   e.preventDefault();
-   const homeX=r.left+r.width/2,homeY=r.top+r.height/2,rail=state.world.g===56;
-   const scale=Math.min(1,(rail?116:88)/Math.max(1,r.width));
-   stick={id:e.pointerId,rail,homeX,homeY,x:onPad?homeX:e.clientX,y:onPad?homeY:e.clientY,
-    r:Math.max(23,Math.min(30,.225*r.width)),rim:r.width*.5,floating:!onPad,
-    bounds:world.parentElement.getBoundingClientRect(),scale,halfW:r.width*scale/2,halfH:r.height*scale/2}
-  }else stick={id:e.pointerId,x:onPad?r.x+r.width*.5:e.clientX,y:onPad?r.y+r.height*.5:e.clientY,r:onPad?r.width*.4:54};
-  world.setPointerCapture(e.pointerId);world.onpointermove(e);return
+  if([25,41,43,44,46,47,48,61].includes(state.world.g))return;
+  return startStick(e)
  }
  if(state.phase!=='aim'||state.people[i].ready||state.start[i].out||command||locked||drag)return;
  world.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,id:e.pointerId,value:[0,0]};
@@ -2370,14 +2402,15 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])pad.
 // The low-power arena can end above the controls. Let the empty space
 // between them accept a drag without stealing Help, Voice or action taps.
 world.parentElement?.addEventListener('pointerdown',e=>{
- if(e.target===world.parentElement&&analogSpotlight(state?.world?.g))world.onpointerdown(e)
+ if(e.target===world.parentElement&&state?.world&&!pad.hidden)world.onpointerdown(e)
+});
+for(const type of ['pointermove','pointerup','pointercancel'])addEventListener(type,e=>{
+ if(stick?.id===e.pointerId&&e.target!==world&&!world.contains?.(e.target)&&!pad.contains(e.target))
+  world['on'+type](e)
 });
 world.onpointermove=e=>{
  if(localMoves.aimFinger?.id===e.pointerId){aimOnGreen(e);return}
- if(stick?.id===e.pointerId){
-  if(stick.rim)moveSpotlightStick(e);
-  else setAxis((e.clientX-stick.x)/stick.r,(e.clientY-stick.y)/stick.r)
- }
+ if(stick?.id===e.pointerId)moveStick(e);
  if(drag?.id===e.pointerId){
   const near=nearTouch(e);
   if(!near)drag.moved=true;
@@ -2981,7 +3014,7 @@ function render(t){
    }
   }
   if(w.g===3)w.sweep=C.pizzaAngle(w.t+Math.max(0,Math.min(.45,(ms-w.at)*.001)));
-  d={b,f:[],edge:5,points:C.points(w)}
+  d={b,f:[],edge:5,points:displayPoints(w)}
  }
  if(w&&w.g>=46)extra?.frame(w,s);
  const people=s?s.people:cast;

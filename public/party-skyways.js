@@ -150,20 +150,22 @@
   return .36+(still()?0:.043*sin(6*t+p.x)+.17*sin(PI*unit((t-p.pulse)/.46)))
  }
  // Rocket Orchard is a vertical race. Each player rides a spring-mounted
- // fruit rocket. Time the landing using the shared bell, not packet order.
+ // fruit rocket. Launch on the press and judge everyone on the same bell.
  const garden=30,goal=60,finish=10000,fruit=[0xff355a,0xff961d,0xa859eb,0xff588e];
  const fruitResult=n=>(n>=finish?((garden*1000+finish-Math.floor(n))/1000).toFixed(2)+'s':Math.floor(n)+'m')+mark(n);
  const ms=t=>round(1000*t);
  const gapX=n=>min(2.36,9.12/n),lane=(n,i)=>(i-(n-1)*.5)*gapX(n);
  const size=n=>min(.61,.372*gapX(n));
  function cycle(a,start){
-  // A few short double hops break up the beat. All seats get the same
-  // time to respond. Never cut a final cue off before its settlement.
+  // Leave enough time between the last legal touch of this beat and the
+  // first legal touch of the next for the player to land on the new pad.
   const turn=++a.turn;
+  a.round=turn; // Bound the worker's out-of-order button history to one beat.
   a.start=start;
-  a.beat=start+(turn===1?1750:max(1000,1580-turn*24)+50*(Math.floor(rand(a.seed+turn*5)*5)-2));
-  a.open=a.beat-(turn<5?415:turn<11?365:315);
-  a.close=a.beat+130;
+  // Even on the slowest sequence, twenty normal gold launches can win.
+  a.beat=start+(turn===1?1750:max(1375,1580-turn*24)+50*(Math.floor(rand(a.seed+turn*5)*4)-2));
+  a.open=a.beat-(turn<5?470:turn<11?420:380);
+  a.close=a.beat+190;
   // Keep the on-screen beat crisp, but honor a thumb landing just
   // outside the light. Reserve the same travel allowance for everyone.
   a.settle=a.close+60+250;
@@ -178,24 +180,25 @@
    vx:0,vz:0,height:0,from:0,lift:-10,pressTurn:0,amount:0,gain:0,finishMs:null})
  }
  function valid(a,t){return a.active&&t>=a.open&&t<=a.close}
+ const bullseye=(a,t)=>abs(t-a.beat)<=120;
  function timing(w){
   const a=w.play,t=ms(clock(w)),start=a.start+(a.turn===1?0:440);
-  return {progress:t>a.close?0:unit((t-start)/max(1,a.open-start)),perfect:valid(a,t)&&abs(t-a.beat)<=90}
+  return {progress:t>a.close?0:unit((t-start)/max(1,a.open-start)),perfect:valid(a,t)&&bullseye(a,t)}
  }
  function bounce(w,p,i,pressed=ms(w.t)){
   const a=w.play;
   p.wait=0;p.dx=0;p.dz=1;
-  if(p.finishMs!=null||!a.active||p.pressTurn===a.turn||pressed<=a.start+130||pressed>a.close+60)return;
+  if(p.finishMs!=null||!a.active||p.pressTurn===a.turn||pressed<a.start)return;
   // An early reach doesn't consume the jump. Once a tap scores, a
   // second tap cannot upgrade it to a perfect landing.
-  if(pressed<a.open-85){
+  if(pressed<a.open-85||pressed>a.close+60){
    p.earlyAt=pressed;
-   say(w,p,'Tap on gold',.22);
+   say(w,p,pressed>a.close?'Next gold':'Wait for gold',.22);
    return
   }
-  p.pressTurn=a.turn;
+  p.pressTurn=a.turn;p.launchMs=pressed;
   const error=abs(pressed-a.beat);
-  p.amount=error<=90?5:3;
+  p.amount=bullseye(a,pressed)?5:3;
   p.samples++;p.precision+=max(0,1-error/415)
  }
  function orchard(w){
@@ -209,7 +212,10 @@
    if(p.left||p.finishMs!=null)continue;
    p.gain=p.pressTurn===a.turn?p.amount:0;
    if(!p.gain)continue;
-   p.lift=w.t;p.from=p.height;p.height=min(goal,p.height+p.gain);p.score=p.height;
+   // A v189 room can have a tap queued before launchMs was recorded.
+   // Keep that tap and sample the very same arc across a delayed snapshot.
+   p.lift=(p.launchMs??a.beat)/1000;
+   p.from=p.height;p.height=min(goal,p.height+p.gain);p.score=p.height;
    if(p.height>=goal){
     p.finishMs=a.beat;p.score=finish+garden*1000-a.beat;
     a.first??=p.finishMs;
@@ -226,46 +232,57 @@
   if(p.finishMs!=null||p.pressTurn===a.turn||!a.active)return;
   const key=a.seed+397*i+a.turn*37;
   if(rand(key)<.087)return;
-  if(ms(w.t)>=a.beat-65+round((rand(key+3)-.5)*(560-i%3*50)))return [0,0,true]
+  if(ms(w.t)>=a.beat-145+round((rand(key+3)-.5)*(560-i%3*50)))return [0,0,true]
  }
+ // The renderer can replay an unacknowledged local tap. Read the same
+ // start time before and after the room commits the result. Never mutate
+ // a score, actor or shared progress counter when drawing a frame.
+ const launched=(w,p)=>p.pressTurn===w.play.turn&&p.amount>0;
+ const meters=(w,p)=>launched(w,p)?min(goal,p.height+p.amount):p.height;
+ const ageOf=(w,p)=>clock(w)-(launched(w,p)?(p.launchMs??w.play.beat)/1000:p.lift);
+ const gainOf=(w,p)=>launched(w,p)?p.amount:p.gain;
+ const awardText=p=>p.amount===5?'Perfect! +5m':'+3m';
  function fruitHint(w,i){
   const a=w.play,p=w.b[i],t=ms(clock(w));
   if(p?.finishMs!=null)return 'Finish · '+fruitResult(p.score);
   if(!a.active)return 'Finish!';
-  if(p?.pressTurn===a.turn)return p.amount===5?'Perfect! +5m':'+3m · Lift off!';
-  if(valid(a,t))return 'Bounce now!';
-  if(p&&t-p.earlyAt<250)return 'Try again on gold!';
-  return p?p.height+'m / 60m · Tap on gold!':'Bounce on gold!'
+  if(p&&launched(w,p))return meters(w,p)+'m / 60m · '+awardText(p);
+  if(valid(a,t))return 'Tap Bounce!';
+  if(t>a.close)return 'Missed · Watch for gold';
+  if(p&&t-p.earlyAt<300)return 'Early · Try again on gold!';
+  return p?p.height+'m / 60m · Tap on gold!':'Tap when the rings turn gold!'
  }
- function fruitBanner(w){
-  const a=w.play;
+ function fruitBanner(w,i=-1){
+  const a=w.play,p=w.b[i];
   if(!a.active)return 'Finish!';
+  if(p?.finishMs!=null)return 'Finished · '+fruitResult(p.score);
+  if(p&&launched(w,p))return meters(w,p)>=goal?'60m · Finish!':awardText(p);
   if(valid(a,ms(clock(w))))return 'BOUNCE!';
   if(a.first!=null)return 'Last jumps!';
-  return 'Race to 60m · Bounce on gold!'
+  return 'First to 60m · Tap on gold!'
  }
  function fruitLabel(w,i){
   const a=w.play,p=w.b[i];
   if(p?.finishMs!=null)return ['Finished'];
   if(!a.active)return ['Finish'];
-  if(p?.pressTurn===a.turn)return [p.amount===5?'Perfect!':'+3m'];
+  if(p&&launched(w,p))return [p.amount===5?'Perfect!':'+3m'];
   const t=ms(clock(w));
   if(valid(a,t))return ['Bounce!'];
-  return [t-p?.earlyAt<250?'On gold':'Get ready']
+  if(t>a.close)return ['Next gold'];
+  return [t-p?.earlyAt<300?'On gold':'Wait for gold']
  }
- // Player, leaves, rocket, and number move on one curve. Progress always
- // maps to the same world height so that both screens show the same race.
  function platform(w,p){
-  const f=unit((clock(w)-p.lift)/.42);
-  const h=p.from+(p.height-p.from)*(1-(1-f)**3);
+  const f=unit(ageOf(w,p)/.32),from=launched(w,p)?p.height:p.from;
+  const h=from+(meters(w,p)-from)*(1-(1-f)**3);
   return -2.06+3.88*h/goal
  }
  function jump(w,p){
-  const a=w.play;
-  if(!a.active||p.finishMs!=null)return 0;
-  const takeoff=a.start+(a.turn===1?130:390);
-  const u=unit((ms(clock(w))-takeoff)/(a.beat-takeoff));
-  return 4*u*(1-u)*(.75+.28*unit((a.beat-a.start-1000)/700))
+  // The rocket only jumps when its owner presses. Keep even a perfect
+  // bounce below the HUD when the 60m flag is already within reach.
+  const f=unit(ageOf(w,p)/.52);
+  if(f===0||f===1)return 0;
+  const room=max(.28,3.52-2.1*size(w.b.length)-platform(w,p));
+  return 4*f*(1-f)*min(room,gainOf(w,p)===5?1.19:.79)
  }
  function scenePose(w,p,i){
   const n=w.b.length;
@@ -298,8 +315,8 @@
   for(let j=0;j<33;j++)for(let k=0;k<2;k++)rect((j+k)%2?night:cream,(j-16)*.3,1.82+.134*k,-.85,.302,.135,.055);
   for(const [i,p] of w.b.entries()){
    if(p.left)continue;
-   const x=lane(n,i),y=platform(w,p),r=min(.736,gapX(n)*.447),age=t-p.lift;
-   const armed=a.active&&p.pressTurn===a.turn;
+   const x=lane(n,i),y=platform(w,p),r=min(.736,gapX(n)*.447),age=ageOf(w,p);
+   const armed=launched(w,p);
    const burst=age>=0&&age<.58,lit=hit&&!p.finishMs&&!armed;
    const color=fruit[i%4];
    // The rockets leave pale trails below the rising fruit baskets.
@@ -321,8 +338,7 @@
    }
    oval(night,x,y-.056,.065,r,.111,.31);
    oval(armed?p.amount?mint:coral:lit?gold:i===me?mint:cream,x,y-.036,.057,r*.97,.086,.33);
-   // Latch the result immediately. The shared ascent waits for straggling
-   // packets, but a player can see their own timing on the very next frame.
+   // Keep the pad green until the score is committed.
    if(armed&&p.amount){
     const perfect=p.amount===5;
     for(const sign of [-1,1])spark(perfect?gold:mint,x+sign*.77*r,y+.22,.19,.11,.17,.14)
@@ -374,35 +390,67 @@
   };
   skyline(w,me,draw(false),draw(true),draw(false,true));c.restore()
  }
+ // A contracting outline gives spectators the same countdown as the
+ // controller. Gold always means one tap is available. The two outlines
+ // meet for the precise interval that awards the extra two metres.
+ function springRings(c,x,y,r,a,t,quiet){
+  const goldNow=valid(a,t),perfect=goldNow&&bullseye(a,t);
+  const ring=(radius,w,ink)=>{
+   c.beginPath();c.ellipse(x,y,radius,radius*.28,0,0,TAU);
+   c.lineWidth=w+max(1,w*.55);c.strokeStyle=css(night);c.stroke();
+   c.lineWidth=w;c.strokeStyle=css(ink);c.stroke()
+  };
+  const stroke=clamp(r*.085,1.5,5);
+  ring(r*.64,perfect?stroke*1.9:stroke,goldNow?gold:cream);
+  if(perfect||t>a.close)return;
+  const fraction=quiet?1:unit((abs(a.beat-t)-120)/650);
+  ring(r*(.64+.51*fraction),stroke,goldNow?gold:0x37e9ff)
+ }
  function orchardHud(w,me,{ctx:c,project}){
   c.save();c.textBaseline='middle';c.textAlign='center';c.lineJoin='round';
-  const n=w.b.length;
+  const n=w.b.length,a=w.play,t=ms(clock(w)),quiet=still();
+  const width=c.canvas?.width||Infinity;
   for(const [i,p] of w.b.entries()){
    if(p.left)continue;
-   const [x,y,u]=project(lane(n,i),.22,platform(w,p)-.34);
+   const at=lane(n,i),base=platform(w,p);
+   const [x,y,u]=project(at,.22,base-.48);
+   if(x<0||x>width)continue;
+   const self=i===me,shared=me<0;
+   if((self||shared)&&a.active&&p.finishMs==null&&!launched(w,p)){
+    const [rx,ry]=project(at,.10,base-.035);
+    springRings(c,rx,ry,u*min(.77,gapX(n)*.423),a,t,quiet)
+   }
    const font=clamp(u*min(.288,.32*gapX(n)),9,23);
    c.font='900 '+font+'px system-ui';c.lineWidth=max(2.65,font*.25);
-   const bloom=clock(w)-p.lift<.47;
-   c.strokeStyle=css(night);c.fillStyle=css(i===me?mint:bloom?gold:cream);
-   const msg=i===me?'YOU':me>=0&&n>7?'':'P'+(i+1);
-   const tag=msg+(n<=5?' '+p.height+'m':'');
-   c.strokeText(tag,x,y);c.fillText(tag,x,y)
+   const age=ageOf(w,p),bloom=age>=0&&age<.62;
+   c.strokeStyle=css(night);c.fillStyle=css(self?mint:bloom?gold:cream);
+   const name=self?'YOU':!shared&&n>7?'':'P'+(i+1);
+   const tag=name+(n<=5?' '+meters(w,p)+'m':'');
+   if(self||x>font*1.6&&x<width-font*1.6){c.strokeText(tag,x,y);c.fillText(tag,x,y)}
+   if((self||shared)&&bloom&&gainOf(w,p)>0){
+    const label='+'+gainOf(w,p)+'m',Y=y+1.05*font;
+    c.fillStyle=css(gainOf(w,p)===5?gold:mint);
+    c.strokeText(label,x,Y);c.fillText(label,x,Y)
+   }
   }
   for(const sign of [-1,1]){
    const [x,y,u]=project(4.93*sign,0,2.81);
-   c.font='1000 '+clamp(.304*u,10,25)+'px system-ui';
+   const size=clamp(.304*u,10,25);
+   if(x<0||x>width)continue;
+   const px=clamp(x,size*1.3,width-size*1.3);
+   c.font='1000 '+size+'px system-ui';
    c.strokeStyle=css(night);c.lineWidth=max(3,.07*u);c.fillStyle=css(cream);
-   c.strokeText('60m',x,y);c.fillText('60m',x,y)
+   c.strokeText('60m',px,y);c.fillText('60m',px,y)
   }
   c.restore()
  }
  function orchardPose(w,p,i,avatar,m,reduced){
   if(reduced)return;
-  const t=clock(w),lift=unit((t-p.lift)/.52),age=t-w.play.beat/1000;
+  const t=clock(w),age=ageOf(w,p),lift=unit(age/.52);
   const air=jump(w,p),spring=sin(PI*lift);
-  if(p.gain===5&&t-p.lift<.52)avatar.rotation.y+=TAU*lift;
+  if(gainOf(w,p)===5&&age<.52)avatar.rotation.y+=TAU*lift;
   avatar.rotation.z+=.11*air*sin(i*3+t*5);
-  const squash=abs(age)<.16?.24*cos(age*PI/.32):0;
+  const squash=.19*sin(PI*unit((age-.43)/.18));
   avatar.scale.y*=1-squash+spring*.15;
   avatar.scale.x*=1+squash*.41;
   m.arms.forEach((arm,k)=>arm.rotation.z+=(k?1:-1)*(.83*air+spring))
@@ -656,10 +704,19 @@
   title:'Rocket Orchard',kind:'solo',seconds:garden,action:'Bounce',controls:['Bounce'],labels:fruitLabel,
   short:'Bounce on gold to race your fruit rocket to 60m!',
   lesson:()=>({goal:'First to 60m wins!',
-   how:'Tap when Bounce turns gold. Land right as your feet touch the spring for a perfect jump!',
-   points:'Gold gives 3m, perfect gives 5m. Highest at the bell wins. Best timing breaks ties.'}),
+   how:'Tap Bounce once when it turns gold. Match the rings for a perfect jump!',
+   points:'Gold gives 3m. Perfect gives 5m. Highest at the bell wins. Timing breaks ties.'}),
   init:plant,speed:()=>0,result:fruitResult,live:fruitResult,
+  // Show the height of a jump as it begins. Official scores are still
+  // settled together, with the same finish clock for everyone.
+  displayPoints:w=>w.b.map(p=>!p.left&&launched(w,p)?meters(w,p):p.score),
   skill:bounce,timing,step:orchard,bot:picker,hint:fruitHint,banner:fruitBanner,
+  // A second tap can arrive ahead of the first. Honor the first legal
+  // press on the shared clock, even if the second would score higher.
+  tapReplay:{
+   active:(w,p)=>w.play.active&&p.finishMs==null,
+   fields:['pressTurn','launchMs','amount','earlyAt','samples','precision']
+  },
   ready:(w,p)=>w.play.active&&p.finishMs==null&&p.pressTurn!==w.play.turn,
   inRange:(w,i)=>!!w.b[i]&&valid(w.play,ms(clock(w))),
   scenePose,pose:orchardPose,hud:orchardHud,art:orchardArt,fallback:orchardFlat

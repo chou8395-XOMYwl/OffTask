@@ -522,7 +522,7 @@
     path('M-12 7L10 4L-12 0L10 -4','none',ink,3)+
     group(0,-7,apple,.84)+
     oval(0,-12,21,6,c,white,2)+
-    (lead?move('landing',ring(0,-12,24,7,gold)):'')
+    (lead?group(0,-12,move('landing',ring(0,0,24,7,gold))):'')
    ))+
    group(0,28,move(lead?'bounce':'shortHop',group(0,0,actor.replace(shadow,''),.59))));
   return box(5,3,310,58,'#138db9',10,'#7af7ff')+
@@ -532,7 +532,7 @@
    row([15,31,47],y=>path('M269 '+(y+7)+'l10 -8 10 8','none',white,4))+
    group(127,45,move('touchGold',group(0,0,hand,.77)))+
    glint(160,42)+award(213,24,'+5m')+words(278,54,'60m',17,gold)+
-   beats('Gold rim','Bounce!','Race up')
+   beats('Wait for gold','Bounce!','Climb!')
  }
  function stampede(){
   const horns=path('M-14 -10Q-19 -8 -25 -19Q-28 -5 -14 -3 M14 -10Q19 -8 25 -19Q28 -5 14 -3','#ffefc3',ink,2);
@@ -617,14 +617,15 @@
   return specks+row([57,160,263],(x,i)=>group(x,0,
     path('M-8 2V51M8 2V51','none','#c7b6f2',2)+
     row([6,16,26,36],y=>box(-13,y,26,3,'#ffecdc',2))+
-    box(-37,43,74,18,i===1?'#167675':'#352466',6,'#c7b6f2',2)+
-    (i===1?move('platform',box(-37,43,74,18,'#14b19c',6,aqua,3)):'')+
+    box(-37,43,74,18,['#ce174f','#723adc','#127bc5'][i],6,'#faf4ff',1.6)+
+    (i===1?move('platform',box(-37,43,74,18,'#6332ae',6,gold,3)):'')+
     words(0,57,['Left','Middle','Right'][i],15)))+
-   path('M57 14L160 36M160 14L57 36','none',ink,8)+
-   move('switch',path('M57 14L160 36M160 14L57 36','none',gold,4)+oval(108,25,5,5,gold,ink,1.5))+
+   path('M57 4C57 30 160 9 160 40','none',ink,10)+
+   move('switch',path('M57 4C57 30 160 9 160 40','none',gold,5)+
+    path('M151 30L160 40L169 30','none',gold,4))+
    group(57,16,move('ghost',group(0,0,train,.8)))+
    group(193,48,move('chooseTrack',group(0,0,hand,.7)))+
-   group(215,30,move('reward',check))+beats('Follow X','Tap twice','Express!')
+   group(207,25,move('reward',check))+award(236,27,'+3')+beats('Track train','Tap stop','Hop on!')
  }
  function fireflies(){
   const lamp=box(-6,-23,12,12,ink,4,gold)+box(-16,-14,32,33,'#ff9734',9,gold)+

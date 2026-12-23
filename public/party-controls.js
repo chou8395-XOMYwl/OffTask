@@ -6,7 +6,7 @@
   let game,buttons=[],held=new Map(),chord=false,stamp=0;
   const charges=new Map(),unconfirmed=[];
   // Give instant button feedback while the phone waits for the room.
-  // Only the local copy of a ticket, a bounce or a pressure gauge moves.
+  // Only the local platform pick, spring and pressure gauge respond.
   // Every input retires on acknowledgement, round change or timeout.
   function sent(a){
    if(!game||![53,59,61].includes(game.id)||a.skill!=='skill'||a.button==null)return;
@@ -29,7 +29,7 @@
    b[me]=copy;
    const draft={...w,b,fx:[]};
    for(const a of unconfirmed)C.drive(draft,me,a.vector,'skill',a.at-w.born,a.button);
-   for(const key of w.g===53?['pressTurn','amount','earlyAt']:w.g===59?['signal','express','checkIn']:['steam','squash','pumpAt','blastAt'])p[key]=copy[key]
+   for(const key of w.g===53?['pressTurn','amount','earlyAt','launchMs']:w.g===59?['signal','checkIn']:['steam','squash','pumpAt','blastAt'])p[key]=copy[key]
   }
   function cancelHold(id){
    const hold=charges.get(id);
@@ -142,6 +142,14 @@
    }
    dispatch(k,game.def.stick?stick().slice():n===3&&k===1?[0,-1]:k===n-1?[1,0]:[-1,0])
   }
+  // A quick field press has no hold state. Use the same input path as
+  // a thumb on a button, including its timestamp and prediction.
+  function field(x,y,project){
+   if(!live()||![53,59].includes(game.id))return false;
+   const k=game.id===53?0:game.def.platformAt(read().world,project,x,y);
+   if(k<0||!buttons[k])return false;
+   down(k,'field');up('field');return true
+  }
   function up(id,cancel=false){
    if(!held.has(id))return;
    const hold=charges.get(id);
@@ -182,8 +190,12 @@
    const next=game.def.labels?.(w,s.me);
    if(next)for(let i=0;i<buttons.length;i++){
     const label=next[i]||game.def.controls[i];
-    buttons[i].classList.toggle('lit',label.endsWith('!'));
-    if(game.id===59)buttons[i].classList.toggle('lockedIn',label.includes('✓'));
+    buttons[i].classList.toggle('lit',game.id===53?label==='Bounce!':label.endsWith('!'));
+    if(game.id===59){
+     const picked=w.b[s.me].signal===i;
+     buttons[i].classList.toggle('lockedIn',picked);
+     if(buttons[i].getAttribute?.('aria-pressed')!==String(picked))buttons[i].setAttribute?.('aria-pressed',String(picked))
+    }
     if(label!==buttons[i].textContent)buttons[i].textContent=label
    }
    if(w.g===51){
@@ -208,6 +220,7 @@
    if(w.g===53){
     const timing=game.def.timing(w),p=w.b[s.me],btn=buttons[0];
     const active=w.play.active&&p.finishMs==null&&p.pressTurn!==w.play.turn;
+    btn.classList.toggle('landed',p.pressTurn===w.play.turn&&p.amount>0);
     btn.classList.toggle('perfect',active&&timing.perfect);
     fill(btn,active?timing.progress:0);
     if(next?.[0]==='Bounce!'&&stamp!==w.play.turn){
@@ -249,7 +262,7 @@
    if(idx===undefined)return false;
    e.preventDefault();if(!e.repeat)down(idx,'key-'+k);return true
   }
-  return {mount,frame,sent,preview,key,up:k=>up('key-'+k),clear,release}
+  return {mount,frame,sent,preview,field,key,up:k=>up('key-'+k),clear,release}
  }
  globalThis.PartyControls={create}
 })();

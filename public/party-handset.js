@@ -52,7 +52,9 @@
    const job=s.game===8?(i===s.lead?'Claw':'Toy'):s.game===13?'Kart '+(i+1):
      side!=null&&crew?crew[side+1]:'';
    const role='P'+(i+1)+(job?' · '+job:'');
-   const cue=[46,48,50].includes(s.game)?'<div class="lookUp" id="myAssignment"></div>':s.game===5?'<div class="lookUp" id="bellRoute">'+esc(C.cupRoute(s.world,s.world.b[i]))+'</div>':
+   const cue=s.game===59?'<div class="lookUp">Follow the train on TV</div>':
+    s.game===53?'<div class="lookUp">Tap once on gold</div>':
+    [46,48,50].includes(s.game)?'<div class="lookUp" id="myAssignment"></div>':s.game===5?'<div class="lookUp" id="bellRoute">'+esc(C.cupRoute(s.world,s.world.b[i]))+'</div>':
     '<div class="lookUp"><svg width="24" height="19" viewBox="0 0 24 19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="3"/><path d="M8 18h8m-4 0v-3"/></svg>Watch the TV</div>';
    // On short landscape phones keep the permanent seat visible even
    // when the avatar would cover the prompt or the two-hand controls.

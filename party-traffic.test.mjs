@@ -41,6 +41,13 @@ for(const room of [tv,{...tv,phase:'action'}, {...tv,phase:'quick',world:null,qu
  net.begin(true,0);net.begin(true,30);
  assert.equal(net.drive([1,0],[.7,.6],false,0,89,false),null);
  assert.equal(net.drive([1,0],[-1,0],false,0,3,false),0);
+ // Send a lateral reversal or a full run following a tiny first sample
+ // through the fast slot even on a busy connection.
+ for(const sign of [1,-1]){
+  assert.equal(net.drive([sign*.55,.82],[-sign*.55,.82],false,0,5,false),0);
+  assert.equal(net.drive([0,.11],[sign*.9,.2],false,0,7,false),0);
+  assert.equal(net.drive([sign*.15,.95],[-sign*.16,.94],false,0,7,false),58);
+ }
  net.begin(true,35);
  assert.equal(net.drive([-1,0],[0,0],false,0,4,false),0);
  assert.equal(net.drive([-1,0],[-1,0],true,1,4,false),0);

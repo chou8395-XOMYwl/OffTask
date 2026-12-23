@@ -220,7 +220,7 @@ body.arena.live[data-game="46"] main #skills.extraPad .arcKey:is(.lit,.charged){
   display:none
  }
 }
-/* Spot the chosen track by both color and the printed ticket mark. */
+/* Match the platform colors and keep the selected stop outlined. */
 body.arena.live[data-game="59"] main #skills.extraPad .arcKey:not(.lit){
  background:linear-gradient(#ffffff33,transparent 40%,#19074177),var(--rail);
  border-radius:18px;box-shadow:inset 0 5px #ffffff45,0 5px #2a185a;font-style:normal
@@ -242,9 +242,6 @@ body.arena.live[data-game="61"] #skills.extraPad .key1.lit{
 body.arena.live[data-game="53"] main #skills.extraPad .arcKey{
  max-width:440px;border-radius:70px
 }
-body.arena.live[data-game="53"] main #skills.extraPad .arcKey:not(.lit){
- background:linear-gradient(#b4ed36 0%,#13af79 83%);text-shadow:0 2px 3px #02553b
-}
 body[data-game] #sky.venue{overflow:hidden;filter:none}
 body.arena[data-game]:not([data-game="-1"]) #sky.venue:before{display:none}
 body[data-game] #sky.venue svg{width:100%;height:100%;display:block}
@@ -264,8 +261,8 @@ body[data-game]:not([data-game="-1"]) #sky.venue:after{
 body.arena.live:is([data-spotlight="stick"],[data-spotlight="buttons"]) main #world:has(#fallback){
  top:0;bottom:0;height:100%
 }
-body.arena.live[data-spotlight="stick"] main{touch-action:none}
-body.arena.live[data-spotlight="stick"] #pad[data-floating]{
+body.live main:has(#pad:not([hidden])){touch-action:none}
+body.live main #pad[data-floating]{
  opacity:.47;pointer-events:none;z-index:4
 }
 body.arena.live[data-spotlight="stick"] #pad{
@@ -310,7 +307,19 @@ body.arena.live[data-spotlight="stick"] main #skills #ability:active{
 body.arena.live[data-game="53"] main #skills.extraPad .arcKey:not(.lit){
  background:linear-gradient(#35c5ff,#1760d1);text-shadow:0 2px 3px #24205f
 }
-body.arena.live[data-game="53"] main #skills.extraPad .arcKey.lit:after{display:none}
+/* Only gold means tap. A mint confirmation cannot be mistaken for a new beat. */
+body.arena.live[data-game="53"] main #skills.extraPad .arcKey.lit{
+ background:linear-gradient(#fff989,#ffbe28 74%,#ff9b26);color:#321548;border-color:#fffdcc;
+ text-shadow:none;box-shadow:inset 0 5px #fffc,0 5px #a64f17,0 0 23px #ffdd52ac
+}
+body.arena.live[data-game="53"] main #skills.extraPad .arcKey.lit.perfect{
+ box-shadow:inset 0 0 0 4px #fff,0 5px #a64f17,0 0 29px #ffdf55
+}
+body.arena.live[data-game="53"] main #skills.extraPad .arcKey.landed{
+ background:linear-gradient(#b6ffe8,#43deab);color:#201341;border-color:white;
+ text-shadow:none;box-shadow:inset 0 4px #fff9,0 5px #076e64
+}
+body.arena.live[data-game="53"] main #skills.extraPad .arcKey:is(.lit,.landed):after{display:none}
 body.arena.live[data-game="61"] main #skills.extraPad .key1.empty{background:linear-gradient(#6d5696,#45316e);color:#e1d0ec}
 body.arena.live[data-game="56"] main #pad{
  width:min(41vw,180px)!important;height:70px;aspect-ratio:auto;border-radius:65px

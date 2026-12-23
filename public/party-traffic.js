@@ -128,7 +128,15 @@
   return {sample,stalled,timeout,delay,blocked,begin,end,nextRead,drive,awaitingRoom:false}
  }
  function turn(a,b){
-  return Math.hypot(...a)>.2&&Math.hypot(...b)>.2&&a[0]*b[0]+a[1]*b[1]<=0
+  const old=Math.hypot(...a),next=Math.hypot(...b);
+  if(next<=.2)return false;
+  // A short initial sample can otherwise occupy the next 65ms while
+  // the thumb is already at running speed. Prioritize one such ramp.
+  if(old<.32&&next>=.72)return true;
+  if(old>.2&&a[0]*b[0]+a[1]*b[1]<=0)return true;
+  // Turning left while still pushing forward can have a positive dot
+  // product. Recognize deliberate axis changes, but ignore center jitter.
+  return a.some((v,i)=>v*b[i]<0&&Math.abs(v-b[i])>=.65&&Math.abs(b[i])>=.32)
  }
  // Every batch includes the unacknowledged prefix. A new press can go
  // around one slow request without scoring a previous press a second time.

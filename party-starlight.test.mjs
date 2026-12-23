@@ -74,56 +74,91 @@ for(const n of [4,12]){
  }
  assert.equal(w.t,30);assert.equal(total,12)
 }
-// Each seat elects independently. Delaying the repeat press changes no
-// payout. Missed and successful Express tickets both stay spent.
+// One tap picks a platform. The automatic early bonus is based on the
+// final change, not packet arrival order, a repeat, or another seat.
 {
  const s=room(59,12),w=s.world,a=w.play,d=F.games[59];
  const step=t=>C.tick(s,w.born+Math.round(t*1000));
+ const totals=w.b.map(()=>0);
+ const lanes=[];
  for(let round=1;round<=6;round++){
-  const lane=d.route(a)[5];
+  const lane=d.route(a)[5],other=(lane+1)%3,half=(a.start+a.end)/2;
+  lanes.push(lane);
+  assert.match(d.banner(w),/Early \+1/);
+  assert.doesNotMatch(JSON.stringify(d.lesson()),/Express|twice|fog/);
   step(a.start+.3);
   for(const [i,p] of w.b.entries()){
-   const when=i%6+1,choice=i>=6&&when===round?(lane+1)%3:lane;
-   choose(w,i,(choice+1)%3);
+   const choice=i<6?lane:other;
    choose(w,i,choice);
-   // Two fingers hitting a button together must not waste Express.
-   choose(w,i,choice,Math.round((a.start+.39)*1000));
    assert.equal(p.signal,choice);
-   if(round<=when){
-    assert(!p.express);
-    assert(d.hint(w,i).includes('+'+round));
+   assert(d.hint(w,i).includes('+1'));
+   assert.equal(p.express,0)
+  }
+  step(half+.1);
+  assert.match(d.banner(w),/Doors close in/);
+  for(const [i,p] of w.b.entries()){
+   const choice=i<6?lane:other;
+   const stamp=p.checkIn;
+   if(i%3){
+    choose(w,i,(choice+1)%3,Math.round(half*1000)-75);
+    choose(w,i,choice,Math.round(half*1000)-(i%3===1?1:0));
    }
-   if(round>=when&&i<6)choose(w,i,choice,Math.round((a.start+.51)*1000));
+   choose(w,i,choice);
+   if(i%3===0)assert.equal(p.checkIn,stamp,'repeat does not cost the bonus');
+   assert.equal(d.hint(w,i).includes('+1'),i%3!==2);
+   assert.equal(d.labels(w,i)[p.signal],d.controls[p.signal]+' ✓');
   }
-  step(a.end+.2);
+  step(a.next-.75);
   for(const [i,p] of w.b.entries()){
-   const when=i%6+1;
-   if(i>=6&&when===round)choose(w,i,p.signal,Math.round(a.end*1000)-1);
-   choose(w,i,p.signal);
-   assert.equal(p.express,round>=when?when:0);
-   assert.equal(d.labels(w,i)[p.signal].includes('★'),when===round)
-  }
-  step(a.next-.76);
-  for(const [i,p] of w.b.entries()){
-   const when=i%6+1;
-   assert.equal(p.prize,round===when?i>=6?0:2+round:2);
-   assert.equal(d.labels(w,i)[p.signal],p.prize?'+'+p.prize+'!':'Missed');
-   assert.equal(p.score,2*round+(round>=when?i>=6?-2:when:0))
+   const value=i>=6?0:i%3===2?2:3;
+   assert.equal(p.prize,value);
+   assert.equal(d.labels(w,i)[p.signal],value?'+'+value+'!':'Missed');
+   assert.equal(p.score,totals[i]+=value);
+   assert.ok(d.hint(w,i).includes(d.controls[lane]));
+   assert.equal(p.express,0)
   }
   step(a.next)
  }
+ for(let j=2;j<lanes.length;j++)assert(new Set(lanes.slice(j-2,j+1)).size>=2)
 }
-// Switching a charged ticket moves its one bonus without repurchasing it.
+// Hitting the visible station in either projector maps to the same input.
+// Include iPhone portrait, landscape and a TV. Both rows of a platform
+// accept a tap but a train, a closing station or the margin never does.
 {
- const s=room(59,4),w=s.world,a=w.play,correct=F.games[59].route(a)[5],other=(correct+2)%3;
- C.tick(s,w.born+600);choose(w,0,other,370);choose(w,0,other,470);
- assert.equal(w.b[0].express,1);
- choose(w,0,correct,590);assert.equal(w.b[0].signal,correct);
- C.tick(s,w.born+4700);assert.equal(w.b[0].prize,3)
+ const s=room(59,4),w=s.world,a=w.play,d=F.games[59];
+ for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720]]){
+  for(const deg of [60,66,70]){
+   const pitch=deg*Math.PI/180,unit=Math.min(width/10.07,height/11);
+   const project=(x,z,h=.14)=>[width/2+x*unit,height*.44+unit*(z*Math.sin(pitch)+(.57-h)*Math.cos(pitch)),unit];
+   const pick=(x,z)=>d.platformAt(w,project,...project(x,z));
+   for(const lane of [0,1,2])for(const z of [.56,.89,1.51,2.08,3.64])for(const delta of [-1.49,0,1.49]){
+    assert.equal(pick((lane-1)*3.14+delta,z),lane)
+   }
+   assert.equal(pick(-4.9,1.25),-1);
+   assert.equal(pick(0,-.1),-1);
+   assert.equal(pick(0,3.95),-1);
+   w.visualT=a.end;
+   assert.equal(pick(0,1.1),-1);
+   delete w.visualT
+  }
+ }
+}
+// A v189 round can resume with a spent Express without carrying a hidden
+// multiplier into its remaining stops. Existing points stay untouched.
+{
+ const s=room(59,4),w=s.world,a=w.play,d=F.games[59];
+ delete a.previous;
+ w.b[0].express=1;w.b[0].score=8;
+ C.tick(s,w.born+600);
+ choose(w,0,d.route(a)[5],390);
+ C.tick(s,w.born+4700);
+ assert.equal(w.b[0].score,11);
+ C.tick(s,w.born+5600);
+ assert.equal(a.round,2);assert.equal(w.b[0].score,11)
 }
 // Exercise sequenced controls against the same persisted worker used
 // for couch TV, hybrid play and two remote phones. A duplicate is free,
-// an inverted pair counts once, and a late press must not burn a ticket.
+// an inverted switch keeps the most recent choice, and late presses lose.
 {
  const db=new DatabaseSync(':memory:');
  db.exec(readFileSync('drizzle/0010_party.sql','utf8'));
@@ -150,8 +185,8 @@ for(const n of [4,12]){
    now=(await call(0,'start',{game:59,intro:true})).until;
    const {world:w,turn}=await call(0),lane=F.games[59].route(w.play)[5];
    const close=w.born+Math.round(w.play.end*1000);
-   const tap=(i,seq,pressedAt)=>call(i,'drive',{phase:'action',turn,seq,
-    vector:[[ -1,0],[0,-1],[1,0]][lane],button:lane,skill:'skill',pressedAt});
+   const tap=(i,seq,pressedAt,target=lane)=>call(i,'drive',{phase:'action',turn,seq,
+    vector:[[ -1,0],[0,-1],[1,0]][target],button:target,skill:'skill',pressedAt});
    now=close-200;
    assert.equal((await tap(0,1,now)).world.b[0].signal,lane);
    for(const viewer of tv?[1,3]:[1]){
@@ -163,15 +198,15 @@ for(const n of [4,12]){
    await tap(2,1,now);
    now=close+5;
    await tap(1,2,close-10);
-   await tap(2,2,now);
+   await tap(2,2,now,(lane+1)%3);
    now=close+50;
-   await tap(1,1,close-160);
+   await tap(1,1,close-160,(lane+1)%3);
    now=close+210;
    await tap(0,2,close-10);
    now=close+300;
    const result=await call(tv?3:0);
-   assert.deepEqual(result.world.b.map(p=>p.score),[3,3,2]);
-   assert.deepEqual(result.world.b.map(p=>p.express),[1,1,0]);
+   assert.deepEqual(result.world.b.map(p=>p.score),[2,2,2]);
+   assert.deepEqual(result.world.b.map(p=>p.express),[0,0,0]);
    assert(!JSON.stringify(result).includes('tapHistory'));
    assert.deepEqual((await call(1,'join')).world.b,result.world.b)
   }
@@ -199,9 +234,21 @@ for(let lane=0;lane<3;lane++){
  labels.length=0;
  game.hud(w,11,{ctx:canvas,project:(x,z,y=0)=>[x*36,z*33-y*16,36]});
  assert(labels.includes('YOU'));
- assert(w.b.every(p=>p.prize===(p.signal===game.route(w.play)[5]?2:0)));
+ assert(w.b.every(p=>p.prize===(p.signal===game.route(w.play)[5]?3:0)));
  C.tick(s,w.born+5500);
  assert(w.b.every(p=>p.signal<0&&!p.prize))
+}
+// A late or disconnected seat must not hide an on-time rider at reveal.
+for(const ready of [0,1,6,11]){
+ const s=room(59,12),w=s.world,game=F.games[59];
+ for(let i=0;i<ready;i++)choose(w,i,1);
+ C.tick(s,w.born+4700);
+ const poses=w.b.map((p,i)=>game.scenePose(w,p,i));
+ poses.forEach((p,i)=>{
+  assert(Number.isFinite(p.x+p.z+p.scale));
+  assert(p.z+p.scale<3.75);
+  assert(poses.every((q,j)=>i===j||Math.hypot(p.x-q.x,p.z-q.z)>p.scale+q.scale))
+ })
 }
 // Every seat count gets the real controls, repeated banner/lesson calls,
 // the same TV and handset state, and a fresh JSON replay at halftime.
@@ -230,7 +277,7 @@ for(const g of [58,59])for(let n=1;n<=12;n++){
  assert.deepEqual(w.play,restored.world.play);
  C.update(s,s.until);assert.equal(s.phase,'done');assert.equal(s.start[0].score,0)
 }
-console.log('Dye conservation, theft, zip, late delivery, all six routes, Express ticket replay, secret choices, restores and idle seats passed.');
+console.log('Dye conservation, theft, zip, late delivery, all six routes, early route bonus and platform taps, secret choices, restores and idle seats passed.');
 
 // Reuse production models and real transforms without the GPU. Check
 // rendering both tracks and stitched paths leaves the simulation untouched.
@@ -248,7 +295,7 @@ for(const g of [58,59])for(const reduced of [false,true]){
  if(original)globalThis.matchMedia=original;else delete globalThis.matchMedia;
  const s=room(g,12),w=s.world;
  for(const p of s.people)p.bot=true;
- let dark=false;
+
  for(let j=0;j<600;j+=4){
   C.tick(s,w.at+200);
   const seat=j%8?11:-1,a=w.play,saved=JSON.stringify(w);
@@ -269,8 +316,19 @@ for(const g of [58,59])for(const reduced of [false,true]){
   });
   assert(draws<50,'excessive prop batches '+draws);
   if(g===59){
+   assert.equal(root.getObjectByName('Waiting area').visible,!a.result);
+   assert.equal(root.getObjectByName('Boarding platforms').visible,!!a.result);
+   if(!a.result)for(const [i,p] of w.b.entries()){
+    const spot=game.scenePose(w,p,i);
+    assert(spot.z-spot.scale>1.61,'waiting riders must be clear of all three platform signs')
+   }
    const actor=root.getObjectByName('Night whistle');
-   if(!actor.visible)dark=true;
+   assert(actor.visible,'the train should always be visible');
+   const rail=root.getObjectByName('Headlight');
+   assert(rail.count>0&&rail.count<=rail.instanceMatrix.count);
+   if(w.t>=a.end-.84){
+    assert.equal(actor.position.x,3.14*(game.route(a)[5]-1),'give time to tap the last platform')
+   }
    if(a.result){
     assert(actor.visible);
     assert.equal(actor.position.x,3.14*(game.route(a)[5]-1))
@@ -278,6 +336,5 @@ for(const g of [58,59])for(const reduced of [false,true]){
   }
   count++
  }
- if(g===59)assert(dark)
 }
 console.log(count+' TV and remote model frames passed including overlays, flat fallback, smoke and reduced motion.');

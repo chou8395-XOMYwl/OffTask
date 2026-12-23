@@ -32,7 +32,7 @@ const client=Function('state','C','width','height','handset',`
  ${part('function queueDrive(', 'async function send(')}
  ${part('function effect(a){',"document.addEventListener('click',async")}
  ${part('function analogSpotlight(', 'function survivalHUD(')}
- return {listeners,world,pad,main,attrs,log,projections,swipes,windups,timers,traffic,queueDrive,axis:()=>axis}
+ return {listeners,world,pad,bpad,main,attrs,log,projections,swipes,windups,timers,traffic,queueDrive,axis:()=>axis}
 `);
 const thumb=(x,y,id=1,target=null)=>({pointerId:id,target,clientX:x,clientY:y,button:0,preventDefault(){}});
 const press={target:{closest:()=>({dataset:{do:'skillspecial'}})},button:0,pointerId:2,preventDefault(){}};
@@ -72,6 +72,62 @@ for(const g of [52,54,55,56,57,58,60])for(const handset of [false,true]){
  pad.world.onpointercancel({pointerId:1});
  assert.equal(pad.log.at(-1).vector[0],0)
 }
+// Reproduce a left/right dead zone on the large paired controller.
+// Both poses are still inside the printed ring after the thumb turns.
+const analog=PartyCore.live.filter(g=>PartyCore.menu.includes(g)&&![38,41,43,44,46,47,48,53,59,61].includes(g));
+for(const g of [-1,...analog])for(const handset of [false,true])for(const sign of [-1,1]){
+ const size=handset?172:112,cx=20+size/2,cy=g===56?535:500+size/2;
+ const {listeners,main,pad,bpad,world,axis,swipes}=room(g,handset,size);
+ const rim=cx+sign*(size/2-4);
+ listeners.padpointerdown(thumb(rim,cy,1,pad));
+ assert.deepEqual(axis(),[sign,0]);
+ world.onpointermove(thumb(rim-sign*38,cy+2));
+ assert(axis()[0]*sign<-.48&&axis()[1]===0,'reverse without crossing the ring, game '+g);
+ assert.equal(swipes.at(-1)[0],axis()[0]);
+ world.onpointerup(thumb(rim,cy));
+ // Grabbing the knob off-center, then crossing the printed center by a
+ // few pixels, must keep the chosen direction. The other thumb is free.
+ listeners.padpointerdown(thumb(cx-sign*13,cy,1,bpad));
+ assert.deepEqual(axis(),[0,0]);
+ world.onpointermove(thumb(cx,cy+2));
+ assert(axis()[0]*sign>.39&&axis()[1]===0,'off-center horizontal grip '+g);
+ world.onpointermove(thumb(cx+sign*20,cy));
+ assert.deepEqual(axis(),[sign,0]);
+ world.onpointercancel(thumb(cx,cy));
+ // Horizontal movement remains possible at the physical display edge,
+ // including in the blank margin underneath a short low-power canvas.
+ const edge=sign<0?0:390;
+ listeners.mainpointerdown(thumb(edge-sign*5,430,3,main));
+ assert(axis()[0]*sign>.65,'outward edge response '+g);
+ world.onpointermove(thumb(edge,430,3));
+ assert.deepEqual(axis(),[sign,0]);
+ world.onpointermove(thumb(edge-sign*53,430,3));
+ assert.deepEqual(axis(),[-sign,0]);
+ world.onpointerup(thumb(edge,430,3));
+ assert.deepEqual(axis(),[0,0])
+}
+// Lost or unavailable pointer capture must not leave the old finger in
+// control. A skill tap over another target must never end the drag.
+{
+ const {listeners,pad,world,axis}=room(55);
+ world.setPointerCapture=()=>{throw new Error('capture unavailable')};
+ const touch=(x,id=1)=>({...thumb(x,556,id,pad),pointerType:'touch',isPrimary:true});
+ listeners.padpointerdown(touch(26));
+ assert.equal(axis()[0],-1);
+ listeners.pointermove(thumb(150,556,1,{}));
+ assert.equal(axis()[0],1);
+ listeners.pointerup(press);assert.equal(axis()[0],1);
+ listeners.pointercancel(thumb(120,556,1,{}));
+ assert.deepEqual(axis(),[0,0]);
+ listeners.padpointerdown(touch(114));
+ listeners.padpointerdown({...touch(26,3),isPrimary:false});
+ assert.equal(axis()[0],1);
+ listeners.padpointerdown(touch(26,4));
+ assert.equal(axis()[0],-1);
+ listeners.pointerup(thumb(28,556,4,{}));
+ assert.deepEqual(axis(),[0,0])
+}
+console.log('Both directions passed across '+analog.length+' stick games and the plaza, including edge, grip, recovery and reversal.');
 // With all four network writes busy, a queued dash retains its actual
 // direction and the client's later release goes out in the next slot.
 {

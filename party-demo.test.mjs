@@ -44,6 +44,9 @@ for(let n=2;n<=12;n++){
  }
 }
 assert.equal(examples.size,51);
+assert.doesNotMatch(examples.get(59),/Express|Tap twice|Follow X/);
+assert.match(examples.get(59),/Tap stop/);
+assert.match(examples.get(53),/Wait for gold/);
 for(const game of [12,20,23,37]){
  assert(!examples.has(game));
  assert.equal(demo({game,me:-1,sidesBySeat:[0,1]}),'')

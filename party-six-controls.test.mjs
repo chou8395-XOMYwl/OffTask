@@ -42,6 +42,38 @@ const touch=(k,id=k)=>keys[k].onpointerdown({pointerId:id,button:0,preventDefaul
 const lift=(k,id=k)=>keys[k].onpointerup({pointerId:id});
 const key={preventDefault(){},repeat:false};
 for(const mode of ['couch','remote','hybrid']){
+ // A remote or mirrored playfield goes through the button path. Only
+ // the platforms take a train pick. A bounce uses the whole field.
+ {
+  const w=open(53,mode);
+  advance(w.play.beat);
+  assert(controls.field(80,150));
+  advance(30);
+  assert.equal(w.b[0].amount,5);
+  assert.equal(w.b[0].launchMs,w.play.beat);
+  assert.equal(events.length,1);
+  assert.equal(events[0].button,0);
+  assert(!keys[0].classList.contains('held'));
+ }
+ {
+  const w=open(59,mode);
+  const project=(x,z)=>[195+38*x,320+31*z,38];
+  advance(250);
+  assert(!controls.field(80,250,project));
+  for(const k of [0,2,1]){
+   assert(controls.field(195+(k-1)*117,382,project));
+   advance(90);
+   assert.equal(w.b[0].signal,k);
+   assert.equal(keys.filter(b=>b.classList.contains('lockedIn')).length,1);
+   assert.equal(w.b[0].score,0)
+  }
+  assert.deepEqual(events.map(e=>e.button),[0,2,1]);
+  current.me=-1;
+  assert(!controls.field(195,382,project));
+  current.me=0;
+  advance(Math.ceil(w.play.end*1000));
+  assert(!controls.field(195,382,project))
+ }
  // Controller-only screens and on-device play use the same touch callbacks.
  {
   const w=open(53,mode);
@@ -50,6 +82,8 @@ for(const mode of ['couch','remote','hybrid']){
   assert.equal(keys[0].textContent,'Bounce!');
   touch(0);lift(0);advance(20);
   assert.equal(w.b[0].amount,5);
+  assert(keys[0].classList.contains('landed'));
+  assert(!keys[0].classList.contains('lit'));
   assert.equal(keys[0].textContent,'Perfect!');
   assert.deepEqual(events.map(e=>e.button),[0])
  }
@@ -72,8 +106,10 @@ for(const mode of ['couch','remote','hybrid']){
   advance(440);touch(k);lift(k);advance(220);
   assert.equal(w.b[0].signal,k);
   assert(keys[k].classList.contains('lockedIn'));
+  const selectedAt=w.b[0].checkIn;
   touch(k);lift(k);advance(180);
-  assert.equal(w.b[0].express,1);
+  assert.equal(w.b[0].checkIn,selectedAt);
+  assert.equal(w.b[0].express,0);
   assert.deepEqual(events.map(e=>e.button),[k,k]);
   const other=(k+1)%3;
   touch(other);lift(other);advance(60);
@@ -126,7 +162,12 @@ for(const mode of ['couch','remote','hybrid']){
   controls.sent(packet);
   const saved=JSON.stringify(w),draw={...w,b:w.b.map(p=>({...p}))};
   controls.preview(draw,0,t+10);controls.frame(draw,current);
-  if(game===53)assert.equal(keys[0].textContent,'Perfect!');
+  if(game===53){
+   assert.equal(keys[0].textContent,'Perfect!');
+   assert.equal(draw.b[0].launchMs,t-w.born);
+   assert(!keys[0].classList.contains('lit'));
+   assert.equal(draw.b[0].score,w.b[0].score)
+  }
   if(game===59)assert.equal(keys[1].textContent,'Middle ✓');
   if(game===61)assert.equal(keys[0].textContent,'Pump 1/6');
   assert.equal(JSON.stringify(w),saved);

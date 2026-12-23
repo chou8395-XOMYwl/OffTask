@@ -16,10 +16,16 @@ Open [Party](http://localhost:5173/party.html). The dev server applies `drizzle/
 - Use separate browser profiles or devices for different seats. Try **Host party** in **Couch** with a paired **TV mode** display, then **Remote** with two phones. **Hybrid** supports a TV in each home.
 - In Spotlight Ten, check that the host can play and begin group practice. Watch for clipped objectives, steering reversals, simultaneous taps, and stale input after switching from practice to scoring.
 
+## What to try on a phone
+
+- **Ghost Freight** — Follow the gold trail. Pick the platform where the train will stop. Try changing your mind while the doors are open. Your selection should stay private until the train arrives.
+- **Rocket Orchard** — Tap when Bounce turns gold. A normal jump earns 3m and a perfect jump earns 5m. An early tap should let you retry on the same beat. Check that the jump starts on contact and that a delayed reply never launches you twice.
+- **Steering** — Drag to an edge, then reverse direction with a short thumb movement while using an action button with your other hand. Repeat with the phone as a TV controller and with the game visible on the phone.
+
 ## Tests and build
 
 ```sh
-node --test party-spotlight*.test.mjs party-director.test.mjs party-group-practice.test.mjs
+node --test party-traffic.test.mjs party-six-controls.test.mjs party-spotlight*.test.mjs party-director.test.mjs party-group-practice.test.mjs
 node --test party-skyways.test.mjs party-spark.test.mjs party-rush.test.mjs party-starlight.test.mjs party-firefly.test.mjs
 npm test
 npm run build
@@ -47,4 +53,4 @@ Run the focused checks explicitly alongside the arcade-wide npm suite. The build
 
 ## Limits to verify on devices
 
-Direct movement channels depend on browser and network support. HTTP snapshots still determine hits and scores. Keep private choices such as Ghost Freight tickets out of peer messages. The Node tests simulate input and network behavior. They cannot measure touch-to-screen delay, actual TV overscan, or frame pacing on a physical phone.
+Direct movement channels depend on browser and network support. HTTP snapshots still determine hits and scores. Keep private choices such as Ghost Freight platform selections out of peer messages. The Node tests simulate input and network behavior. They cannot measure touch-to-screen delay, actual TV overscan, or frame pacing on a physical phone.

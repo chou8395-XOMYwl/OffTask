@@ -218,7 +218,7 @@
  // together. The colored doors match the three buttons on the phone.
  const doors=[0xff386a,0x8a5bff,0x169ef5],names=['Left','Middle','Right'];
  const lengths=[5.5,5.2,5,4.9,4.8,4.6];
- const track=[-3.14,0,3.14],zs=[-3.4,-2.89,-1.82,-1.42,-.34,.38];
+ const track=[-3.14,0,3.14],zs=[-3.12,-2.69,-1.68,-1.32,-.38,-.14];
  function rail(a,i,j){
   const k=j===1?a.swap[0]:j===3?a.swap[1]:-1;
   return k<0?i:i===k?i+1:i===k+1?i-1:i
@@ -232,6 +232,7 @@
   const a=w.play;
   a.round=(a.round||0)+1;
   const rand=i=>F.rand(a.seed+a.round*233+i*47);
+  const previous=a.swap?route(a)[5]:-1;
   a.depot=Math.floor(rand(1)*3);
   a.swap=[-1,-1];
   if(a.round===2)a.swap[0]=a.depot===1?Number(rand(2)>.5):a.depot===0?0:1;
@@ -240,6 +241,11 @@
    a.swap[1]=Number(rand(4)>.5);
    if(a.round>=5&&rand(5)<.34)a.swap[0]=-1
   }
+  // After the introductory straight and first crossing, avoid three
+  // identical answers in a row. The switch sequence is a permutation.
+  if(previous>=0&&previous===a.previous&&route(a)[5]===previous)
+   a.depot=(a.depot+(rand(6)<.5?1:2))%3;
+  a.previous=previous;
   a.start=w.t;a.next=+(w.t+lengths[a.round-1]).toFixed(2);
   a.end=+(a.next-1.25).toFixed(2);a.go=a.start;
   a.result=false;a.arrivals=0;
@@ -256,23 +262,33 @@
   });
   dispatch(w)
  }
- const progress=(a,t)=>clip((t-a.start-.2)/(a.end-a.start-.2))*5;
+ // Reveal the last turn at least 850 ms before the doors close, even
+ // on the fastest train. The engine rests at the platform for .30s.
+ const progress=(a,t)=>clip((t-a.start-.15)/(a.end-a.start-.45))*5;
  function engine(path,progress){
   const u=F.clamp(progress,0,5),j=min(4,Math.floor(u)),v=u-j;
   const x=track[path[j]],dx=track[path[j+1]]-x,dz=zs[j+1]-zs[j];
   return {x:x+dx*ease(v),z:zs[j]+dz*v,yaw:Math.atan2(dx*6*v*(1-v),dz)}
  }
- const dim=(a,u)=>!a.result&&a.round>=3&&u>=[0,0,0,3.10,2.24,1.40,.96][a.round];
  const green=(a,t)=>!a.result&&t>=a.go&&t<a.end;
- // Change platforms freely until the doors close. A second deliberate
- // tap on the same choice spends the single Express ticket for this
- // train. Replay only that seat's reservation on reordered delivery.
- // Neither the ticket's value nor a tie depends on who tapped first.
+ // The bonus is automatic. Score the last *change* before the closing
+ // bell, using synchronized input times, never the order of arrival.
+ // Keep the old seat field order for v189 replay windows still in flight.
  const reservation={
   active:w=>!w.play.result,
   fields:['signal','checkIn','berth','express','pose','flash','flashUntil','tag']
  };
- const fare=(a,p)=>2+(p?.express===a.round?a.round:0);
+ const halfway=a=>(a.start+a.end)/2;
+ const early=(a,p)=>p.signal>=0&&p.checkIn<halfway(a);
+ const fare=(a,p)=>early(a,p)?3:2;
+ // The phone uses the exact same projection for targets as the board
+ // labels. Split the tiny seams at the halfway point between platforms.
+ function platformAt(w,project,x,y){
+  if(!green(w.play,w.visualT??w.t)||!Number.isFinite(x+y))return -1;
+  const [cx,top,k]=project(0,.54,.14),bottom=project(0,3.81,.14)[1];
+  if(!(k>0)||y<top||y>bottom||abs(x-cx)>4.78*k)return -1;
+  return x<cx-1.57*k?0:x>cx+1.57*k?2:1
+ }
  function pinSignal(w,p,i,pressed,delivery,button){
   const a=w.play;
   p.wait=0;
@@ -280,13 +296,8 @@
   if(!green(a,t))return;
   // Keyboard, thumb, and remote prediction use identical choices.
   const lane=button===1||button===2?button:p.mz<-.5?1:p.mx>.5?2:0;
-  if(p.signal===lane){
-   if(!p.express&&Math.round((t-p.checkIn)*1000)>=100){
-    p.express=a.round;
-    F.say(w,p,'Express!',.55)
-   }
-   return
-  }
+  // Repeated taps on the same platform keep the first timestamp.
+  if(p.signal===lane)return;
   p.signal=lane;
   p.checkIn=t;p.dx=0;p.dz=1;p.berth=0;
   while(w.b.some(q=>q!==p&&!q.left&&q.signal===p.signal&&q.berth===p.berth))p.berth++;
@@ -319,15 +330,9 @@
  function freightBot(w,p,i){
   const a=w.play,delay=F.rand(a.seed+41*i+a.round*89);
   if(!green(a,w.t))return [0,0,false];
-  if(p.signal>=0){
-   // Some riders take a smaller early bonus. Others save it for the fog.
-   const gamble=2+Math.floor(5*F.rand(a.seed+13*i+1337));
-   if(p.express||a.round<gamble||w.t<p.checkIn+.24)return [0,0,false];
-   return [p.signal-1,p.signal===1?-1:0,true,p.signal]
-  }
-  if(w.t<a.start+1.16+1.7*delay)return [0,0,false];
+  if(p.signal>=0||w.t<a.start+1.16+1.7*delay)return [0,0,false];
   const error=F.rand(a.seed+31*i+a.round*71);
-  const lane=(route(a)[5]+(error<[0,0,.14,.25,.34,.43,.48][a.round]?1+(i%2):0))%3;
+  const lane=(route(a)[5]+(error<[0,0,.09,.15,.19,.23,.27][a.round]?1+(i%2):0))%3;
   return [lane-1,lane===1?-1:0,true,lane]
  }
  // Until the train arrives, the waiting crowd never reveals the leading
@@ -336,35 +341,45 @@
   if(p.left)return null;
   const a=w.play,n=w.b.length;
   const nx=min(6,n),line=Math.floor(i/nx),size=min(nx,n-line*nx);
-  const x0=(i%nx-(size-1)/2)*min(1.69,9.12/nx),z0=n>6?1.84+line*1.28:2.46;
-  const seat={x:x0,z:z0,y:.123,scale:n>6?.438:.535,grouped:true,yaw:0};
-  if(!a.result||p.signal<0)return seat;
+  const x0=(i%nx-(size-1)/2)*min(1.69,9.12/nx),z0=n>6?2.31+line*1.01:2.81;
+  const seat={x:x0,z:z0,y:.123,scale:n>6?.397:.535,grouped:true,yaw:0};
+  if(!a.result)return seat;
+  // Keep late riders together in the front row. Leaving them in their
+  // waiting spots can obscure the people who picked that platform.
+  let missed=0,slotIdle=0;
+  for(let j=0;j<n;j++)if(!w.b[j].left&&w.b[j].signal<0){
+   missed++;if(j<i)slotIdle++
+  }
+  if(p.signal<0){
+   const x=(slotIdle-(missed-1)/2)*min(1.28,9.18/max(1,missed));
+   return {...seat,x,z:3.43,scale:.25}
+  }
   const cols=n>9?4:n>4?3:2,slot=p.berth,rows=Math.ceil(n/cols);
   const col=cols===4?[1,2,0,3][slot%4]:cols===3?[1,0,2][slot%3]:slot%2;
   const row=Math.floor(slot/cols),x=track[p.signal]+(col-(cols-1)/2)*(cols===4?.695:cols===3?.905:1.22);
-  const z=rows===3?1.42+row*.881:rows===2?1.75+row*1.19:2.32;
+  if(missed)return {x,y:.13,z:1.69+row*.57,scale:.207,grouped:true,yaw:0};
+  const z=rows===3?1.81+row*.715:rows===2?2.02+row*1.08:2.65;
   const s=cols===4?.238:rows===3?.264:cols===3?.327:.392;
   return {x,y:.13,z,scale:s,grouped:true,yaw:0}
  }
  function trainHint(w,i){
-  const a=w.play,p=w.b[i];
-  const express=p?.express===a.round;
+  const a=w.play,p=w.b[i],t=w.visualT??w.t;
   if(a.result){
-   if(express)return p.prize?'Express! +'+p.prize:'Express missed!';
-   return p?.prize?'Aboard! +'+p.prize:names[route(a)[5]]+' · '+a.arrivals+' aboard!'
+   const name=names[route(a)[5]];
+   if(!p)return name+' · '+a.arrivals+' aboard!';
+   if(p.prize)return name+(p.prize===3?' · Early! +3':' · Aboard! +'+p.prize);
+   return p.signal<0?'Too slow! Train went '+name:'Picked '+names[p.signal]+' · Train went '+name
   }
-  if((w.visualT??w.t)>=a.end)return 'Doors closed!';
-  if(p?.signal>=0){
-   if(express)return names[p.signal]+' Express · +'+fare(a,p)+' if right!';
-   return p.express?names[p.signal]+' · Tap to switch':'Switch or tap '+names[p.signal]+' again for +'+a.round+'!'
-  }
-  if(a.round===6&&p&&!p.express)return 'Last chance to use Express!';
-  return a.round===1?'Tap where the train will stop!':a.round===2?'Follow the gold X!':'Watch the rails through the fog!'
+  if(t>=a.end)return 'Doors closed!';
+  if(p?.signal>=0)return names[p.signal]+' ✓ · '+(early(a,p)?'Early +1 if right':'Tap to switch');
+  return a.round===1?'Tap where the train will stop!':'Follow the train · Tap its platform!'
  }
  function stationBanner(w){
-  const a=w.play,t=w.visualT??w.t;
-  const call=a.result?names[route(a)[5]]+' arrives!':t>=a.end?'Doors closed!':t>a.end-1?'Last call!':a.round>=3?'Ghost train!':'Pick a platform!';
-  return a.round+'/6 · '+call
+  const a=w.play,t=w.visualT??w.t,label=a.round+'/6 · ';
+  if(a.result)return label+names[route(a)[5]]+' arrives!';
+  if(t>=a.end)return label+'Doors closed!';
+  const bonus=t<halfway(a),left=(bonus?halfway(a):a.end)-t;
+  return label+(bonus?'Early +1 · ':'Doors close in ')+(Math.ceil(left*10)/10).toFixed(1)+'s'
  }
  // Draw three smooth, physically connected routes. A dashed white seam
  // distinguishes the elevated route in a crossing without relying on hue.
@@ -377,10 +392,30 @@
    }
   }
  }
+ // Light only the actual route, tracking the train through each turn.
+ // A small headlight leads the nose. Gray side tracks never turn gold.
+ function lightRail(path,u,paint){
+  const end=min(5,u+.38);
+  let p=engine(path,0);
+  for(let j=0;j<5&&j<end;j++){
+   const n=path[j]===path[j+1]?1:9;
+   for(let h=0;h<n&&j+h/n<end;h++){
+    const q=engine(path,min(end,j+(h+1)/n));
+    paint(p,q);p=q
+   }
+  }
+ }
  function freightArt(root,A){
   const {T,group,box,oval,mat,mesh,cyl,deck,batchParts}=A;
   deck(root,0x222854,0x16428a,0x40e6de);
-  const base=group(root);
+  // Keep the whole queue on one unmarked concourse until the reveal.
+  // A split floor under a waiting rider looks like a different selection.
+  const base=group(root),concourse=group(root),platforms=group(root);
+  concourse.name='Waiting area';platforms.name='Boarding platforms';
+  box(concourse,mat(0x37325d,-1),0,.021,2.66,9.36,.04,2.28);
+  box(concourse,mat(0x77709b,-1),0,.05,1.58,9.3,.035,.052);
+  for(const [i,x] of track.entries())box(concourse,mat(doors[i],-1),x,.043,1.27,2.96,.054,.37);
+  batchParts(concourse);
   // Sleeper planks, scalloped depot doors, platform chevrons and lamps.
   for(const [i,x] of track.entries()){
    box(base,0x121739,x,.014,-1.58,1.29,.023,4.05);
@@ -391,13 +426,13 @@
    for(const sign of [-1,1]){
     box(base,0x2c547b,x+sign*.74,.28,-3.51,.138,.66,.41);
     oval(base,gold,x+sign*.74,.64,-3.51,.12,.12,.12);
-    for(let k=0;k<5;k++)box(base,0x7894bd,x+sign*1.24,.039,1+k*.56,.073,.018,.23)
+    for(let k=0;k<5;k++)box(platforms,0x7894bd,x+sign*1.24,.039,1+k*.56,.073,.018,.23)
    }
-   box(base,mat(i%2?0x60508f:0x54427f,-1),x,.015,2.16,3.03,.029,3.27);
-   box(base,mat(doors[i],-1),x,.047,.86,2.96,.048,.51);
+   box(platforms,mat(i%2?0x60508f:0x54427f,-1),x,.015,2.16,3.03,.029,3.27);
+   box(base,mat(doors[i],-1),x,.047,.89,2.96,.048,.67);
    for(const sign of [-1,1]){
-    box(base,mat(doors[i],-1),x+sign*1.41,.045,2.32,.146,.041,2.56);
-    for(let k=0;k<4;k++)box(base,mat(white,-1),x+sign*1.41,.079,1.39+k*.68,.095,.034,.136)
+    box(platforms,mat(doors[i],-1),x+sign*1.41,.045,2.32,.146,.041,2.56);
+    for(let k=0;k<4;k++)box(platforms,mat(white,-1),x+sign*1.41,.079,1.39+k*.68,.095,.034,.136)
    }
    // Colored station trim, round clock and small night windows.
    for(const sign of [-1,1]){
@@ -409,9 +444,10 @@
    box(base,ink,x,1.062,-3.425,.029,.127,.025);
    box(base,ink,x+.045,1.031,-3.423,.094,.028,.026)
 
-   for(const sign of [-1,1])box(base,white,x+.27*sign,.055,3.56,.62,.015,.14).rotation.y=.45*sign;
-   for(let n=0;n<=i;n++)box(base,gold,x+(n-i/2)*.33,.053,3.15,.18,.02,.13)
+   for(const sign of [-1,1])box(platforms,white,x+.27*sign,.055,3.56,.62,.015,.14).rotation.y=.45*sign;
+   for(let n=0;n<=i;n++)box(platforms,gold,x+(n-i/2)*.33,.053,3.15,.18,.02,.13)
   }
+  batchParts(platforms);
   batchParts(base);
   const loco=group(root);loco.name='Night whistle';
   // A glazed mint boiler with a ghost face, brass band, glowing stack
@@ -432,64 +468,57 @@
   mesh(loco,cyl,gold,0,.94,.26,.17,.11,.17);
   oval(loco,mat(white,-1),0,1.013,.26,.115,.044,.115);
   for(let i=-2;i<=2;i++)box(loco,0xe56557,i*.161,.17,.63,.091,.147,.11);
-  batchParts(loco);
+  batchParts(loco);loco.scale.setScalar(1.14);
   const tender=group(root);
   box(tender,0x1d2042,0,.18,0,.77,.22,.48);
   box(tender,0x03b5ce,0,.33,0,.73,.19,.46);
   for(const x of [-.22,0,.22])oval(tender,0xf4fdff,x,.45,0,.125,.13,.146);
   batchParts(tender);
   const railInk=brush(root,A,'Switch yard',new T.BoxGeometry(),230);
+  const lit=brush(root,A,'Headlight',new T.BoxGeometry(),48);
   const cues=F.stageCues(root,A,59,174);
   let last;
   return w=>{
-   const a=w.play,t=w.visualT??w.t,path=route(a),u=progress(a,t),hide=dim(a,u);
+   const a=w.play,t=w.visualT??w.t,path=route(a),u=progress(a,t);
+   concourse.visible=!a.result;platforms.visible=!!a.result;
    const key=a.swap.join();
    if(last!==key){
     last=key;railInk.begin();
     tracks(a,(p,q,bend,over,h)=>{
      const h0=over?.136:.084;
      railInk.line(ink,p,q,h0,.307);
-     railInk.line(bend?gold:0xa3daff,p,q,h0+.02,.183);
+     railInk.line(0x91b2d3,p,q,h0+.02,.166);
      if(over&&h%2===0)railInk.line(white,p,q,h0+.038,.09)
     });
     railInk.end()
    }
-   cues.begin();
+   lit.begin();
+   lightRail(path,u,(p,q)=>{
+    lit.line(ink,p,q,.175,.336);
+    lit.line(gold,p,q,.2,.222)
+   });
+   lit.end();cues.begin();
    const head=engine(path,u),car=engine(path,u-.94),arrive=a.result;
-   loco.visible=!hide;tender.visible=!hide&&u>1.13;
-   loco.position.set(head.x,.132,head.z);
+   tender.visible=u>1.13;
+   loco.position.set(head.x,.207,head.z);
    loco.rotation.y=head.yaw;
-   tender.position.set(car.x,.126,car.z);tender.rotation.y=car.yaw;
-   if(!hide){
-    cues.shadow(head.x,.15,head.z,.62,.54);
-    if(!cues.reduced&&!arrive)for(let j=0;j<4;j++){
-     const age=(j*.25+t*1.32)%1,r=.074+.118*age;
-     cues.bead(j%2?0xcdeeff:0xfaffff,head.x+.15*sin(8*t+j),1.2+.57*age,head.z-.36*age,r,r,r)
-    }
+   tender.position.set(car.x,.20,car.z);tender.rotation.y=car.yaw;
+   cues.shadow(head.x,.21,head.z,.65,.58);
+   if(!cues.reduced&&!arrive)for(let j=0;j<4;j++){
+    const age=(j*.25+t*1.32)%1,r=.074+.118*age;
+    cues.bead(j%2?0xcdeeff:0xfaffff,head.x+.15*sin(8*t+j),1.3+.44*age,head.z-.36*age,r,r,r)
    }
    for(let j=0;j<3;j++){
     const side=track[j],won=arrive&&path[5]===j;
     const c=arrive?won?gold:0x817390:doors[j];
     for(const sign of [-1,1]){
      cues.bead(c,side+sign*1.24,.146,.64,.135,.125,.12);
-     cues.bead(c,side+sign*.46,.13,3.49,.123,.07,.123)
+     if(arrive)cues.bead(c,side+sign*.46,.13,3.49,.123,.07,.123)
     }
     if(won&&!cues.reduced)for(let n=0;n<19;n++){
      const f=clip((t-a.end-.25)/.97);
      cues.bead(n%3?gold:white,side+1.34*sin(n*3.68),.24+1.62*sin(PI*f)*(.65+.35*sin(n*8)),1.95+1.17*cos(n*4.7),.071,.107,.063)
     }
-    if(hide){
-     for(let n=0;n<6;n++){
-      const flow=cues.reduced?0:.037*sin(t*4+n);
-      const x=side+(n-2.5)*.44+flow;
-      cues.bead(n%2?0x987ccf:0xb896ff,x,.29,-1.52+flow,.31,.18,.155)
-     }
-    }
-   }
-   for(let k=0;k<2;k++)if(a.swap[k]>=0){
-    const x=track[a.swap[k]]+1.57,z=(zs[k*2+1]+zs[k*2+2])*.5;
-    cues.bead(ink,x,.18,z,.184,.066,.184);
-    cues.bead(gold,x,.236,z,.119,.061,.119)
    }
    for(const [i,p] of w.b.entries())if(!p.left){
     const seat=passenger(w,p,i);
@@ -504,33 +533,33 @@
  function freightFlat(ctx,w,project){
   const a=w.play,t=w.visualT??w.t,path=route(a),u=progress(a,t),c=F.courtCue(ctx,project);
   c.box(-5,-3.84,5,3.84);ctx.fillStyle='#141632';ctx.fill();
+  if(!a.result){
+   c.box(-4.68,1.52,4.68,3.8);ctx.fillStyle='#37325d';ctx.fill();
+   c.box(-4.65,1.55,4.65,1.61);ctx.fillStyle='#77709b';ctx.fill()
+  }
   for(const [j,x] of track.entries()){
    c.ring({x,z:-3.21},.64);ctx.fillStyle='#170c39';ctx.fill();c.stroke('#8172b9',.092);
    for(let d=0;d<13;d++){
     c.box(x-.42,-3.06+d*.28,x+.42,-2.94+d*.28);
     ctx.fillStyle='#524576';ctx.fill()
    }
-   c.box(x-1.49,.66,x+1.49,3.74);ctx.fillStyle='#433767';ctx.fill();
-   c.box(x-1.48,.67,x+1.48,1.15);ctx.fillStyle=css(doors[j]);ctx.fill();
-   for(const sign of [-1,1]){
+   if(a.result){c.box(x-1.49,.66,x+1.49,3.74);ctx.fillStyle='#433767';ctx.fill()}
+   c.box(x-1.48,.57,x+1.48,a.result?1.22:1.46);ctx.fillStyle=css(doors[j]);ctx.fill();
+   if(a.result)for(const sign of [-1,1]){
     c.box(x+1.32*sign,1.24,x+1.45*sign,3.62);ctx.fillStyle=css(doors[j]);ctx.fill()
    }
   }
-  tracks(a,(p,q,bend)=>{
+  tracks(a,(p,q)=>{
    ctx.beginPath();c.line(p.x,p.z,true);c.line(q.x,q.z);
-   c.stroke(bend?'#ffd65a':'#b2e8ff',.15)
+   c.stroke('#91b2d3',.166)
   });
-  if(dim(a,u)){
-   for(let i=0;i<12;i++){
-    c.ring({x:-4.48+i*.8,z:-1.55+.15*sin(i)},.45);
-    ctx.fillStyle='#baa1ff48';ctx.fill()
-   }
-   return
-  }
+  lightRail(path,u,(p,q)=>{
+   ctx.beginPath();c.line(p.x,p.z,true);c.line(q.x,q.z);c.stroke('#ffd546',.222)
+  });
   const h=engine(path,u);
   const [x,y,scale]=project(h.x,h.z);
   // Sidecar and front headlight use the same yaw as the spatial train.
-  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.rotate(-h.yaw);
+  ctx.save();ctx.translate(x,y);ctx.scale(1.14*scale,1.14*scale);ctx.rotate(-h.yaw);
   ctx.fillStyle='#20204f';ctx.fillRect(-.51,-.56,1.02,1.05);
   ctx.fillStyle='#179fbd';ctx.fillRect(-.38,-.44,.76,.88);
   ctx.fillStyle='#ffe56c';ctx.fillRect(-.42,-.35,.84,.16);
@@ -544,16 +573,16 @@
   ctx.restore()
  }
  function yardHud(w,i,{ctx,project}){
-  const a=w.play,t=w.visualT??w.t,path=route(a),u=progress(a,t),c=F.courtCue(ctx,project);
+  const a=w.play,t=w.visualT??w.t,path=route(a),c=F.courtCue(ctx,project);
   const chosen=w.b[i]?.signal??-1;
   ctx.textAlign='center';ctx.textBaseline='middle';
   for(const [j,x] of track.entries()){
    const lit=chosen===j,win=a.result&&path[5]===j;
-   c.box(x-1.5,.67,x+1.5,3.74);
+   c.box(x-1.5,.56,x+1.5,a.result?3.74:1.46);
    c.stroke(win?'#ffe760':a.result?'#625176':lit?'#fffcea':css(doors[j]),lit||win?.092:.058);
-   const [tx,ty,k]=project(x,.86,.14);
-   const word=win?(lit?'+'+w.b[i].prize:'ABOARD!'):names[j].toUpperCase()+(lit?' ✓':'');
-   ctx.font='1000 '+max(9,k*.357)+'px system-ui';ctx.lineWidth=max(2,k*.062);ctx.strokeStyle='#210e40';
+   const [tx,ty,k]=project(x,a.result?.89:1.01,.14);
+   const word=names[j].toUpperCase()+(win?' ★':lit?(a.result?' ×':' ✓'):'');
+   ctx.font='1000 '+max(10,k*.407)+'px system-ui';ctx.lineWidth=max(2,k*.062);ctx.strokeStyle='#210e40';
    ctx.fillStyle=win?'#fff776':'#fff';ctx.strokeText(word,tx,ty,k*2.62);ctx.fillText(word,tx,ty,k*2.62)
   }
   for(const [j,p] of w.b.entries()){
@@ -564,27 +593,34 @@
    ctx.beginPath();ctx.arc(x,y,r,0,2*PI);
    ctx.fillStyle=me?'#ffec79':'#1b1438';ctx.fill();
    ctx.lineWidth=max(1,unit*.041);
-   ctx.strokeStyle=p.express===a.round?'#ffd92b':me?'#1b1438':p.signal<0&&!p.reserved?'#9e92bf':a.result&&!p.prize?'#fe6093':'#55ffb6';ctx.stroke();
+   ctx.strokeStyle=me?'#1b1438':p.signal<0&&!p.reserved?'#9e92bf':a.result&&!p.prize?'#fe6093':'#55ffb6';ctx.stroke();
    ctx.font='900 '+max(7,r*(me?.74:1.15))+'px system-ui';
    ctx.fillStyle=me?'#211038':'#fff';ctx.fillText(me?'YOU':String(j+1),x,y,r*1.74)
   }
-  if(!dim(a,u))return;
-  const [x,y,k]=project(track[a.depot],-3.13);
-  ctx.font='900 '+max(14,k*.63)+'px system-ui';ctx.fillStyle='#e7ebff';ctx.fillText('?',x,y)
+  if(a.result)return;
+  // The line directly below the riders tracks the current window.
+  // The text banner names both states so they never rely on color.
+  const bonus=t<halfway(a),from=bonus?a.start:halfway(a),to=bonus?halfway(a):a.end;
+  const left=clip((to-t)/(to-from));
+  ctx.beginPath();c.line(-4.25,3.68,true);c.line(4.25,3.68);c.stroke('#352351',.127);
+  if(left>0){
+   ctx.beginPath();c.line(-4.25,3.68,true);c.line(8.5*left-4.25,3.68);
+   c.stroke(bonus?'#ffd546':'#7febff',.112,'',0)
+  }
  }
  F.add(59,{
-  title:'Ghost Freight',kind:'solo',seconds:30,action:'Choose',controls:names,
-  short:'Watch the ghost train. Tap Left, Middle or Right to board it!',
-  lesson:()=>({goal:'Follow the ghost train and pick its platform!',
-   how:'Tap Left, Middle or Right. Switch until the doors close. Tap your choice twice for Express!',
-   points:'Each catch pays 2. One Express ticket adds the train number (+1 to +6). Miss and it’s gone!'}),
+  title:'Ghost Freight',kind:'solo',seconds:30,action:'Choose',controls:names,platformAt,
+  short:'Follow the train. Tap Left, Middle or Right where it will stop!',
+  lesson:()=>({goal:'Predict the train’s stop and score the most!',
+   how:'Follow the train. Tap Left, Middle or Right. You can switch until the doors close.',
+   points:'Catch a train for 2 points. Pick during the gold timer and stay there for 1 extra!'}),
   labels(w,i){
    const a=w.play,p=w.b[i];
    return names.map((v,j)=>{
     if(a.result&&j===route(a)[5])return p?.prize?'+'+p.prize+'!':v+'!';
     if(p?.signal!==j)return v;
     if(a.result)return 'Missed';
-    return p.express===a.round?'★ +'+fare(a,p)+' ✓':v+' ✓'
+    return v+' ✓'
    })
   },
   speed:()=>0,init:yard,step:deliver,skill:pinSignal,tapReplay:reservation,bot:freightBot,route,

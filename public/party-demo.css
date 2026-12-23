@@ -702,13 +702,15 @@
 }
 /* Lift with the fruit, then let the treetops fall out of shot. */
 @keyframes pdBounce{
- 0%,100%{transform:none}21%{transform:translateY(-11px)}
+ 0%,38%,100%{transform:none}
  43%,46%{transform:translateY(9px) scale(1.2,.77)}
  52%{transform:translateY(-3px) scale(.84,1.24)}
  67%,74%{transform:translateY(-11px)}86%{transform:translateY(-6px)}
 }
 @keyframes pdLanding{
- 0%,32%,62%,100%{opacity:0}37%,55%{opacity:1}
+ 0%,62%,100%{opacity:0;transform:scale(1.7)}
+ 16%{opacity:.53;transform:scale(1.56)}
+ 37%{opacity:1;transform:scale(1.14)}45%,51%{opacity:1;transform:scale(1)}
 }
 @keyframes pdSpringUp{
  0%,33%,62%,100%{transform:none}
@@ -821,7 +823,7 @@
 @keyframes pdSwitch{0%,9%,39%,100%{opacity:.65}17%,30%{opacity:1}}
 @keyframes pdPlatform{0%,42%,94%,100%{opacity:0}46%,88%{opacity:1}}
 @keyframes pdGhost{
- 0%,16%{transform:none}38%{transform:translate(70px,12px)}
+ 0%,13%{transform:translateY(-4px)}38%{transform:translate(61px,3px)}
  64%,92%{transform:translate(103px,13px)}
  86%{opacity:1}95%,96%{opacity:0}96%{transform:none}
 }
