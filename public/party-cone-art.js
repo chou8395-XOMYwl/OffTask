@@ -350,6 +350,13 @@
     const lift=valid?sin(PI/2*clamp(age/max(90,hit-p.at)))*cos(PI/2*clamp(offset/320)):
      early?.52*sin(PI*age/min(440,hit-p.at)):0;
     const hitPose=oops?1-clamp(elapsed/480):0;
+    // Load the knees as the approaching cone reaches the takeoff tape.
+    // The tape and the physical contact line never move with the pose.
+    const brace=small||!cue||valid||early||oops||p.done?0:
+     clamp((cue.window+190-cue.left)/190)*clamp((cue.left-cue.ideal)/135);
+    const streak=p.jump>=1&&p.perfect&&(p.centers&(1<<(p.jump-1)));
+    const launch=p.jump===cue?.shot&&p.to!=null;
+    const flair=small||!valid||!streak&&!launch?0:lift;
     const leap=lift*(small?1.20:1.63);
     let slot=p.char;
     while(cast.get(slot)?.root.visible)slot+=32;
@@ -360,7 +367,17 @@
     const stride=(ms-q.open)*.001*(1+.005*seconds)+p.i*.32;
     const running=!ready&&!finished&&!valid&&!early&&!oops;
     actor.animate(small?0:stride,oops?'bonk':winner?'dance':finished?'pose':'',hitPose,running&&!small);
-    const lean=small?0:hitPose*.29*sin(PI*hitPose);
+    const lean=small?0:hitPose*.29*sin(PI*hitPose)+.109*brace;
+    // A clean chain earns a star jump. The higher hands and colored
+    // streamers show a perfect takeoff to the players on either side.
+    if(flair>.02)for(const side of [-1,1]){
+     const shade=launch?pink:gold;
+     for(let j=0;j<4;j++){
+      const k=j/4,r=u*(.103-.037*k)*flair;
+      twinkle(x+side*u*(1.04-.29*k)*flair,u*(.74+leap*(1-.79*k)),z-u*(.49+.3*k),
+       r,r*1.45,r,j%2?white:shade,-pitch,0,side*(k+flair))
+     }
+    }
     actor.root.position.set(x,u*(.078+leap),z);
     const face=Math.atan2(w*.5-x,h*2.72);
     actor.root.rotation.set(-pitch+.155+lean,face*.75+(small?0:.042*sin(j+t)),lean*.55);
@@ -370,7 +387,7 @@
     const settle=sin(PI*land);
     const squash=clamp(1-(age-50)/110)*clamp(age/60);
     const push=oops?1-hitPose*.23:valid?1+.045*lift:1;
-    actor.root.scale.set(u*(1+.052*settle),u*(push-(valid?.07*squash:0)-.108*settle),u);
+    actor.root.scale.set(u*(1+.052*settle+.061*brace),u*(push-(valid?.07*squash:0)-.108*settle-.105*brace),u);
     if(land>0&&land<1){
      const radius=u*(.88+.63*land);
      touchdown(x,1.25,z,radius,radius*.89,1,mine?mint:white,-PI/2);
@@ -395,7 +412,8 @@
       actor.feet[k].rotation.x+=lift*.74*dir;
       actor.feet[k].position.y+=lift*(dir>0?.13:.34);
       actor.feet[k].position.z+=lift*(dir>0?.45:-.29);
-      actor.arms[k].rotation.z+=lift*1.2*dir
+      actor.arms[k].rotation.z+=(lift*1.2+flair*.84)*dir;
+      actor.feet[k].rotation.x+=dir*flair*.41
      }
     }
     pool(x,1.10,z,3.44*u*(1-lift*.30+settle*.068),2.43*u*(1-lift*.26),1,null,-PI/2);

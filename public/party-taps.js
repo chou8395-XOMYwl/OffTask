@@ -119,7 +119,7 @@ function parcelStart(s,now){
   }
   cargo.push(tray.map(t=>({gold:'g',box:'p',raid:'r',bomb:'b'})[t]).join(''));deck.push(tray.indexOf('gold'))
  }
- s.extra={arcade:11,open,end,count:4,target:0,cargo,deck,path:[],crews:s.sides||undefined};
+ s.extra={arcade:11,open,end,count:4,target:0,cargo,deck,express:true,path:[],crews:s.sides||undefined};
  s.start=s.people.map((_,i)=>({score:0,pos:0,seq:0,at:0,lock:0,miss:-1,crew:s.sides?.[i],tray:0}));
  delete s.parcelClock;
  C.phase(s,'quick',now,(end+850-now)/1000)
@@ -127,12 +127,18 @@ function parcelStart(s,now){
 function grabParcel(q,p,key,at){
  const kind=({g:'gold',p:'box',r:'raid',b:'bomb'})[q.cargo[p.tray]?.[key]];
  if(!kind)return false;
+ // A clean run unlocks a special delivery. Keep collecting gold to save
+ // it for later, or trade it in now. Taking a bag also breaks the chain.
+ if(q.express){
+  p.express=kind==='box'&&p.goldChain===3;
+  p.goldChain=kind==='gold'?Math.min(3,(p.goldChain||0)+1):0
+ }
  p.tray++;p.at=at;p.last=key;p.loot=kind;p.stole=-1;
  p.miss=kind==='bomb'?key:-1;
  p.lock=at+(p.miss>=0?780:225);
  if(p.miss<0)p.pos++;
  // Predict only the local pickup. The authority settles inter-player steals.
- p.gain=kind==='gold'?2:kind==='raid'&&!q.crews?3:kind==='bomb'?-Math.min(1,p.score):1;
+ p.gain=p.express?4:kind==='gold'?2:kind==='raid'&&!q.crews?3:kind==='bomb'?-Math.min(1,p.score):1;
  p.score+=p.gain;
  return true
 }
@@ -141,13 +147,13 @@ function grabParcel(q,p,key,at){
 // Shield a victim for 1.4s and never take points from the same crew.
 function raid(s,i,at,now){
  const log=s.parcelClock??={hits:[],base:s.start.map(()=>({score:0,robbed:0,by:-1,stole:-1,gain:0}))};
- log.hits.push([at,i,s.start[i].loot]);
+ log.hits.push([at,i,s.start[i].loot,!!s.start[i].express]);
  log.hits.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
  const ledger=log.base.map(v=>({...v}));
  let sealed=0;
- for(const [index,[t,seat,kind]] of log.hits.entries()){
+ for(const [index,[t,seat,kind,express]] of log.hits.entries()){
   const row=ledger[seat];row.stole=-1;
-  row.gain=kind==='gold'?2:kind==='bomb'?-Math.min(1,row.score):1;
+  row.gain=express?4:kind==='gold'?2:kind==='bomb'?-Math.min(1,row.score):1;
   if(kind==='raid'){
    for(let j=0;j<ledger.length;j++){
     const rival=ledger[j];
@@ -346,6 +352,11 @@ function coneStart(s,now){
  const end=at+1300,target=hurdles.length;
  const racers=s.people.flatMap((p,i)=>p.left?[]:[i]);
  s.extra={arcade:45,notches:true,open,end,count:1,target,hurdles,racers,waves:0,deck:Array(target).fill(0),path:[],seed:rand(0x7fffffff)};
+ // Vary the white stripe on the middle stretch. Preserve the full
+ // gold takeoff interval and leave the opener and finale predictable.
+ // This deck travels with the room. A rejoin never redraws the targets.
+ const bends=[[0,0,0,0],[30,50,-40,-15],[-45,45,-55,55],[30,55,-40,-55]];
+ s.extra.stripes=bends[s.extra.seed%4].slice();
  s.start=s.people.map(()=>({score:0,pos:0,seq:0,lock:0,miss:-1,at:0,cleared:-1,jump:-1,
   cones:0,perfect:false,clean:0,gain:0,bonus:0,sent:0,centers:0,returns:0,boost:0}));
  C.phase(s,'quick',now,(end+450-now)/1000)
@@ -359,7 +370,9 @@ function cone(q,ms,i=q.hurdles.findIndex(t=>t>=ms)){
  if(i<0||i>=q.hurdles.length)return null;
  const at=q.hurdles[i],left=at-ms,window=q.notches?coneCourse[i][1]:oldWidths[i];
  const wave=q.racers?.length>1?launches.findIndex(k=>k<=i&&i<k+4):-1,shot=launches[wave];
- return {i,at,left,window,ideal:q.notches?coneCourse[i][2]:Math.round(.55*window),margin:80-i*2,counter:40-i,wave,shot,launch:i===shot,
+ const shift=i>=4&&i<12?(q.stripes?.[i%4]||0):0;
+ const ideal=q.notches?Math.max(94,coneCourse[i][2]+shift):Math.round(.55*window);
+ return {i,at,left,window,ideal,margin:80-i*2,counter:40-i,wave,shot,launch:i===shot,
   double:i>=q.hurdles.length-3,lit:left>=0&&left<=window}
 }
 function coneTap(q,p,key,at){

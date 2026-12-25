@@ -129,6 +129,22 @@ for(const n of [1,4,12])for(const mirror of [-1,1]){
  driveAt(a,95,0);
  assert.equal(game.hint(w,0),'Steer right  »')
 }
+// Same airborne tap reaches the room before or after touchdown. A
+// release packet must never recast it as a second stunt or drift.
+for(const lag of [0,150,250]){
+ const s=room(2),w=s.world,[p]=w.b;
+ driveAt(p,158.75,-1.85);step(s);
+ assert(p.lift>w.t);
+ step(s,600);assert.equal(game.labels(w,0)[0],'Trick!');
+ const at=w.at-w.born;
+ if(lag)step(s,lag);
+ C.drive(w,0,[0,0],'skill',at,0);
+ assert.equal(p.flipFor,p.lift);assert.equal(p.flipAt,at/1000);
+ C.drive(w,0,[0,0],'skill',at,0);
+ step(s,300);assert.equal(p.landedTrick,p.lift);
+ assert(p.boost>.63);assert.equal(p.flash,'Trick boost!');
+ assert(!p.charge)
+}
 // A drift requested on the lit exit of a bend still registers if the
 // packet trails the driver. The grace interval is bounded by 250ms.
 for(const lag of [0,50,100,150,200,250]){

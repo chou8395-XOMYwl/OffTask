@@ -72,3 +72,21 @@ for(const g of [54,55]){
  assert.deepEqual(labels,[g===54?'CASE':'P2']);
 }
 console.log('Verified',checks,'Spotlight phone and TV views, offscreen cues and bounded tracking.');
+
+// A hard turn at the near edge used to put the local rider or gardener
+// underneath the left thumb on a compact landscape phone.
+{
+ const {rig,room}=await import('./scripts/spot-check.mjs');
+ for(const g of [56,57]){
+  const W=568,H=320,me=1,{spot}=rig(g,{W,H}),{s,tick,done}=room(g,4,622);
+  for(let ms=0;ms<=30000;ms+=205){
+   tick(ms);const w=s.world;
+   spot.frame(1+ms/1000,{people:s.people,world:w,me,now:w.at,labels:true,phase:'action'});
+   const a=spot.cast.seats[me];if(w.b[me].out||!a?.base.visible)continue;
+   const [x,y]=spot.project(a.x,a.z,a.y+.35),padW=g===56?W*.22:81,padH=g===56?70:81;
+   assert(Math.hypot((x-(.04*W+padW/2))/(padW/2),(y-(H-58-padH/2))/(padH/2))>=1,'behind steering pad '+g);
+   assert(Math.hypot((x-(.96*W-41.5))/41.5,(y-(H-58-36.5))/36.5)>=1,'behind skill '+g)
+  }
+  done()
+ }
+}

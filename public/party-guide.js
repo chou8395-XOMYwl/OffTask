@@ -2,21 +2,21 @@
 (()=>{
  const C=globalThis.PartyCore;
  const lessons=[
- ["Scoop up apples and coins!", "Drive over prizes to score right away. Tap Boost to bump rivals.", "Apples +1. Coins +3. Every third pickup automatically adds +3."],
+ ["Scoop up apples and coins!", "Tap Boost to bump rivals. Boost through a third prize to recharge faster.", "Apples +1. Coins +3. Every third pickup automatically adds +3."],
  ["Bump other bubbles!", "Tap a rival or drag for power. Stay unpopped longest for a bonus. Back in next launch!", "Bump +1. Extra rivals and pops +2. Duck +2 from launch 3."],
  ["Give the funniest excuse", "Write an excuse or send a suggestion. Tap every funny answer, then Done.", "+1 per vote. +1 for voting at least once."],
- ["Collect the stars!", "Jump the red bar five times. Land near rivals to bump them!", "Star +3. Leap +1 or +3 on cue. Bump on that landing for +1."],
+ ["Collect the stars!", "Jump the red bar on cue. Steer in the air to land on a rival!", "Star +3. Leap +1 or +3 on cue. Bump on that landing for +1."],
  ["Take a bag to any bell", "Grab a bag on the left. Dodge the monster on your way right. Tap Ding to block!", "+3 per delivery. The monster takes your bag on contact."],
  ["Serve the gold bell!", "Match your bell number. Sprint into rivals to bump them aside!", "+3 per drink. Your next one is ready right away."],
- ["Grab stars. Whack rivals!", "Run over stars or tap Whack with a rival in your ring.", "+1 per star or swing that hits. You keep your points when hit."],
+ ["Grab stars. Whack rivals!", "Whack rivals inside your ring, then sprint for stars while they fly!", "+1 per star or swing that hits. You keep your points when hit."],
  ["Get in the picture!", "Get in the ring for the flash. Tap Pose to bump rivals out!", "+4 inside, +1 for posing and +1 for closest to center. Seven photos."],
  ["Claw vs. toys", "Toys, tap Wake up to join! Dash out of red. The claw needs just one catch per grab.", "Catch one for Claw +1. A miss gives Toys +1. Most points in 5 grabs."],
  ["Catch falling stars!", "Stand on gold. Tap Chomp as stars land to reach farther and bump rivals!", "Catch +2. A pink rock briefly stuns you. Nine showers."],
  ["Collect the most socks!", "Jump the vacuum! A hit spills up to 2 socks. Anyone can grab them.", "Sock +1. Jump the vacuum +3. Bump a rival on that landing for +1."],
- ["Grab the loot!", "Tap parcels as fast as you can! Dodge red bombs. Purple bags score the most.", "Box +1. Gold +2. Bag +3. Bombs stun and cost 1."],
+ ["Grab the loot!", "Tap parcels. Three golds in a row turn the next plain box mint for +4!", "Box +1. Gold +2. Bag +3. Red bombs stun and cost 1."],
  ["Launch your rocket!", "Agree on a launch time. Tap Launch together in the gold zone before red!", "More charge earns up to 6. Launch within 0.8s of your crew for +2."],
  ["Win the four-lap race!", "Tap Boost to start. Steering is automatic. Boost on gold and draft behind rivals to recharge faster.", "First across the line wins. At time up, unfinished karts rank by distance."],
- ["Paint the most tiles!", "Tap glowing tiles to paint over your rival. A star paints two!", "Most tiles wins +3. Tie +1. Five rounds."],
+ ["Paint the most tiles!", "Tap or drag across glowing tiles to steal them. A star paints two!", "Most tiles wins +3. Tie +1. Five rounds."],
  ["Build your bridge!", "Tap Build as fast as you can! Each tap adds one plank.", "Each plank earns a point."],
  ["Sell a ridiculous idea", "Write a slogan or use a suggestion. Choose one pitch to fund per group.", "Most funding wins! Smaller groups have smaller budgets."],
  ["Finish the headline", "Write about a friend or use a suggestion. In the news? Pick one favorite. Others tap all the funny ones.", "Each vote +1. The featured friend’s pick +2."],
@@ -56,10 +56,10 @@
    how:s.people.length>2?'Match your bell. Sprint beside a bumped teammate to carry both drinks to your bell!':'Match your bell. Sprint to bump your rival and deliver first!',
    points:'+3 per drink. Highest team average wins.'};
   if(g===11)return {label,goal:'Snatch the most loot!',
-   how:'Tap parcels fast! Purple bags steal from a rival. Dodge red bombs!',
+   how:'Three golds in a row unlock a mint box (+4). Purple bags steal. Avoid red!',
    points:'Box +1. Gold +2. Bag +1 plus a steal. Bomb −1 and stun. Best team average wins.'};
   if(g===14)return {label:s.people.some(p=>p.bot)?(tv?'Player vs CPU':'You vs CPU'):label,goal:'Paint the most tiles!',
-   how:tv?'Paint over rival tiles with your phone. Stars splash two!':'Tap glowing tiles to steal them for '+(blue?'blue ◆':'pink ♥')+'. A star paints two!',
+   how:tv?'Tap or drag over rival tiles. Stars splash two!':'Tap or drag on glowing tiles for '+(blue?'blue ◆':'pink ♥')+'. A star paints two!',
    points:'Most tiles wins +3. Tie +1. Five rounds.'+(s.people.filter(p=>!p.left).length%2?' Smaller crews get extra splashes.':'')};
   if(g===15)return {label,goal:'Build your bridge first!',
    how:'Tap Build fast! At halfway, pause and tap together on gold.',
@@ -75,8 +75,8 @@
    const target=s.duel?.target??C.dodge.target(s);
    return {label:role('boss','runner'),goal:boss?'Trip the runners!':'Dodge the rollers!',
     how:boss?'Tap Roll low or Roll high. Tap on gold for extra speed.':
-     tv?'Pink means jump. Blue means duck. Follow the glow on your phone!':
-     'Tap the glowing button. Jump over pink or duck under blue.',
+     tv?'Tap or swipe up to jump pink. Swipe down to duck blue!':
+     'Tap or swipe up to jump pink. Swipe down to duck blue!',
     points:'Boss needs '+target+' trips across 8 waves. Only player throws count.'}
   }
   if(g===28)return {label,goal:'Rock the crowd!',
@@ -86,7 +86,7 @@
  function lesson(s){
   if(s.game===14&&s.phase==='quick')return {label:'Tap to play',goal:'Clear the board',how:'Tap 1 through 9 in order.',points:'+1 per correct tap.'};
   if(s.game===45)return {label:s.me<0?'Jump on your phones':'One button',goal:'Jump the cones!',
-   how:'Jump on gold. Aim for the bright mark. Clear pink to send a roller!',
+   how:'Jump on gold. Aim for the moving star. Clear pink to send a roller!',
    points:'Clear +1, center +2. Last 3 double. Jump to block. Dead center returns for +1. A miss pays the sender +1.'};
   if(C.festival?.games[s.game])return C.festival.lesson(s);
   if(s.sidesBySeat){

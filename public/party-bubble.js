@@ -66,7 +66,8 @@
   if(!p||p.out||power<.08)return;
   const ax=v[0]/power,az=v[1]/power,dot=p.x*ax+p.z*az;
   const rail=Math.sqrt(Math.max(0,dot*dot+d.edge**2-p.x*p.x-p.z*p.z))-dot;
-  let length=globalThis.PartyCore.bubbleRange*Math.min(1,power),kind='open',seat=-1;
+  const reach=globalThis.PartyCore.bubbleRange*Math.min(1,power);
+  let length=reach,kind='open',seat=-1;
   if(rail<=length){length=Math.max(0,rail);kind='rail'}
   function check(q,r,j){
    if(!q||q===p||q.out)return;
@@ -84,7 +85,25 @@
   const bounce=(kind==='duck'?1.82:1.8)*(nx*ax+nz*az);
   const dx=seat>=0?nx:ax-bounce*nx,dz=seat>=0?nz:az-bounce*nz;
   const m=Math.hypot(dx,dz)||1;
-  return {x,z,length,kind,seat,dx:dx/m,dz:dz/m}
+  const hit={x,z,length,kind,seat,dx:dx/m,dz:dz/m};
+  if(kind==='rail'||kind==='duck'){
+   // Estimate just one rebound, using the same loss of speed as the
+   // simulation. Only visible, stationary targets enter this guide.
+   const along=x*hit.dx+z*hit.dz;
+   const limit=Math.sqrt(Math.max(0,along*along+d.edge*d.edge-x*x-z*z))-along;
+   let travel=Math.min(limit,(reach-length)*m),target=-1;
+   function stop(q,r,j){
+    if(!q||q===p||q.out)return;
+    const X=q.x-x,Z=q.z-z,a=X*hit.dx+Z*hit.dz,b=X*hit.dz-Z*hit.dx;
+    if(a<=0||Math.abs(b)>=r)return;
+    const t=Math.max(0,a-Math.sqrt(r*r-b*b));
+    if(t<travel){travel=t;target=j}
+   }
+   if(kind==='rail')stop(d.duck,1.23,-1);
+   d.b.forEach((q,j)=>stop(q,1.24,j));
+   if(travel>.05)hit.bank={x:x+hit.dx*travel,z:z+hit.dz*travel,travel,target}
+  }
+  return hit
  }
  // Circle the likely first target, then show the push direction for a
  // rival or the bank direction for a duck or rail. Never shown on the TV.
@@ -104,13 +123,27 @@
   const start=seat>=0?q:hit,a=seat>=0?.81:.22,b=a+.58;
   const [sx,sy]=scene.project(start.x+dx*a,start.z+dz*a);
   const [tx,ty]=scene.project(start.x+dx*b,start.z+dz*b);
+  if(hit.bank){
+   const b=hit.bank;
+   if(b.travel>1.15){
+    const [bx,by]=scene.project(b.x,b.z);
+    c.save();c.setLineDash([Math.max(3,u*.09),Math.max(4,u*.14)]);
+    c.beginPath();c.moveTo(tx,ty);c.lineTo(bx,by);stroke();c.restore()
+   }
+   if(b.target>=0){
+    const rival=d.b[b.target],[rx,ry,unit]=scene.project(rival.x,rival.z);
+    c.beginPath();c.ellipse(rx,ry,.77*unit,.77*unit*t,0,0,TAU);stroke()
+   }
+  }
   c.translate(tx,ty);c.rotate(Math.atan2(ty-sy,tx-sx));
   c.beginPath();c.moveTo(-Math.hypot(tx-sx,ty-sy),0);c.lineTo(0,0);
   c.moveTo(-.2*u,-.15*u);c.lineTo(0,0);c.lineTo(-.2*u,.15*u);stroke();
   c.restore();
+  if(hit.bank?.target>=0)return 'Bank to P'+(hit.bank.target+1);
   return kind==='rail'?'Rail bank':kind==='duck'?'Duck bank':'Bump P'+(seat+1)
  }
  function hud(c,s,d,scene,ms){
+  globalThis.PartyMidway?.bubbles(c,s,d,scene,ms);
   if(s.phase==='run'&&!quiet){
    // Rim saves fan out toward the rail. Hits shower sparks all around
    // both bubbles as they separate.
@@ -177,6 +210,7 @@
   const gain=p.score-s.last.start[s.me].score;
   if(p.out&&p.firstLoss===(s.turn-1)*135+p.fell&&p.by>=0&&s.turn<5)return 'P'+(p.by+1)+' popped you · Back next shot!';
   if(p.out)return (s.turn<5?'Popped! Back next shot':'Popped!')+(gain?'  +'+gain:'');
+  if(p.combo>=2)return p.combo+' rivals hit! · Shot +'+gain;
   if(p.quack)return gain>2?'Duck +2 · Shot total +'+gain:'Duck bounce!  +2';
   if(gain)return 'Nice bump!  +'+gain;
   if(p.bank&&d.tick-p.bank<32)return 'Safe bounce!';

@@ -127,6 +127,22 @@ for(const stage of [0,1,2,3])for(const j of [0,1]){
  assert(left&&s.world.play.finished);
  assert(s.world.play.pairs[0].finish>0)
 }
+// The final synchronized pull gives a crew a short sprint. A slower
+// handoff remains valid but cannot collect the speed bonus.
+for(const delay of [0,400,550]){
+ const s=room(2),w=s.world,d=w.play.pairs[0];
+ for(let t=0;t<600&&!d.together;t++){
+  if(t%4===0){drive(w,0);drive(w,1)}
+  C.tick(s,w.at+50)
+ }
+ assert(d.together);
+ C.drive(w,0,[0,0],'skill');
+ if(delay)C.tick(s,w.at+delay);
+ C.drive(w,1,[0,0],'skill');C.tick(s,w.at+50);
+ assert(d.open);
+ assert.equal(d.linkAt!=null,delay<=480);
+ assert.equal(w.b[0].boost>0,delay<=480)
+}
 // The pilot slides both halves into place. The runner cannot dash
 // past missing spans, and later takes over the cannon controls.
 {

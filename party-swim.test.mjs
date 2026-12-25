@@ -47,6 +47,17 @@ for(const lag of [0,90,220,250]){
  assert.equal(w.b[1].cm,0,'late chord cannot dive');
  assert.deepEqual(game.labels(w,0),['Left','Right'])
 }
+// Four clean pulls can protect a single late stroke. The room uses
+// stamped tap times even when the last packet arrives a quarter second late.
+for(const lag of [0,250]){
+ const s=pool(1),w=s.world,p=w.b[0];
+ for(let i=0;i<5;i++)press(s,0,i*360,i%2?R:L);
+ assert.equal(p.rhythm,4);
+ const start=p.cm;
+ press(s,0,2000,R,lag);
+ assert.equal(p.cm-start,203);assert.equal(p.rhythm,0);
+ press(s,0,2560,L,lag);assert(p.cm-start<406)
+}
 // First wall, color and exact timing boundaries. The tap at a wall can
 // use either thumb. Faster repeated presses should never outpace rhythm.
 for(const gap of [199,200,400,650,651]){

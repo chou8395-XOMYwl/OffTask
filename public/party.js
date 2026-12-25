@@ -445,7 +445,7 @@ async function pump(write=false){
   }
   // If a queued dash carries an earlier direction, keep the newer turn
   // or release eligible for its own write, even on a saturated connection.
-  sentAxis=next?.vector&&args.button==null&&state.world?.g>=52?args.vector:axis;
+  sentAxis=next?.vector&&args.button==null&&analogSpotlight(state.world?.g)?args.vector:axis;
   lastAxis=sentAxis.join(',');lastSent=nowT;
   if(!solo){
    if(args.button!=null)extra?.sent?.(args);
@@ -1299,7 +1299,7 @@ function paintRoom(){
   const game=s&&!plaza&&s.game!=null?s.game:-1;
   document.body.dataset.game=String(game);
   globalThis.PartyVenues?.show(game,$('sky'));
-  document.body.dataset.spotlight=game>=52&&game<=61?([53,59,61].includes(game)?'buttons':'stick'):'';
+  document.body.dataset.spotlight=analogSpotlight(game)?'stick':[53,59,61].includes(game)?'buttons':globalThis.Spot?.handles(game)?'field':'';
   document.body.dataset.phase=mode||'home';
   document.body.dataset.crowd=s?.people.length>7?'large':'small';
   if(mode!=='intro')rehearsal=null;
@@ -1484,11 +1484,11 @@ function refreshSketch(){
   trace(c,draw,0,0,300,300,'#321345',5);
   trace(c,draw,0,0,300,300,'#'+C.racerInk(lane,state.card.piece).toString(16).padStart(6,'0'),2.8)
  }else trace(c,draw,0,0,300,300);
- $('ink').textContent=draw.length>=260?'Out of ink':Math.ceil(100-draw.length/2.6)+'% ink'
+ $('ink').textContent=draw.length>=260?'Out of ink':Math.ceil(100-draw.length/2.6)+'% ink'+(!draw.length&&globalThis.PartyMidway?' · Tap or drag a stamp':'')
 }
-function addStamp(index){
+function addStamp(index,placed){
  const el=$('sketch');if(!el)return;
- const shape=index===3?racerParts[state.card.piece]:shapePaths[index];
+ const shape=placed||(index===3?racerParts[state.card.piece]:shapePaths[index]);
  if(!shape||draw.length+shape.length>260)return toast('Undo a stroke to make room.');
  // Keep a multi-stroke stamp atomic for Undo.
  (el.stamps??=[]).push([draw.length,draw.length+shape.length]);
@@ -1508,11 +1508,25 @@ function sketch(){
    const px=b%100-u%100,py=Math.floor(b/100)-Math.floor(u/100);
    if(Math.abs(dx*py-dy*px)<.55*Math.hypot(dx,dy)&&dx*px+dy*py>0&&px*px+py*py<=dx*dx+dy*dy)draw.pop()
   }
-  draw.push(a+(start?10000:0));refreshSketch()
+  draw.push(a+(start?10000:0));return true
  };
- el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);point(e,true)};
- el.onpointermove=e=>point(e);
+ el.onpointerdown=e=>{
+  if(e.isPrimary===false||e.button>0)return;
+  el.setPointerCapture(e.pointerId);if(point(e,true))refreshSketch()
+ };
+ el.onpointermove=e=>{
+  if(!el.hasPointerCapture(e.pointerId))return;
+  // Keep quick curves from becoming straight chords on a busy phone.
+  // Sample at most four sub-events and repaint once for this burst.
+  const batch=e.getCoalescedEvents?.()||[];
+  let dirty=false;
+  for(let j=0;j<batch.length;j+=Math.ceil(batch.length/4))dirty=point(batch[j])||dirty;
+  if(point(e)||dirty)refreshSketch()
+ };
+ el.onpointerup=e=>{if(point(e))refreshSketch()};
  el.onlostpointercapture=saveSocialDraft;
+ globalThis.PartyMidway?.stamps(el,k=>k===3?racerParts[state.card.piece]:shapePaths[k],refreshSketch,
+  (k,placed)=>addStamp(k,placed));
 }
 // Anonymous ballots are replaced in place by the same cards with authors and results.
 function face(p){
@@ -1776,7 +1790,9 @@ function voteWall(s,tv,ready){
   quiz.options.map((v,i)=>btn('roleChoice'+i,esc(v),'','aria-pressed="'+(ballotFor(s).role===i)+'"')).join('')+'</section>':'';
  panel.innerHTML=brief+'<section class="ballots wall'+s.game+' '+(art?'artGrid':'')+(reveal?' revealed':'')+'" data-size="'+s.choices.length+'">'+cards+'</section>'+bonus;
  panel.querySelectorAll('.drawing').forEach((c,i)=>{
-  trace(c.getContext('2d'),s.choices[i].answer,0,0,190,190);
+  // A large TV with two or three drawings benefits from a sharper print.
+  const size=tv&&s.choices.length<=6?420:280;
+  c.width=c.height=size;trace(c.getContext('2d'),s.choices[i].answer,0,0,size,size);
   if(!tv&&!ready&&!reveal&&!s.choices[i].mine)inspectDrawing(c.parentElement,s.choices[i].answer)
  })
  if(art&&reveal)artCloseup(s,mimic)
@@ -2049,14 +2065,14 @@ function effect(a){
   }
   if(w.g===0||w.g===6){
    const start=now();
-   if(bumperWait(w,self,start)>0)return;
+   if(bumperWait(w,self,start)>.100001)return;
    localMoves.special={start,previous:self.stamp}
   }
   if(globalThis.Spot?.handles(w.g)){
    // Recharge keeps running between snapshots. Judge the press by the
    // clock on this phone, as the room will, not by the last reply.
    const age=Math.max(0,Math.floor((now()-w.at)/50))*.05,p={...self,wait:Math.max(0,(self.wait||0)-age-1e-6)};
-   Spot.press({game:w.g,axis:axis.slice(),button:0,ready:C.festival.games[w.g].ready?.({...w,t:w.t+age},p,state.me)??!p.wait})
+   Spot.press({game:w.g,axis:axis.slice(),button:0,ready:C.festival.games[w.g]?.ready?.({...w,t:w.t+age},p,state.me)??(!p.wait||(w.play?C.festival.canQueue?.(w,p,state.me):C.canBuffer?.(w,p))||false)})
   }
   if(analogSpotlight(w.g)){
    // A second thumb can trigger a dash just as the first lets go. Use
@@ -2255,7 +2271,9 @@ document.addEventListener('click',async e=>{
  else if(a==='leave')modal('<h2>Leave this party?</h2><div class="row">'+btn('exit','Leave','gold')+cancel+'</div>');
  else if(a==='exit'){if(!solo)remote('leave').catch(()=>{});reset()}
 });
-function analogSpotlight(g){return g===52||g>=54&&g<=58||g===60}
+function analogSpotlight(g){
+ return C.directional(g)
+}
 function resetStick(){
  if(stick?.floating&&stick.bounds){
   pad.removeAttribute('data-floating');
@@ -2593,11 +2611,10 @@ function drawClaw(w,s,ms){
  hint.classList.toggle('urgent',inDanger||wake);
  const a=$('ability');
  if(a&&s.me>=0){
-  const owner=s.me===w.lead,wait=w.b[s.me].wait-(ms-w.at)*.001;
-  const locked=result||owner&&drop||wait>.1;
-  const label=wake?'Wake up':owner&&drop?'Steer!':buttonText(s)+(wait>.1&&!result?' · '+wait.toFixed(1)+'s':'');
-  a.classList.toggle('waiting',locked);a.classList.toggle('grabReady',!locked&&(owner?target>=0:inDanger||wake));
-  if(a.textContent!==label)a.textContent=label
+  const owner=s.me===w.lead,charge=C.festival.charge(w,s.me,ms);
+  const label=wake?'Wake up':owner&&drop?'Steer!':buttonText(s);
+  actionButton(a,label,charge,result||owner&&drop);
+  a.classList.toggle('grabReady',!result&&charge.ready&&(owner?!drop&&target>=0:inDanger||wake))
  }
 }
 // Show which rival a stationary Dash can reach, even when several
@@ -2653,7 +2670,7 @@ function adorn(w,s,ms){
  }
  if(w.play){arenaHUD(w,s,ms,text);if(s.me>=0)five?.frame(w,s)}
  if(w.g>=0&&(w.g===30||!scene.match&&!C.festival.games[w.g]?.scenePose))bumpGuide(w,s.me,ms);
- if(w.g>=52&&w.g<=61&&s.me>=0)globalThis.PartyDirector?.sideline?.(ctx,w,s.me,scene.project,W);
+ if((w.g>=52&&w.g<=61||scene.spot&&globalThis.Spot?.handles(w.g))&&s.me>=0)globalThis.PartyDirector?.sideline?.(ctx,w,s.me,scene.project,W);
  if(w.g===7)photoView?.frame(s,w,ms);
  if(w.g===0){
   const [x,y,u]=scene.project(0,-3.27);
@@ -2820,23 +2837,30 @@ function adorn(w,s,ms){
  livePrompt(w,s,ms)
 }
 let lastTeamBell=0;
+function actionButton(a,label,{level,ready,wait},locked=false){
+ if(a.meter!==level){a.meter=level;a.style?.setProperty('--meter',level+'%')}
+ if(a.textContent!==label)a.textContent=label;
+ a.classList.toggle('wideLabel',label.length>=7);
+ a.classList.toggle('waiting',locked||!ready);
+ a.classList.toggle('noMeter',locked||!wait)
+}
 function livePrompt(w,s,ms){
  if(w.g===4&&w.alarmUntil>w.t&&lastTeamBell!==w.born+w.alarmUntil){
   lastTeamBell=w.born+w.alarmUntil;
   chime([740,988],.038)
  }
  const a=$('ability');
+ const charge=a&&s.me>=0&&analogSpotlight(w.g)?C.festival.charge(w,s.me,ms):null;
  const kart=w.g===13&&s.me>=0?PartyKarts.choice(w,w.b[s.me]):null;
  if(kart==='gold'&&PartyKarts.signal(w,s.me))chime([660,990,1320],.085);
  if(a){
   const exact=w.g===0||w.g===6||w.g===13||w.g===38||w.g===39;
-  const wait=w.g===39?Math.max(0,w.b[s.me].wait-Math.max(0,Math.floor((ms-w.at)/50))*.05-1e-6):
-   w.b[s.me]?.wait-(exact?0:(ms-w.at)*.001);
+  const wait=charge?.wait??(w.b[s.me]?.wait-(exact?0:(ms-w.at)*.001));
   const finished=w.g===13&&w.b[s.me]?.finishMs!=null;
   if(w.g===13)a.disabled=finished;
   const alarm=w.g===4&&s.me!==w.lead&&w.alarmUntil>w.t&&!w.b[s.me]?.wait;
   const rescue=w.g===5&&s.me>=0&&C.cupMate(w,w.b[s.me]);
-  const label=alarm?'Team Ding!':rescue?'Sprint x2!':finished?'Finished':kart==='gold'?'Turbo!':kart==='safe'?'Boost':buttonText(w.g===40||w.g===30||w.g===33||w.g===34||w.g===36||w.g===42||w.g===50||w.g>=52?{...s,world:w}:s)+(wait>.16&&w.g!==50&&w.g<52?' · '+wait.toFixed(1)+'s':'');
+  const label=alarm?'Team Ding!':rescue?'Sprint x2!':finished?'Finished':kart==='gold'?'Turbo!':kart==='safe'?'Boost':buttonText(w.g===40||w.g===30||w.g===33||w.g===34||w.g===36||w.g===42||w.g===50||w.g>=52?{...s,world:w}:s)+(wait>.16&&w.g!==50&&w.g<52&&!analogSpotlight(w.g)?' · '+wait.toFixed(1)+'s':'');
   if(w.g===50){
    const q=C.festival.games[50].cue?.(w,s.me),[dx,dz]=q?.vector||[0,0];
    const arrow=Math.abs(dx)>Math.abs(dz)?(dx<0?'←':'→'):dz<0?'↑':dz>0?'↓':'';
@@ -2846,18 +2870,16 @@ function livePrompt(w,s,ms){
   if(w.g===33||w.g===34||w.g===35||w.g===36||w.g===40||w.g===42||w.g>=52&&C.festival.games[w.g].inRange)a.classList.toggle('inReach',wait<=.05&&!!C.festival.games[w.g].inRange(w,s.me));
   if(w.g===5)a.classList.toggle('inReach',!!rescue);
   if(w.g===4)a.classList.toggle('inReach',alarm||!w.b[s.me]?.wait&&w.b[s.me]?.dingUntil>w.t);
-  if(w.g>=52&&w.g<=61){
-   const recharge=({52:1.28,54:1.13,55:1.09,56:w.b[s.me]?.surgeUntil>w.t?.86:1.88,57:1.03,58:1.55,60:1.12})[w.g]||1;
-   const level=Math.round(Math.max(0,Math.min(1,1-wait/recharge))*100);
-   if(Number.isFinite(level)&&a.meter!==level){a.meter=level;a.style?.setProperty('--meter',level+'%')}
+  if(charge)actionButton(a,label,charge);
+  else{
+   if(a.textContent!==label)a.textContent=label;
+   a.classList.toggle('waiting',wait>(exact?0:.1))
   }
-  if(a.textContent!==label)a.textContent=label;
-  a.classList.toggle('waiting',wait>(w.g===13?.05:exact?0:.1))
  }
  const h=job({...s,world:w});if(hint.textContent!==h)hint.textContent=h;
  const urgent=/^(Pose now|Jump now|Whack now|Boost now!|Tap Boost|Sprint to bump|Tap Burst|Ding now)/.test(h)||!!w.play&&/^(Tap|Kick|Jump|Stomp|Slurp|Bite|Boogie|Block now|Dash now)/.test(h);
  hint.classList.toggle('urgent',urgent);
- if(a)a.classList.toggle('grabReady',urgent&&(w.b[s.me]?.wait||0)<.16)
+ if(a)a.classList.toggle('grabReady',urgent&&(charge?.ready??((w.b[s.me]?.wait||0)<.16)))
 }
 let last=0,lastHit=0;
 function render(t){

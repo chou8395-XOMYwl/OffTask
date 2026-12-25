@@ -19,7 +19,7 @@
   w.b.forEach((p,i)=>Object.assign(p,{
    x:(i-(n-1)/2)*spacing(n),z:edge,dx:0,dz:1,giant:n>9?.82:n>6?.9:1,
    strokeAt:-1,pressed:-1,hand:0,wallAt:-1,dive:-1,release:-1,glide:0,cm:0,
-   splash:-1000,kick:-1000,flail:-1000,fast:0
+   splash:-1000,kick:-1000,flail:-1000,fast:0,rhythm:0,savedAt:-1000
   }))
  }
  const canDive=(w,i,now)=>w.b[i]?.dive<0&&w.b[i].cm<=125&&now-w.born<=1150;
@@ -37,7 +37,7 @@
   p.pressed=at;
   const turn=p.wallAt>=0,age=at-p.wallAt;
   if(!turn&&p.hand===hand){
-   p.flail=at;
+   p.flail=at;p.rhythm=0;
    F.say(w,p,'Switch!',.32);
    return
   }
@@ -47,8 +47,15 @@
   // double tap must not incur a second penalty.
   const push=turn&&age>=200&&age<=650;
   const pace=.5+.097*unit((gap-180)/(beat-180));
+  // Four clean pulls earn one protected stroke. A slightly late
+  // pull may use the stored glide, but it can never beat the ideal
+  // distance per second. A flail, turn or long pause breaks the chain.
+  const chain=p.rhythm||0;
+  const rescue=!turn&&chain===4&&gap>470&&gap<=650;
+  p.rhythm=!turn&&gap>=beat&&gap<=470?min(4,chain+1):0;
+  if(rescue){p.savedAt=at;F.say(w,p,'Glide save!',.44)}
   const power=gap<beat?round(pace*gap):
-   gap<=470?203:max(125,203-round((gap-470)*.31));
+   gap<=470||rescue?203:max(125,203-round((gap-470)*.31));
   const target=(leg(p.cm)+1)*length;
   p.cm=min(target,p.cm+(push?bump:power));
   p.strokeAt=p.splash=at;p.hand=hand;p.wallAt=-1;p.flail=-1000;
@@ -68,7 +75,7 @@
  const tapReplay={
   active:(w,p)=>!w.play.finished&&(p.finishMs==null||ms(w)-p.finishMs<=250),
   fields:['strokeAt','pressed','hand','wallAt','dive','release','glide','cm','score',
-   'splash','kick','flail','fast','finishMs','flash','flashUntil','tag'],
+   'splash','kick','flail','fast','rhythm','savedAt','finishMs','flash','flashUntil','tag'],
   after(w,p){
    glide(p,ms(w));
    // An overtaken stroke may change which stroke crossed the line.
@@ -87,7 +94,7 @@
    if(canDive(w,i,w.born+at)){
     p.dive=at;p.splash=at;p.hand=0;p.pressed=-1;
     // Simultaneous and staggered touches get the same launch.
-    p.score=p.cm=125;p.strokeAt=-1;p.fast=0;
+    p.score=p.cm=125;p.strokeAt=-1;p.fast=0;p.rhythm=0;p.savedAt=-1000;
     F.say(w,p,'Dive!',.52)
    }
    return
@@ -173,6 +180,8 @@
   if(t-p.flail<380)return 'Switch to '+next+'!';
   if(p.fast>=2&&!ready)return 'Ease up · Follow the lights!';
   if(!p.hand)return 'Tap left, right, left, right!';
+  if(t-p.savedAt<360)return 'Glide save! Next · '+next;
+  if(p.rhythm===4&&!near(p))return 'Glide ready · Tap '+next+'!';
   if(near(p)&&leg(p.cm)<3)return 'Tap '+next+' · Wall ahead!';
   return 'Length '+(leg(p.cm)+1)+'/4 · '+(!ready?'Next up · '+next:'Tap '+next+'!')
  }
@@ -207,7 +216,7 @@
   short:'Swim four lengths. Match the L and R lights and kick off on gold!',
   lesson:()=>({goal:'Win the 100 m pool race!',
    how:'Hold both to dive. Lift on cue, then tap left and right as your lane lights up.',
-   points:'Tap either side on gold for a turbo turn. First to finish wins, or furthest at time out.'}),
+   points:'Four on-beat pulls protect one late stroke. Tap either side on gold for a turbo turn. First to finish wins!'}),
   // A narrow leaderboard shows completed metres. The lane, player
   // card and podium retain exact distances, and ties use centimetres.
   live:n=>n>=finish?result(n):floor(n/100)+'m',
@@ -337,8 +346,9 @@
      const rz=z-dir*(.21+.85*k);
      if(abs(rz)>3.22)continue;
      for(const side of [-1,1]){
-      const r=(boost?.099:deep?.078:.065)*(1-k);
-      cues.bead(boost&&k<.4?gold:k<.52?cream:cyan,x+side*(.10+.27*k),.11,rz,r,.059,.084+.085*k)
+      const glide=p.rhythm===4||now-p.savedAt<480;
+      const r=(boost?.099:deep?.078:glide?.096:.065)*(1-k);
+      cues.bead(boost&&k<.4?gold:glide&&k<.63?0x67ffd7:k<.52?cream:cyan,x+side*(.10+.27*k),.11,rz,r,.059,.084+.085*k)
      }
     }
     if(still||age<0||age>.46)continue;
@@ -423,6 +433,15 @@
    c.fillRect(xx-rail/2,yy+.33*h,rail,h*.104);
    c.fillStyle=ready?'#ffffff':bright;
    c.fillRect(xx-rail/2,yy+.33*h,rail*level,h*.104);
+   // Four separate lights sit below the cue, never on the L/R text.
+   if(phase==='stroke'){
+    const gliding=p.rhythm===4;
+    for(let j=0;j<4;j++){
+     const r=max(2,min(rail*.104,h*.109)),x=xx+rail*(j-1.5)*.256;
+     panel(c,x,yy+h*.68,2*r+1,2*r+1,'#142857');
+     panel(c,x,yy+h*.68,2*r,2*r,gliding?'#56ffd4':j<p.rhythm?'#fffbd2':'#31518f')
+    }
+   }
    if(turn(p,t)){
     const [ax,ay]=project(p.x,-wall(p.cm)*.65,.16);
     c.fillStyle='#ffde30';c.strokeStyle='#30205f';c.lineWidth=max(1,u*.054);

@@ -12,6 +12,9 @@
  // Leave hit tests, ownership, landing arcs and scores to the room.
  const poses={
   //             scale   lift   pitch  lean
+  30:[.09,.11,.28,.14],31:[.08,.19,-.24,.16],32:[.16,.04,.31,.08],
+  33:[.1,.1,-.3,.15],34:[.11,.14,.36,.19],36:[.13,.08,.32,.2],
+  39:[.09,.09,.51,.22],40:[.12,.14,.43,.13],
   52:[ .16, .12,-.35,0],    // Puff up before a gust.
   54:[ .09, .26, .56,.12],  // Tuck into the dive.
   55:[ .21, .03,-.20,0],    // Wind up a magnetic pulse.
@@ -25,7 +28,7 @@
      p.shoveUntil>w.t||w.play?.finished||w.play?.result||w.play?.closed)return false;
   // The snapshot may still show a cooldown that expired on this phone.
   // Three dashes accept a press in the last tenth of their recharge.
-  const grace=[54,55,60].includes(w.g)?.1:0;
+  const grace=[30,31,32,33,34,36,39,40,54,55,60].includes(w.g)?.1:0;
   return !(p.wait>Math.max(0,Math.floor((at-w.at)/50))*.05+grace+1e-6)
  }
  function anticipate(w,p,event,age,reduced){

@@ -36,13 +36,13 @@
   const sizeFor=n=>n>8?.41:n>5?.47:.525;
   // One pass over every seat. `view.pose` runs last and may override.
   function update(w,ctx,view){
-   const {t,dt,me,people,still}=ctx,def=globalThis.PartyCore.festival.games[w.g],n=w.b.length;
+   const {t,dt,me,people,still}=ctx,def=globalThis.PartyCore.festival.games[w.g]||view,n=w.b.length;
    blobs.begin();halo.visible=back.visible=arrow.visible=false;
    for(let i=0;i<max(seats.length,n);i++){
     const p=w.b[i],person=people[i];
     if(!p||!person||p.left||p.out||person.left){if(seats[i])seats[i].base.visible=false;continue}
     const a=seat(i),m=costume(a,person.char),fresh=a.fresh!==false;a.fresh=false;
-    a.base.visible=true;
+    a.base.visible=true;a.body.visible=true;
     const place=def.scenePose?.(w,p,i,me)||null;
     if(place?.hidden){a.base.visible=false;continue}
     const X=place?.x??p.x,Z=place?.z??p.z,Y=(place?.y??0)+(place?0:(def.height?.(w,p)??0)+(p.stageY||0)),size=(place?.scale??sizeFor(n)*(i===me?1.05:1));

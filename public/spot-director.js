@@ -1,4 +1,4 @@
-// Spotlight engine: the frame driver. PartyArt hands games 52–61 here.
+// Spotlight engine: the frame driver. PartyArt hands each registered view here.
 // It compares room snapshots to find events, steers the camera, runs the
 // actors and effects, and calls the current game's view.
 (()=>{
@@ -13,7 +13,7 @@
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
   let W=0,H=0,sized='',active=null,view=null,room=null,born=null,game=-1,last=0,tier=0,slow=0,crawl=0,count=0,stalls=0;
   const seen=new Map(),fired=new Map(),memory=new Map();
-  const ctx={T,kit,fx:juice,cam,cast,still,scene,dust:0xffffff,
+  const ctx={T,kit,arenaTools:tools.arenaTools,toyModel:tools.toyModel,tools,fx:juice,cam,cast,still,scene,dust:0xffffff,
    // edge('key',value): true once each time the value changes. The first
    // sight of a key is silent, so joining late never replays old events.
    edge(key,value){const had=seen.has(key),old=seen.get(key);seen.set(key,value);ctx.before=old;return had&&old!==value},
@@ -101,7 +101,7 @@
     s.points=[{x:l,z:n},{x:r,z:n},{x:l,z:f},{x:r,z:f},{x:(l+r)/2,z:n,y:b.top??1.5}];
     if(s.x===undefined)s.x=(l+r)/2
    }
-   if(follow&&me){const m=max(0,b.x+.8-span/2);s.x=clamp(me.x,-m,m)}
+   if(follow&&me){const m=max(0,b.x+.8-span/2);s.x=clamp(me.x+(s.bias??0),-m,m)}
    s.span=span;s.tilt??=typeof view.tilt==='function'?view.tilt(W/H,phone):(view.tilt??50)+(tall?12:0);
    return s
   }
@@ -129,11 +129,11 @@
    const w0=opts.world,g=w0.g,preview=!!opts.preview,me=opts.me??-1,phone=me>=0;
    painted=globalThis.performance?.now()??0;
   const gap=time-last,dt=clamp(gap,0,.05);last=time;
-   pace(gap,!preview&&game===g&&born===w0.born);size(phone,preview,!!globalThis.PartyCore.festival.games[g].controls);
+   pace(gap,!preview&&game===g&&born===w0.born);size(phone,preview,!!globalThis.PartyCore.festival.games[g]?.controls);
    if(!W||!H)return;
    enter(g,w0);
    let w=w0;
-   Object.assign(ctx,{dt,gap:clamp(gap,0,.3),time,preview,me,phone,W,H,tall:W/H<=1,people:opts.people,now:opts.now??0,screenOn:!!opts.screenOn,quality:tier,world:w0});
+   Object.assign(ctx,{dt,gap:clamp(gap,0,.3),time,preview,me,phone,W,H,tall:W/H<=1,people:opts.people,now:opts.now??0,screenOn:!!opts.screenOn,quality:tier,practiceSeat:opts.practiceSeat,world:w0});
    if(preview){
     // Rehearsals tick at 20 Hz with no predictor. Ease between their steps.
     ctx.t=ctx.t===undefined||abs(ctx.t-w0.t)>.4||active===null?w0.t:clamp(ctx.t+dt,w0.t-.06,w0.t+.06);
@@ -162,24 +162,59 @@
    if(star>=0&&cast.seats[star]&&!phone){const q=cast.seats[star],[X,Y,u]=cam.project(q.x,q.z,q.y+q.size*2.6);taken.push({x:X,y:Y,half:u*.42,tall:u*.55})}
    const order=tags.map((_,i)=>i);if(star>=0)order.splice(order.indexOf(star),1),order.unshift(star);
    for(const i of order){
-    const el=tags[i],a=cast.seats[i],p=w.b[i],show=!!(opts.labels&&!phone&&p&&!p.left&&!p.out&&a?.base.visible&&view.names!==false&&!def.scenePose);
+    const el=tags[i],a=cast.seats[i],p=w.b[i];
+    // A small locator follows the local player, even when a taller toy
+    // blocks the 3D pointer. Keep custom lane and targeting views clear.
+    const local=phone&&i===opts.me&&w.g<52&&w.g!==13&&globalThis.PartyCore.directional(w.g);
+    const show=!!(opts.labels&&(!phone||local)&&p&&!p.left&&!p.out&&a?.base.visible&&view.names!==false&&!def?.scenePose);
     if(el.hidden===show)el.hidden=!show;
     if(!show)continue;
-    const name=(opts.people[i].name||'').slice(0,8),text=n>6?'P'+(i+1):'P'+(i+1)+' '+name;
+    if(local){
+     const [x,y,u]=cam.project(a.x,a.z,a.y+a.lean.position.y+a.size*2.85+(view.arrow?.(w,ctx)||0));
+     // Lift the label above the first score pop. The floor ring stays put.
+     const Y=clamp(y-16-(ctx.arrowHide>0?min(28,u*.52):0),H*cam.safe.top+12,H*(1-cam.safe.bottom)-14);
+     const X=clamp(x,26,W-26);
+     if(el.textContent!=='YOU')el.textContent='YOU';
+     el.className='tag spotMe';el.style.maxWidth='';
+     el.style.transform='translate(-50%,-50%) translate('+Math.round(X)+'px,'+Math.round(Y)+'px)';
+     taken.push({x:X,y:Y,half:25});continue
+    }
+    const name=Array.from(opts.people[i].name||'').slice(0,8).join('');
+    const cookie=w.g===40&&n>6,safe=cookie&&def.safe(w,p);
+    const text='P'+(i+1)+(cookie?(safe?' ✓':' ×'):n>6?'':' '+name);
     if(el.textContent!==text)el.textContent=text;
-    el.className=i===star?'tag index holder':'tag index';
+    el.className=cookie?'tag index '+(safe?'cookieIn':'cookieOut'):i===star?'tag index holder':'tag index';
     const [x,y]=cam.project(a.x,a.z+.62,a.y*.0+.02);
-    // In a scrum, tags stack downward instead of covering one another.
-    const font=clamp(W*.0117,13,22),half=text.length*font*.3+9,line=font+8,X=clamp(x,half,W-half);let Y=clamp(y,16,H-14);
-    for(let k=0;k<5&&taken.some(q=>abs(q.x-X)<q.half+half&&abs(q.y-Y)<(q.tall?q.tall+line/2:line));k++)Y+=line*.9;
-    taken.push({x:X,y:Y,half});
+    // Find the closest gap around a player's feet. Never stack a name
+    // through the toolbar. The padding is tied to the display's CSS font.
+    const font=clamp(W*.0117,13,22),line=Math.ceil(font*1.52+6);
+    // Reserve extra space for wide glyphs. Bound the CSS box by exactly
+    // the same budget, including padding, without measuring layout per tick.
+    const wide=n<=6?(name.match(/[MW@%\u0080-\uffff]/gu)||[]).length:0;
+    const half=Math.ceil(font*(text.length*.37+wide*.19+.59))+4;
+    el.style.maxWidth=(2*half-4)+'px';
+    const top=H*cam.safe.top+line/2,bottom=H*(1-cam.safe.bottom)-line/2;
+    const x0=clamp(x,half+2,W-half-2),y0=clamp(y,top,bottom);
+    let X=x0,Y=y0;
+    const room=(left,v)=>!taken.some(q=>abs(q.x-left)<q.half+half&&abs(q.y-v)<(q.tall?q.tall+line/2:line));
+    if(!room(X,Y)){
+     search:for(let r=1;r<=5;r++)for(let dx=0;dx<=r;dx++)for(const dir of [1,-1]){
+      if(!dx&&dir<0)continue;
+      const px=clamp(x0+dir*dx*(2*half+1),half+2,W-half-2);
+      for(const sign of [1,-1]){
+       const py=clamp(y0+sign*(r-dx)*(line+1),top,bottom);
+       if(room(px,py)){X=px;Y=py;break search}
+      }
+     }
+    }
+    taken.push({x:X,y:Y,half,cookieSeat:cookie?i:undefined});
     el.style.transform='translate(-50%,-50%) translate('+Math.round(X)+'px,'+Math.round(Y)+'px)'
    }
   }
-  const api={frame,project:cam.project,cam,ctx,kit,cast,fx:juice,scene,skip:false,
+  const api={frame,labels:taken,project:cam.project,cam,ctx,kit,cast,fx:juice,scene,skip:false,
    get tilt(){return Math.sin(cam.state.pitch)},leave(){
     sized='';tier=count=slow=crawl=stalls=last=0;
-    for(const el of tools.tokens||[]){el.hidden=true;el.className='tag'}
+    for(const el of tools.tokens||[]){el.hidden=true;el.className='tag';el.style.maxWidth=''}
    },
    get tier(){return tier},set tier(v){tier=v;sized=''}};
   return api
@@ -197,5 +232,5 @@
  };
  // Is the 3D engine really on screen? False for the 2D fallback and paired pads.
  S.live=()=>(globalThis.performance?.now()??0)-painted<500;
- S.handles=g=>g>=52&&g<=61&&!!views[g]
+ S.handles=g=>Object.hasOwn(views,g)
 })();

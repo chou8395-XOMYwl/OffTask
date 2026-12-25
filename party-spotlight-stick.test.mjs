@@ -30,6 +30,7 @@ const client=Function('state','C','width','height','handset',`
  const traffic=C.traffic.create(),pending=[],remote=(name,args)=>new Promise(()=>log.push(args));
  let stick,drag,driveTimer,seq=0,axis=[0,0],sentAxis=axis,lastAxis='0,0',lastSent=0,keys={};
  ${part('function queueDrive(', 'async function send(')}
+ ${part('function bumperWait(', 'function inReach(')}
  ${part('function effect(a){',"document.addEventListener('click',async")}
  ${part('function analogSpotlight(', 'function survivalHUD(')}
  return {listeners,world,pad,bpad,main,attrs,log,projections,swipes,windups,timers,traffic,queueDrive,axis:()=>axis}
@@ -37,8 +38,8 @@ const client=Function('state','C','width','height','handset',`
 const thumb=(x,y,id=1,target=null)=>({pointerId:id,target,clientX:x,clientY:y,button:0,preventDefault(){}});
 const press={target:{closest:()=>({dataset:{do:'skillspecial'}})},button:0,pointerId:2,preventDefault(){}};
 const room=(g,handset=false,width=112)=>client({me:0,people:[{},{}],phase:'action',game:g,partyMode:handset?'couch':'remote',
- world:{g,b:[{},{}]}},PartyCore,width,g===56?70:width,handset);
-for(const g of [52,54,55,56,57,58,60])for(const handset of [false,true]){
+ world:{g,at:400,b:[{wait:0},{wait:0}]}},PartyCore,width,g===56?70:width,handset);
+for(const g of PartyCore.menu.filter(PartyCore.directional))for(const handset of [false,true]){
  const w=room(g,handset,handset?172:112);
  const {world,main,attrs,listeners:events,axis}=w;
  events.mainpointerdown(thumb(42,454,1,main));
@@ -157,7 +158,7 @@ for(const g of [53,59,61]){
  assert.deepEqual(w.axis(),[1,0]);
  w.listeners.blur();assert.deepEqual(w.axis(),[0,0])
 }
-console.log('Seven Spotlight sticks passed Remote and TV, including two thumbs, short swipes, diagonal limits, steering reversals, ordered dash and release.');
+console.log('All 26 directional games passed Remote and TV, including two thumbs, short swipes, diagonal limits, steering reversals, ordered dash and release.');
 // Deliver the same two-thumb inputs to the actual room endpoint after
 // a newer direction/stop has committed. An inverted second tap must not
 // give the action the new heading or make a stopped thumb start running.
@@ -171,7 +172,7 @@ console.log('Seven Spotlight sticks passed Remote and TV, including two thumbs, 
  const clock=Date.now;let now=1800000000000;
  Date.now=()=>now;
  try{
-  for(const partyMode of ['remote','couch','hybrid'])for(const game of [52,54,55,56,57,58,60]){
+  for(const partyMode of ['remote','couch','hybrid'])for(const game of PartyCore.menu.filter(PartyCore.directional)){
    const tv=partyMode!=='remote',keys=Array.from({length:3},()=>crypto.randomUUID());
    let code;
    async function call(i,action='poll',args={},status=200){
@@ -197,7 +198,7 @@ console.log('Seven Spotlight sticks passed Remote and TV, including two thumbs, 
     assert.equal(p.seq,3);
     assert.equal(p.actionSeq.skill,2);
     for(const k of ['mx','mz','dx','dz','press'])assert.equal(p[k],newest[k],k+' changed on late tap');
-    assert(p.wait>0);
+    if(game!==8)assert(p.wait>0,game+' did not recharge');
     if(game===52)assert(p.boost>0);
     if(game===54)assert.deepEqual([p.glideX,p.glideZ],[1,0]);
     if(game===58)assert.deepEqual([p.needleX,p.needleZ],[1,0]);
@@ -210,7 +211,7 @@ console.log('Seven Spotlight sticks passed Remote and TV, including two thumbs, 
   }
  }finally{Date.now=clock;db.close()}
 }
-console.log('Worker preserved the original skill heading and newest stick after reordered and duplicate actions in TV, hybrid and remote rooms.');
+console.log('Worker preserved the original skill heading and newest stick after reordered and duplicate actions across all directional games in TV, hybrid and remote rooms.');
 // A fast Dive travels briefly in its intended direction even when
 // released on the same tick. A new turn wins without waiting to land.
 for(const turn of [false,true]){

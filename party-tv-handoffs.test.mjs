@@ -25,6 +25,7 @@ const client=Function('C','first','key','setTimeout','clearTimeout','fetch','obs
  let state,epoch=0,command=false,seq=0,attempt=0,timer,driveTimer,traffic=C.traffic.create();
  let axis=[0,0],sentAxis=axis,lastAxis='0,0',lastSent=0,pending=[],localMoves={},raceQueue,locked;
  ${part('let visibilityStamp=', '// Keep the local queue')}
+ ${part('function analogSpotlight(', 'function resetStick(')}
  ${part('function projectTaps(', 'function clearInput(')}
  function sync(r,roundTrip=0){
   if(!r.warmup){

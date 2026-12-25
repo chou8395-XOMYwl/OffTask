@@ -5,11 +5,11 @@
  let seed=+(q.get('seed')||7);Math.random=()=>((seed=seed*16807%2147483647)-1)/2147483646;
  const C=PartyCore,me=tv?-1:+(q.get('me')||0),BORN=1e6;
  document.body.className='arena live festival '+(tv?'display':'');
- Object.assign(document.body.dataset,{game:g,spotlight:[53,59,61].includes(g)?'buttons':'stick',phase:'action',crowd:n>7?'large':'small'});
+ Object.assign(document.body.dataset,{game:g,spotlight:C.directional(g)?'stick':[53,59,61].includes(g)?'buttons':'field',phase:'action',crowd:n>7?'large':'small'});
  for(const e of document.querySelectorAll('main>*:not(#world)'))e.style.display='none';
  PartyVenues?.show(g,document.getElementById('sky'));
  const s={game:g,phase:'action',me,now:BORN,since:BORN,until:BORN+4e4,input:{},people:Array.from({length:n},(_,i)=>({name:C.names[(i*3)%20],char:(i*3)%20,bot:tv||i!==me||q.get('bots')==='all'}))};
- const def=C.festival.games[g];if(def.kind!=='solo')C.teams.prepare(s,g);
+ const def=C.festival.games[g]||{};if(def.kind&&def.kind!=='solo')C.teams.prepare(s,g);
  C.world(s,g,BORN);
  const scene=PartyArt.create(document.getElementById('stage')),motion=C.motion(),guide=document.getElementById('guide'),ctx=guide.getContext('2d'),world=document.getElementById('world');
  let at=BORN,seq=0,script=[];

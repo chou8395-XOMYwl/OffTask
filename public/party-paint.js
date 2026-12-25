@@ -160,12 +160,21 @@
    })
   }
  }
+ // Derive the current streak from the confirmed paint string. Delayed
+ // brush corrections and restored sessions therefore agree by construction.
+ function cleanRun(a,p){
+  let j=p.paint.length;
+  while(j&&precision(a,j-1,p.paint[j-1])>=.94)j--;
+  return p.paint.length-j
+ }
  function hint(w,i){
   const p=w.b[i];
   if(w.play.result)return p?p.score+' of 100 · Look at those lines!':'Whose brush went wild?';
   if(!p)return 'Follow the gold line!';
   if(!p.started)return 'Slide up or down on the paper';
   if(w.t-p.lastWet>=2.55)return 'Slide to paint again!';
+  const streak=cleanRun(w.play,p);
+  if(streak>=8)return (streak/rate).toFixed(1)+'s on target! · Follow the gold line';
   return 'Slide up and down with the gold line'
  }
  const clock=w=>w.visualT??w.t;
@@ -271,6 +280,13 @@
    ring(x,decode(ch),r*.4,'#fff7dd','#a4163b',2)
   }
   const goal=target(a,time),hit=abs(brush-goal)<.156;
+  // A brief warning keeps a steady hand from drying up without notice.
+  if(p.started&&clock(w)-p.lastWet>1.9){
+   c.textAlign='center';c.textBaseline='middle';
+   c.font='900 '+min(15,H*.15,W*.05)+'px system-ui';
+   c.fillStyle='#99254e';c.fillText('↕ SLIDE',W*.15,goal<0?H*.82:H*.18,W*.27)
+  }
+  if(hit&&p.started&&time>0&&clock(w)-p.lastWet<2.55)globalThis.PartyMidway?.ink(c,tip,y(brush),r,time,colors[i]);
   ring(tip,goal,r*1.7,null,hit&&p.started?'#0b9670':plum,3);
   ring(tip,brush,r*1.13,colors[i],plum,3.5);
   ring(tip,brush,r*.89,null,'#fff',2);
@@ -503,6 +519,14 @@
      }
      c.restore()
     }
+   }
+   // A small seal beside the best live stroke stays visible on a TV
+   // even when the host and all eleven guests are painting together.
+   if(!final&&p.started&&!p.left&&!p.miss&&p.paint.length>=5&&p.paint.length%5<2&&
+      precision(w.play,p.paint.length-1,p.paint.at(-1))>.94){
+    const [X,Y]=project(l.tip,l.y+p.ink*l.amp,.146);
+    c.save();c.strokeStyle='#0b9670';c.fillStyle='#fffc99';c.lineWidth=1.5;
+    c.beginPath();c.arc(X,Y,clamp(font*.24,2,6),0,2*PI);c.fill();c.stroke();c.restore()
    }
    if(!meHere||final)return;
    const [cx,cy]=project(l.tip,l.y+target(w.play,clock(w)-warm)*l.amp,.123);

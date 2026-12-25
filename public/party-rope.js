@@ -46,13 +46,19 @@
   // deterministic and the maximum duration of a round cannot drift.
   const random=F.rand((w.seed??0)+r*101),delta=Math.floor(random*3)-1;
   dist[1]+=delta;dist[2]-=delta;
+  // A delayed return and a quick return share the exact same duration.
+  // Vary them together so that a memorized beat won't clear every heat.
+  if(r>1){
+   const swing=Math.floor(F.rand((w.seed??0)+r*303)*4)-1;
+   dist[3]+=swing;dist[5]-=swing
+  }
   let t=ms(w.t);
   const marks=dist.map(ticks=>(t+=ticks*50)/1000);
   Object.assign(a,{round:r,turn:0,start:w.t,marks,flip:r===1?-1:r===2?2:4,
    pair:r===1?-1:r===2?4:3,dir:r===2?-1:1,count:0,result:false,finished:false,
    winners:[],shared:0,sudden:false,next:0});
   for(const p of w.b){
-   Object.assign(p,{x:p.home,z:p.row,leap:-1,tripped:0,clear:false,spent:false,perfect:false,win:false,
+   Object.assign(p,{x:p.home,z:p.row,leap:-1,clearAt:null,tripped:0,clear:false,spent:false,perfect:false,win:false,
     cheer:-1,beatCheers:0,cheerTurn:-1,attempted:false,rescue:-1,wait:0,dx:0,dz:1,tag:'',flash:'',flashUntil:0,stageY:0,stageScale:1,stageRoll:0,
     stagePitch:0,hit:0});
    if(!p.left)a.count++
@@ -98,7 +104,7 @@
   if(lead<0||p.spent||pressed<=prev||ms(p.leap)>prev&&pressed-ms(p.leap)<600)return;
   p.leap=pressed/1000;
   p.spent=lead<=820;
-  p.clear=pressed>=ms(a.go);
+  p.clear=pressed>=ms(a.go);p.clearAt=p.clear?a.end:null;
   p.perfect=p.clear&&inStar(a,pressed);
   if(p.perfect)F.say(w,p,'★ Perfect!',.47);
   else if(p.clear&&a.sudden)F.say(w,p,pressed<center(a)?'Too soon!':'Too late!',.46);
@@ -158,7 +164,16 @@
   a.turn++;prepare(a)
  }
  function pose(w,p,i,t,low){
-  const age=t-p.leap,f=unit(age/.60),hop=4*f*(1-f);
+  // A clear on either edge of gold must actually be above the cable
+  // on contact. Sample each side of the arc against the room clock.
+  const age=t-p.leap,f=unit(age/.60);
+  const crossing=p.clearAt??(p.clear?w.play.end:null),until=crossing-p.leap;
+  let hop=4*f*(1-f);
+  if(crossing!=null&&age>=0){
+   const up=max(.075,until*.74);
+   const phase=age<up?.5*age/up:.5+.5*unit((age-up)/(until+.295-up));
+   hop=max(4*phase*(1-phase),.47*unit(1-abs(t-crossing)/.078))
+  }
   p.dx=0;p.dz=1;
   if(p.tripped){
    const k=low?1:unit((t-p.tripped)/.78),slide=k*k*(3-2*k);
@@ -180,6 +195,11 @@
  // The player rig restores its normal stance before each animation.
  function tuck(w,p,i,avatar,model,low){
   if(low)return;
+  const t=w.visualT??w.t,near=unit(1-(w.play.go-t)/.18);
+  const brace=!p.tripped&&!p.spent&&!w.play.result&&t<w.play.go?near*near:0;
+  const land=p.clearAt!=null?sin(PI*unit((t-p.clearAt-.266)/.123)):0;
+  const squeeze=.096*brace+.15*land;
+  avatar.scale.y*=1-squeeze;avatar.scale.x*=1+.55*squeeze;
   const u=hopLevel(p);
   if(!u)return;
   for(let j=0;j<2;j++){
@@ -532,7 +552,14 @@
      signals.bead(p.perfect?mint:pearl,x+side*r*(.38+.54*lift),
       .075+.13*sin(PI*lift),.19,scale,.71*scale,scale)
     }
-    if(p.win&&!low)for(let j=0;j<7;j++){
+   if(p.perfect&&!low&&now>=p.leap&&now-p.leap<.41){
+    const f=unit((now-p.leap)/.41);
+    for(let j=0;j<5;j++){
+     const a=TAU*j/5+.63*f;
+     signals.bead(j%2?mint:sun,x+.85*r*cos(a),.12+.56*sin(f*PI),.33*sin(a),.09*(1-f))
+    }
+   }
+   if(p.win&&!low)for(let j=0;j<7;j++){
      const u=(w.play.next-now+j/7)%1;
      signals.bead(j%2?gold:pearl,x+.56*sin(TAU*j/7),.12+u*2.37,.12+.51*cos(TAU*j/7),.06)
     }
@@ -596,6 +623,15 @@
    for(let i=-3;i<=3;i++)star(x+i*h*2.54,y,(i===0?.89:.5)*h,won?sun:berry)
   }else{
    line(left,right,1.08*h,active?gold:0x33569c);
+   // Before gold the handles converge on the star. The real takeoff
+   // indicator still follows the entire official scoring interval.
+   if(!active&&!state.after&&a.go-(w.visualT??w.t)<.5){
+    const f=unit(1-(a.go-(w.visualT??w.t))/.5);
+    for(const sign of [-1,1]){
+     const start=sign<0?left:right;
+     line(start,start-sign*f*length*.5,.76*h,pearl)
+    }
+   }
    c.fillStyle=css(hero?mint:active?teal:0x317b9d);
    c.fillRect(x-marker,y-.54*h,2*marker,1.08*h);
    for(const d of [-1,1]){

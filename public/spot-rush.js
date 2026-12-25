@@ -186,7 +186,7 @@
    // On the TV it leans towards the busy side and closes in for the last 60 m.
    let mid=0,n=0,far=0;for(const q of w.b)if(!q.left){mid+=q.x;n++;if(q.finishMs==null)far=max(far,q.meters)}
    const end=smooth(255,315,far);
-   return {tilt:base-7*o.rush+1.8*o.rise*(land?1:.8)-2.5*end,zoom:1-.085*o.rush+.03*o.brace+.04*end,...me?{}:{x:mid/max(1,n)*.3},z:(land?-.1:-2.7)+.35*o.rush,y:.16*o.lift+(p?.32*rules(56).height(w,p):0),
+   return {thumbGuard:!ctx.preview,tilt:base-7*o.rush+1.8*o.rise*(land?1:.8)-2.5*end,zoom:1-.085*o.rush+.03*o.brace+.04*end,...me?{}:{x:mid/max(1,n)*.3},z:(land?-.1:-2.7)+.35*o.rush,y:.16*o.lift+(p?.32*rules(56).height(w,p):0),
     roll:p?-3.1*o.carve:-.9*o.carve,lead:0,
     points:[{x:-4.9,z:-5.2},{x:4.9,z:-5.2},{x:-4.9,z:land?2.9:3.2},{x:4.9,z:land?2.9:3.2},{x:0,z:-5.2,y:1.4}]}
   },
@@ -510,7 +510,7 @@
    m.k=damp(m.k,me?near:next?clamp(1-(next.due-t)/.6):0,9,ctx.dt);
    m.x=damp(m.x,next?next.x:0,next?5:1.6,ctx.dt);m.z=damp(m.z,next?next.z:0,next?5:1.6,ctx.dt);
    const late=smooth(21.8,22.6,t);
-   if(me)return {tilt:(ctx.tall?56:39)-4*m.k-1.5*late,zoom:1+.05*m.k+.02*late,z:ctx.tall?m.z*.05:.1+m.z*.05,lead:.24,...ctx.tall?{}:{x:m.x*.06+me.x*.1}};
+   if(me)return {thumbGuard:!ctx.preview,tilt:(ctx.tall?56:39)-4*m.k-1.5*late,zoom:1+.05*m.k+.02*late,z:ctx.tall?m.z*.05:.1+m.z*.05,lead:.24,...ctx.tall?{}:{x:m.x*.06+me.x*.1}};
    let L=5,R=-5;for(const p of w.b)if(!p.left){L=min(L,p.x);R=max(R,p.x)}
    const c=R>=L?(max(-5,L-1.5)+min(5,R+1.5))/2*.45:0;
    return {tilt:48-4*m.k-2*late,zoom:1+.045*m.k+.02*late,x:c+(m.x-c)*.17,z:m.z*.1,include:w.play.beds.filter(b=>b.by>=0)}

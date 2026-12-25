@@ -197,6 +197,8 @@ for(const lag of [0,50,150,310]){
  for(const [i,p] of w.b.entries()){p.x=0;p.stageY=def.padY(w,10);p.z=i-2}
  drive(s,4,[1,0],1);tick(s);
  assert.equal(w.b[0].trapPoints,2);
+ assert.equal(w.b[4].dodgedAt,w.t);
+ assert(w.b[4].dashAt>w.t&&w.b[4].dashAt-w.t<.31);
  assert(!w.b[0].dizzy&&!w.b[4].dizzy&&w.b[1].dizzy);
  assert.equal(w.b[0].score,5);
  tick(s,1000);

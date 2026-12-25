@@ -27,7 +27,7 @@ function view({scene,chime,press,esc}){
   const hit=e.target.closest('[data-tap]')||e.target.closest('[data-lane]');
   if(hit?.dataset.lane!=null&&!hit.classList.contains('next'))return;
   if(!hit||e.button>0||e.type==='click'&&window.PointerEvent&&e.detail!==0)return;
-  e.preventDefault();press(Number(hit.dataset.tap??hit.dataset.lane))
+  e.preventDefault();globalThis.PartyMidway?.touch(hit);press(Number(hit.dataset.tap??hit.dataset.lane))
  }
  root.addEventListener('pointerdown',input);root.addEventListener('click',input);
  function close(){
@@ -81,14 +81,18 @@ function view({scene,chime,press,esc}){
   const delta=ms-q.hammer,windup=active&&delta>=-C.taps.hammerWindup&&delta<0;
   const now=active&&delta>=0&&delta<C.taps.hammerMs;
   root.classList.toggle('raising',windup);
-  root.classList.toggle('strikeNow',now&&!p?.slamAt);
+  const missed=!!p&&!p.slamAt&&p.at>q.hammer-450&&(windup||now);
+  const pause=!!p&&!p.slamAt&&now&&ms-p.at<500;
+  root.classList.toggle('strikeNow',now&&!p?.slamAt&&!missed&&!pause);
+  root.classList.toggle('strikeMissed',missed);
   if(windup)root.style.setProperty('--lift',Math.round(100*(1+delta/C.taps.hammerWindup))+'%');
   if(now&&strikeSound!==q.hammer){
    strikeSound=q.hammer;
    chime([523,784,1046],.065)
   }
   if(!active)return '';
-  if(windup)return 'Pause · Tap on gold!';
+  if(missed)return 'Too soon! Keep building!';
+  if(windup||pause)return 'Pause · Tap on gold!';
   if(p?.slamAt&&ms-p.slamAt<1050)return p.slamBonus?'+'+p.slamBonus+' planks!':'Strike!';
   if(now)return 'Strike now!';
   return ''
@@ -111,10 +115,11 @@ function view({scene,chime,press,esc}){
   const blast=p.miss>=0&&ms<p.lock,hit=p.at&&age<135,swap=blast||hit;
   const tray=q.cargo[Math.max(0,p.tray-Number(!!swap))],raid=tray.includes('r');
   const name=i=>s.people[i]?.name.slice(0,12);
-  const labels={p:'+1',g:'+2',b:'Bomb',r:q.crews?'Steal':'+3'};
+  const express=!!q.express&&(swap?p.express:p.goldChain===3);
+  const labels={p:express?'Rush +4':'+1',g:'+2',b:'Bomb',r:q.crews?'Steal':'+3'};
   cells.forEach((el,i)=>{
    const kind=tray[i],selected=swap&&i===p.last;
-   const state=kind+(selected?' chosen':'')+(selected&&blast?' burst':'');
+   const state=kind+(kind==='p'&&express?' express':'')+(selected?' chosen':'')+(selected&&blast?' burst':'');
    // A predicted raid may be confirmed as +2 while the original bag
    // remains on screen. Redraw only the selected receipt if it changes.
    const receipt=selected?(blast?'BOOM!':'+'+p.gain):'';
@@ -130,10 +135,12 @@ function view({scene,chime,press,esc}){
   const loss=p.robbed&&ms-p.robbed<900;
   write('raceCall',ready?'Get ready!':over?'Time’s up!':blast?'Boom! Stunned!':
    p.stole>=0&&age<650?'Stole from '+name(p.stole)+'!':
+   q.express&&p.goldChain===3?'Grab a mint box! +4':p.express&&age<520?'Rush delivery! +4':
    raid&&q.crews?'Steal or take gold!':'Snatch the loot!');
   write('raceLine',loss?name(p.by)+' stole 1 from you!':blast&&p.gain<0?'Lost a parcel! −1':
    p.stole>=0&&age<650?'Bag +1 · Stolen parcel +1':q.crews?'Purple bags steal from rivals':'Gold +2 · Purple bag +3');
-  write('raceFoot',tv?'Play on your phone':'Tap parcels fast · Avoid red bombs');
+  write('raceFoot',tv?'Play on your phone':!q.express||!p.goldChain?'Tap parcels fast · Avoid red bombs':
+   p.goldChain===3?'Rush ready · A bag resets it':'Gold '+p.goldChain+'/3 · Unlock a +4 box');
   write('raceScore',tv?'Leader':personal(s,p));
   if(!tv&&sounds!==p.at&&p.at&&age<320)chime(blast?[180,99,58]:p.loot==='raid'?[587,880,1174]:p.loot==='gold'?[660,988]:[494],.04);
   sounds=p.at
@@ -187,12 +194,12 @@ function view({scene,chime,press,esc}){
    const halfway=bridgeBeat(phase,ms,active);
    const strike=swing(q,ms,active,p);
    write('buildLabel',across?'Across!':over?'Finish!':ready?'Ready':
-    strike&&!p.slamAt?(ms<q.hammer?'Pause':'Strike!'):phase>=.8?'Sprint!':'Build!');
+    strike&&!p.slamAt&&!root.classList.contains('strikeMissed')?(ms<q.hammer||ms-p.at<500?'Pause':'Strike!'):phase>=.8?'Sprint!':'Build!');
    write('woodCount',String(p.pos));
    root.classList.toggle('hammering',!!p.pos&&age<90);
    call=q.crews&&over?bridgeCall(q):across?'Across!':over?'Time’s up!':strike?strike:left<=10?left+' left!':ms<q.hammer?'Get ready to pause!':halfway?'Halfway! Keep tapping!':phase>=.8?'Final stretch!':'Tap Build fast!';
    line=(q.crews?bands[k]+' · ':'')+Math.round(amount*size)+' / '+q.target*size+' planks';
-   foot=across?'Bridge complete!':over?'Finish!':tv?'Play on your phone':strike&&!p.slamAt?(size===1?'Time it for +9 planks':'Strike together for +9 each'):'Every tap adds one plank';
+   foot=across?'Bridge complete!':over?'Finish!':tv?'Play on your phone':strike&&!p.slamAt&&!root.classList.contains('strikeMissed')?(size===1?'Time it for +9 planks':'Strike together for +9 each'):'Every tap adds one plank';
    if(landing(q,k,ms)&&ms>=q.hammer+C.taps.hammerMs&&active){
     const gain=s.start.reduce((v,r,i)=>v+(!s.people[i].left&&q.crews[i]===k?r.slamBonus||0:0),0);
     foot=bands[k]+' strike · +'+gain+' planks!'
@@ -495,13 +502,15 @@ function view({scene,chime,press,esc}){
   }
   if(tv&&q.bands)return showCrews(s,ms,match);
   const star=k===n-1&&playable,hit=age<240&&p.gain;
-  const feedback=hit?(p.cleanHit?'Perfect! +':'Nice! +')+p.gain:age<240&&p.miss>=0?'Next beat!':'';
+  const feedback=hit?(p.cleanHit?'Perfect! +':p.at<C.beats.time(q,p.note)?'Early +':'Late +')+p.gain:age<240&&p.miss>=0?'Next beat!':'';
   const win=q.result?drumVerdict(q.result):p.pos+' of '+n+' hits!';
   write('raceCall',finished?win:feedback||(star?'Star! Double points!':ready&&q.level>1?'Faster!':'Tap the glowing drum!'));
   write('raceLine','Verse '+q.level+'/5  ·  '+(q.bands?'Berry '+q.wins[0]+' – '+q.wins[1]+' Blue':Math.round(60000/q.beat)+' BPM'));
   write('raceScore',personal(s,p));
   const footer=$('raceFoot').lastChild;
-  const detail=hit&&p.streak>=3?p.streak+' hit streak!':star?'★ Final hit ×2':'Center +2  ·  Edge +1  ·  ★ ×2';
+  const offset=p.note>=0?p.at-C.beats.time(q,p.note):0;
+  const tip=hit&&!p.cleanHit?'Tap a little '+(offset<0?'later':'earlier'):'';
+  const detail=tip|| (hit&&p.streak>=3?p.streak+' hit streak!':star?'★ Final hit ×2':'Center +2  ·  Edge +1  ·  ★ ×2');
   if(footer.textContent!==detail)footer.textContent=detail;
   const dots=$('beatSteps').children;
   const lead=q.beat*1.58;
@@ -512,10 +521,12 @@ function view({scene,chime,press,esc}){
    if(dots[j].className!==mark)dots[j].className=mark;
    el.hidden=played||finished||remaining>lead||remaining< -q.window;
    if(!el.hidden){
-    const lift=Math.max(0,remaining/lead);
+    // Pass through the ring instead of freezing over its center during
+    // late hits. The actual gold interval is symmetric about the beat.
+    const lift=remaining/lead;
     el.style.top=(42-210*lift)+'%';
     el.classList.toggle('land',Math.abs(remaining)<=q.center);
-    el.style.opacity=String(Math.min(1,(1-lift)*7))
+    el.style.opacity=String(Math.min(1,(1-lift)*7,1.6+remaining/q.window))
    }
   }
   cells.forEach((el,i)=>{
@@ -644,13 +655,17 @@ function view({scene,chime,press,esc}){
      headline=s.people[v.by].name.slice(0,10)+' stole from '+s.people[i].name.slice(0,10)+'!'
     }
    });
+   if(!headline&&q.express){
+    const i=s.start.findIndex((v,i)=>v.express&&!s.people[i].left&&ms-v.at<650);
+    if(i>=0){kind='p';headline=s.people[i].name.slice(0,10)+' delivered +4!'}
+   }
    if(!headline&&s.start.some(v=>v.miss>=0&&ms-v.at<500))kind='b';
    call=headline||(kind==='b'?'Boom! Parcel down!':'Grab gold! Dodge bombs!');
    line='Purple bags steal from rivals · Best team average wins';
    const loot=$('loot');
    if(loot.className!=='heistCenter '+kind||latest!==lastCue){
     loot.className='heistCenter '+kind;
-    if(headline){
+    if(headline&&kind==='r'){
      const portrait=i=>{
       const seat=s.people[i].char;
       return '<span style="background-position:'+seat%5*25+'% '+Math.floor(seat/5)*100/3+'%">'+(matchField.portraits?'':animals[seat])+'</span>'
@@ -704,6 +719,7 @@ function view({scene,chime,press,esc}){
    tapPulse(s,ms,b.i,b.el);
    if(q.cargo){
     b.loot=p.loot;
+    b.el.classList.toggle('express',!!p.express&&b.age<520);
     b.el.classList.toggle('blasted',!b.good&&b.age<510);
     b.el.classList.toggle('robbed',!!p.robbed&&ms-p.robbed<590)
    }
@@ -1053,6 +1069,7 @@ function view({scene,chime,press,esc}){
   const rank=s.start.map((v,i)=>({i,...(i===s.me?p:v)})).filter(v=>!s.people[v.i].left).sort((a,b)=>b.score-a.score);
   if(!rank.length){write('raceCall','Waiting for players');return}
   if(tv)p=rank[0];
+  globalThis.PartyMidway?.quick(root,s,p,ms);
   if(glass){
    if(lastCue===''){glassBell=0;glassShatter=-Infinity}
    glassClock(q,ms,!q.finished&&(tv?rank.some(v=>!v.done):!p.done))
@@ -1087,10 +1104,17 @@ function view({scene,chime,press,esc}){
   const progress=glass?'Bridge '+q.level+'/'+q.rounds:'Pattern '+q.level+'/5';
   const gold=moles?goldState(s,ms):{};
   if(moles){
+   // Show how long this hole remains valid in the shared chase. The
+   // ring stops the moment the player catches up to the golden mole.
+   const chasing=active>=0&&ms>=q.chase&&p.caught==null;
+   board.classList.toggle('mwChase',chasing);
+   if(chasing)board.style.setProperty('--dive',((1-(ms-q.chase)%500/500)*360).toFixed(1)+'deg');
    root.classList.toggle('goldRush',!!gold.live);
    root.classList.toggle('goldClaimed',!!gold.win)
   }
-  const signal=q.result?drumVerdict(match):ready?'Get ready!':watch?glass?'Remember the gold path ↑':'Watch the drums':
+  const recallRow=glass&&watch?Math.min(n-1,Math.floor(n*(ms-s.since-950)/Math.max(1,q.open-s.since-950))):-1;
+  const signal=q.result?drumVerdict(match):ready?'Get ready!':watch?glass?
+    (tv?'Remember the gold path ↑':'Remember '+(recallRow+1)+'/'+n+' · '+lanes[q.path[recallRow]]):'Watch the drums':
     glass&&done?(p.cleanBonus?'★ Perfect crossing! +':'Across! +')+p.bonus:over?moles?'Time’s up!':'Round over':tv&&!moles?'Go! Play on your phones':
     done?'Pattern complete! +1':
     locked?(moles?'Empty hole!':glass?'Crack! Retry this row':'Try the glowing drum'):
@@ -1169,6 +1193,7 @@ function view({scene,chime,press,esc}){
     const hit=row===p.pos&&lane===p.miss&&locked;
     const bad=!!(cracks[row]&(1<<lane))&&!(hit&&age<174);
     const cell=cells[i],text=hit&&age<479?'':bad?'✕':row===p.pos-1&&!show?'':mark?row<p.pos?'✓':row+1:!show&&row===p.pos?'↑':'';
+    cell.classList.toggle('recite',!!(watch&&right&&row===recallRow));
     cell.classList.toggle('fracture',hit&&age<174);
     cell.classList.toggle('trail',!!trail&&row===p.pos&&right);
     cell.classList.toggle('landedStep',right&&row===p.pos-1&&p.miss<0&&age<340);
@@ -1202,7 +1227,11 @@ function view({scene,chime,press,esc}){
      write('raceLine','Light from '+(helper?.name||'a friend').slice(0,10)+' · No recall bonus')
     }
    }
-   if(!tv)for(const [i,b] of [...$('raceFoot').children].slice(0,3).entries()){
+   const keys=$('raceFoot').children;
+   if(!tv)for(let i=0;i<3&&i<keys.length;i++){
+    const b=keys[i];
+    // Highlight the matching key only during the preview. Clear on GO.
+    b.classList.toggle('mwPreview',watch&&q.path[recallRow]===i);
     const broken=!!(cracks[p.pos]&(1<<i));
     b.classList.toggle('trail',!!trail&&q.path[p.pos]===i);
     b.classList.toggle('miss',broken);

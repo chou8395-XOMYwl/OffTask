@@ -74,12 +74,15 @@
    push.step(dt,0);kx.step(dt,0);ky.step(dt,0);roll.step(dt,still?0:(shot.roll??0)*RAD);
    intro=max(0,intro-dt);
    trauma=max(0,trauma-dt*1.75);
-   const D=dist.x*(1-clamp(push.x,-.2,.3))*(1+(still?0:.24*ease.in(intro/.9))),a=pitch.x;
+   const D=dist.x*(1-clamp(push.x,-.2,.3))*(1+(still||shot.steady?0:.24*ease.in(intro/.9))),a=pitch.x;
    const tv=tan(FOV*RAD/2),th=tv*w/h;
    let X=x.x;
    if(me&&!still){
     // Hard guard. The springs may lag a dash, the player may not be lost.
-    const depth=D-(me.z-z.x)*cos(a),half=max(.4,depth*th*(1-2*safe.side)-.62);
+    // On compact landscape phones the steering pad and skill button
+    // sit inside the picture. Keep the player between the two thumbs.
+    const inset=shot.thumbGuard&&w>h&&w<=640?.27:safe.side;
+    const depth=D-(me.z-z.x)*cos(a),half=max(.4,depth*th*(1-2*inset)-.62);
     X=clamp(X,me.x-half,me.x+half)
    }
    const q=trauma*trauma,amp=q*D*.0135;

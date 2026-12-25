@@ -90,7 +90,7 @@
    }
    return
   }
-  const time=max(a.go,min(now+49,max(now-grace,Math.round(pressed))));
+  let time=max(a.go,min(now+49,max(now-grace,Math.round(pressed))));
   if(time>=a.end)return;
   if(!hand){
    // Cover an incoming flurry even while throwing a jab. The glove
@@ -100,7 +100,14 @@
    p.power=false;p.land=0;p.load=false;
    return
   }
-  if(time<p.guard)return;
+  // A quick reply to a confirmed parry may be tapped during the
+  // glove recovery. Start exactly on guard exit, with no extra strike.
+  // Blind mashing behind a shield never earns this brief buffer.
+  if(time<p.guard){
+   const parried=p.parries?.some(([from,to])=>from<=time&&from>p.handAt&&to>p.guard);
+   if(held||p.guard-time>95||!parried)return;
+   time=p.guard
+  }
   if(held){
    // Holding after a jab throws one extra uppercut. A late timer from
    // the other hand, previous bout or cancelled press has no effect.
@@ -336,7 +343,7 @@
   if(r.done)return score+(r.winner===0?'Draw!':r.winner===side(p)?r.title?'You won the belt!':'You win!':p.ko?'Popped!':'Bout over');
   if(t<a.go)return corner(w,i);
   if(t>=a.end)return score+'Bell!';
-  if(t<p.guard)return score+'Guard up!';
+  if(t<p.guard)return p.counter>p.guard&&p.guard-t<=95?'Counter! Tap either fist!':score+'Guard up!';
   if(t<p.counter)return 'Punch now for +4!';
   if(combo(q,t)&&t-p.brace>=guardRecovery)return 'Combo coming! Block!';
   if(q.land>t&&q.power&&t-p.brace>=guardRecovery)return 'Block the big punch!';
@@ -347,7 +354,7 @@
   const p=w.b[i],a=w.play,t=display(w);
   if(p&&!p.left&&a.rings[p.ring]?.done&&t>=a.rings[p.ring].done+650&&t+200<a.next)return ['Cheer','Clap','Dance'];
   if(!p||p.left||a.rings[p.ring]?.done||t>=a.end)return ['Left','Block','Right'];
-  if(t<p.guard)return ['Left','Guard!','Right'];
+  if(t<p.guard)return p.counter>p.guard&&p.guard-t<=95?['Hit!','Guard!','Hit!']:['Left','Guard!','Right'];
   if(t<p.counter)return ['Hit!','Block','Hit!'];
   const q=opponent(w,p);
   const guard=t-p.brace>=guardRecovery&&(combo(q,t)||q?.land>t||q?.flurry>=3&&t-q.handAt<320);
@@ -412,6 +419,13 @@
    m.rig.rotation.z+=side(p)*shock
   }
   if(p.guard>t)m.rig.rotation.x=.28;
+  // Heavier blows transfer weight to the front foot and then rebound.
+  if(p.power&&!p.ko&&!p.victory&&p.wind<=t){
+   const peak=p.lock-p.wind>300?300:reach;
+   const pull=unit((t-p.wind)/peak),snap=unit((t-p.wind-peak)/155);
+   const squash=.12*sin(pull*PI)-.14*sin(snap*PI);
+   avatar.scale.y*=1-squash;avatar.scale.x*=1+.55*squash
+  }
   if(p.land&&t>=p.wind){
    const drive=unit((t-p.land+120)/105);
    m.rig.rotation.y=p.arm*(.26-.52*drive)*(p.power?1.2:1);
@@ -783,9 +797,22 @@
     if(progress)rect(px-dir*(1-progress)*bar*.5,y+.5*h+meter*.5,bar*progress,meter*.81,
       target-p.hits<=3?lemon:base,meter*.16);
     for(let j=-1;j<2;j++)rect(px+j*bar*.25,y+.5*h+meter*.5,max(1,meter*.18),meter*.83,deep);
+    // The counter and alternating-fist windows are also visible to
+    // a player watching the shared TV rather than their controller.
+    if(!r.done&&t>=w.play.go&&t<w.play.end){
+     const reply=counter||p.guard>t&&p.counter>p.guard;
+     const power=combo(p,t);
+     const guard=p.guard>t;
+     if(reply||power||guard){
+      const left=unit(reply?(p.counter-t)/470:guard?(p.guard-t)/guardLength:1-(t-p.handAt)/480);
+      const rail=width*.88;
+      rect(px,y+h*.55+meter*1.48,rail,meter*.49,deep);
+      if(left>0)rect(px-dir*rail*(1-left)*.5,y+h*.55+meter*1.48,rail*left,meter*.39,reply?mint:guard?cream:lemon)
+     }
+    }
     const prompt=win?'WINNER':r.done?p.ko?'POP!':'':counter?'HIT +4!':p.guard>t?'GUARD':defend?combo(foe,t)?'COMBO! BLOCK!':'BLOCK!':
      p.power&&p.land>t&&p.lock-p.wind>300?'HOOK!':p.spark&&t-p.spark<270&&p.blocked?'BLOCKED':
-     p.flurry>=3&&t-p.handAt<485?'RUSH ×'+p.flurry:p.flashUntil>w.t&&p.flash?.includes('+')?p.flash:'';
+     combo(p,t)?(p.arm>0?'LEFT +2!':'RIGHT +2!'):p.flurry>=3&&t-p.handAt<485?'RUSH ×'+p.flurry:p.flashUntil>w.t&&p.flash?.includes('+')?p.flash:'';
     if(prompt){
      const bx=x-dir*.294*b,bh=max(13,min(s*.219,h*.82)),bw=min(.338*b,bh*5.7);
      rect(bx,apron,bw,bh,prompt==='GUARD'?mint:win||defend?lemon:counter?mint:cream,bh*.17);

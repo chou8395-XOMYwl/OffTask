@@ -22,7 +22,7 @@
   const stage=d.stage;
   Object.assign(d,{driver:driverFor(members,stage),open:false,at:w.t,
    carry:0,side:wind(w.seed,stage),tilt:0,aim:0,spans:0,attempt:null,turn:null,flight:null,
-   called:null,aligned:null,ride:null,together:false});
+   called:null,aligned:null,ride:null,together:false,linkAt:null});
   for(const p of members){
    Object.assign(p,{tag:'',docked:false,across:false,signal:null,stageY:.04,stagePitch:0,stageRoll:0,
     wait:0,guideUntil:0,boost:0,pose:0,dx:0,dz:sign(d),mx:0,mz:0,lastMove:null,against:null});
@@ -93,11 +93,12 @@
    if(head(d,p)&&d.seats.length>1&&w.t-d.aligned<1.55)return tell('Locked','Tell your crew to fire!');
    return tell('Fire!','Target green! Tap Fire!',0,0,true)
   }
-  if(d.open)return tell('Run ↓','Dash down to the flags!',0,1,true);
+  if(d.open)return d.linkAt!=null&&w.t-d.linkAt<.68?
+   tell('Sync ↓','Together! Hold ↓ for turbo!',0,1):tell('Run ↓','Dash down to the flags!',0,1,true);
   if(!p.docked)return tell('Pad ↓','Stick ↓ to your switch!',0,1);
   if(!d.together)return tell('Wait','Wait for all switches to light up!');
   if(p.signal!=null)return tell('Lit!','Call “Pull!” to your crew!');
-  return tell('Pull!','Tap Pull together!',0,0,true)
+  return tell('Pull!','Pull together for a speed boost!',0,0,true)
  }
  function skill(w,p){
   const d=crew(w,p);
@@ -112,7 +113,7 @@
     F.say(w,p,'Lit!',.40)
    }
   }else if((d.stage===0&&!head(d,p)||d.stage===3&&d.open)&&p.mz*sign(d)>.25){
-   p.boost=.27;p.wait=.85
+   p.boost=max(p.boost||0,.27);p.wait=.85
   }else if(!d.open&&(d.stage===1||head(d,p)&&d.stage<3)){
    // A well-timed tap quickens a deliberate lean or slide. Unsteered
    // taps are reminders and never move the mechanism automatically.
@@ -274,9 +275,16 @@
    const lit=team.filter(p=>p.signal!=null);
    if(!lit.length||lit.length<team.length&&w.t-d.attempt<3.15)return;
    d.open=true;bank(w,d,team,15);
+   // A tight call and response gives the whole crew a running start.
+   // A solo tow or an unanswered pull still opens the normal gate.
+   if(team.length>1&&lit.length===team.length&&
+      max(...lit.map(p=>p.signal))-min(...lit.map(p=>p.signal))<=.48){
+    d.linkAt=w.t
+   }
    for(const p of team){
     p.docked=false;p.stageY=.04;p.wait=0;
-    F.say(w,p,'Run ↓',.44)
+    if(d.linkAt!=null){p.boost=.68;F.say(w,p,'Sync dash ↓',.65)}
+    else F.say(w,p,'Run ↓',.44)
    }
   }
   for(const p of team)run(w,d,p,goal);
@@ -348,7 +356,7 @@
   return {label:mates.length?names[k]+' · '+mates.join(' & '):'Crew race',
    goal:'Race your crew through four docks!',
    how:'Follow your own arrow. Slide the bridge, lean together, swap to aim and fire, then pull together!',
-   points:'4 marks per dock. Fastest crew wins!'}
+   points:'Pull in sync for a burst of speed. 4 marks per dock. Fastest crew wins!'}
  }
  function action(w,i){
   const p=w?.b[i],d=p&&crew(w,p);
@@ -418,6 +426,11 @@
     c.fillText(who+' '+q.label,a+.074*h,b,width-.33*h);
     // A synchronized timer lets the last player see exactly how long
     // a lit switch will stay down. A filled meter is a fresh press.
+    if(d.stage===3&&d.together&&!d.open){
+     const mates=live(w,d),first=mates.filter(v=>v.signal!=null).map(v=>v.signal);
+     const quick=first.length===0?1:unit(1-((w.visualT??w.t)-min(...first))/.48);
+     c.fillStyle=hex(gold);c.fillRect(left+.22*h,b-h*.45,(width-.4*h)*quick,h*.084)
+    }
     if(p.signal!=null&&d.stage===3&&!d.open){
      const level=unit(1-((w.visualT??w.t)-p.signal)/pullWindow(live(w,d)));
      c.fillStyle=hex(gold);c.fillRect(left+.22*h,b+h*.34,(width-.4*h)*level,h*.099)
@@ -590,7 +603,15 @@
       light(mint,post,.43,go*.37,.14,.07,.73)
      }
     }
-    chevron(x,1.01*go,go,scale,ready?mint:cream);
+    const synced=d.linkAt!=null&&w.t-d.linkAt<.68;
+    if(synced){
+     const k=still?.55:unit((t-d.linkAt)/.68);
+     for(let side of [-1,1])for(let j=0;j<5;j++){
+      const f=unit((k-j*.055)/.78);
+      light(j%2?mint:gold,x+side*(half-.20-j*.027),.178+.28*sin(PI*f),-1.25+4.10*f,.079,.049,.24)
+     }
+    }
+    chevron(x,1.01*go,go,scale,synced?gold:ready?mint:cream);
     chevron(x,1.82*go,go,scale,ready?mint:cream);
     if(!d.open)for(const p of team){
      const px=home(d,p),z=-1.25-stride(d,p),r=min(.43,width*.132);

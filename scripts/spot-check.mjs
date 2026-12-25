@@ -13,29 +13,41 @@ function sandbox(){
  const env={console,document,performance,PartyCore:C,matchMedia:()=>({matches:!!env.still}),devicePixelRatio:2,Uint8Array,Float32Array};
  env.window=env.self=env.globalThis=env;
  runInNewContext(read('party-three.js'),env);
- runInNewContext(read('party-art.js').replace('window.PartyArt={','window.PartyArt={puppet,arenaTools,'),env);
+ runInNewContext(read('party-art.js').replace('window.PartyArt={','window.PartyArt={puppet,arenaTools,toyModel,buildArena,crane,kart,cart,mallet,animateCart,animateMallet,actionEffects,'),env);
  for(const f of ['core','camera','stage','juice','cast','audio','director'])runInNewContext(read('spot-'+f+'.js'),env,{filename:'spot-'+f+'.js'});
  return env
 }
 export function rig(id,{W=390,H=844,still=false}={}){
- const env=sandbox();env.still=still;runInNewContext(read('spot-'+FILES[id]+'.js'),env,{filename:'spot-'+FILES[id]+'.js'});
+ const env=sandbox();env.still=still;const file=FILES[id]?'spot-'+FILES[id]:id>=30?'party-fairground':'party-boardwalk';
+ if(id<30)for(const ext of ['sets','scenery','karts'])runInNewContext(read('party-'+ext+'.js'),env,{filename:'party-'+ext+'.js'});
+ runInNewContext(read(file+'.js'),env,{filename:file+'.js'});
  assert(env.Spot.views[id],'spot-'+FILES[id]+'.js must register view '+id);
  let calls=0;
  const renderer={shadowMap:{},setPixelRatio(){},setSize(){},render(scene){scene.updateMatrixWorld();calls=0;(function walk(o){if(!o.visible)return;if(o.isMesh||o.isSprite||o.isLine||o.isPoints)calls++;o.children.forEach(walk)})(scene)}};
  const tokens=Array.from({length:12},()=>({style:{},hidden:true}));
- const spot=env.Spot.create(renderer,{clientWidth:W,clientHeight:H},{T:env.THREE,puppet:env.PartyArt.puppet,inks:env.PartyArt.inks,tokens});
+ const spot=env.Spot.create(renderer,{clientWidth:W,clientHeight:H},{T:env.THREE,...env.PartyArt,tokens});
+ // The fairground art is registered by the Worker outside the VM.
+ // Supply its canvas only during synchronous paint and restore the host.
+ if(id<52&&id>=30){
+  const draw=spot.frame;
+  spot.frame=(...args)=>{
+   const previous=globalThis.document;
+   try{globalThis.document??=env.document;return draw(...args)}
+   finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous}
+  }
+ }
  return {env,spot,tokens,get calls(){return calls}}
 }
 export function room(id,n,seed=19){
  let v=seed;const old=Math.random;Math.random=()=>((v=v*16807%2147483647)-1)/2147483646;
  const s={game:id,phase:'action',me:0,now:1e6,input:{},people:Array.from({length:n},(_,char)=>({name:C.names[char],char,bot:true}))};
- if(C.festival.games[id].kind!=='solo')C.teams.prepare(s,id);
+ if(C.festival.games[id]&&C.festival.games[id].kind!=='solo')C.teams.prepare(s,id);
  C.world(s,id,1e6);
  return {s,tick:ms=>{Math.random=()=>((v=v*16807%2147483647)-1)/2147483646;C.tick(s,1e6+ms);Math.random=old},done:()=>{Math.random=old}}
 }
 // Camera limit in normalised units: inside the picture with a body's margin.
 export function check(id,{budget=175}={}){
- const def=C.festival.games[id],seconds=def.seconds??30,out={worst:0,calls:0,frames:0};
+ const def=C.festival.games[id],seconds=def?.seconds??30,out={worst:0,calls:0,frames:0};
  for(const [W,H,phone,n,still] of [[390,844,true,4,false],[320,568,true,12,false],[844,390,true,6,false],[1280,720,false,12,false],[1280,720,false,2,false],[390,844,true,5,true]]){
   const kit=rig(id,{W,H,still}),{s,tick,done}=room(id,n,19+n),{spot}=kit,me=phone?0:-1;
   for(let ms=0;ms<=seconds*1000;ms+=40){

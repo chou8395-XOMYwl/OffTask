@@ -1,4 +1,13 @@
 /* The Spotlight engine paints its own sky and frames its own safe area. */
 body.arena[data-spotlight]:not([data-spotlight=""]) main #world:not(:has(#fallback)) #stage{mask-image:none;-webkit-mask-image:none}
 body[data-spotlight]:not([data-spotlight=""]) #skills button:active{transform:scale(.93)}
+/* Keep both words of team actions inside the circle, clear of the recharge bar. */
+body.arena.live[data-spotlight="stick"] main #skills #ability.wideLabel{
+ white-space:normal;overflow-wrap:normal;text-wrap:balance;
+ font-size:clamp(14px,min(5.4vw,3.8dvh),34px)
+}
+body.arena.live[data-spotlight="stick"]:not(.handset) main #skills #ability.wideLabel{
+ font-size:clamp(14px,min(4.8vw,2.4dvh),25px)
+}
+body.arena.live[data-spotlight="stick"] main #skills #ability.waiting.noMeter:after{display:none}
 body.display.arena #labels .tag.holder{background:#ffd23f;color:#1d1240;border-color:#fff!important;text-shadow:none;font-weight:1000}

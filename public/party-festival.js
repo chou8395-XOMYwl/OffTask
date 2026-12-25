@@ -46,10 +46,79 @@
    }
   }
  }
+ // A tap in the final two room ticks of a recharge can wait for release.
+ // Only queue open-court skills. A moving target, a new beat, a fresh
+ // threat or a swapped action must never spend the old tap automatically.
+ function cueKey(w,p,i){
+  const a=w.play;
+  if(!a||a.result||a.finished||p.left||p.out||p.dizzy>0)return;
+  switch(w.g){
+   case 30:return a.round+':'+games[30].action(w,i);
+   case 31:return a.round+':'+Number(w.t>=a.drop);
+   case 32:return 'bite';
+   case 33:return a.duck&&a.duck.turn+':'+Number(games[33].call(w));
+   case 34:return a.balls.map(b=>b.serve).join(',');
+   case 35:if(i!==w.lead&&!p.pass&&a.stage!=='result')return a.num;break;
+   case 36:if(i!==w.lead&&a.stage==='go')return a.num+':'+games[36].action(w,i);break;
+   case 39:return a.balls.map(b=>b.end).join(',');
+   case 40:return a.round+':'+games[40].action(w,i);
+   case 42:return a.round+':'+Number(p.rescueBy>=w.t&&p.rescueBy>0)
+  }
+ }
+ function canQueue(w,p,i){
+  return !!p&&p.wait>0&&p.wait<=.100001&&!p.courtTap&&cueKey(w,p,i)!=null
+ }
+ // The phone receives a remaining wait, not a fixed recharge for a game.
+ // A Bite, a missed Pop and a late Zip all have different durations. Use
+ // the skill's room timestamp so joining mid-recharge also fills correctly.
+ // Classic bonuses shorten a running timer, so keep their original span.
+ const span={0:1.45,3:.98,5:1.6,7:1.4,8:2,10:1.02,13:2.5};
+ function charge(w,i,ms){
+  const p=w.b[i],g=w.g,a=w.play;
+  const age=Math.max(0,Math.floor((ms-w.at)/50))*dt;
+  // Local bumper and kart previews already advance these timers.
+  const elapsed=g===0||g===6||g===13?0:age;
+  const wait=Math.max(0,Math.round(((p.wait||0)-elapsed)*1e6)/1e6);
+  const dizzy=Math.max(0,(p.dizzy||0)-age-1e-6);
+  let duration=span[g]??((p.wait||0)+Math.max(0,w.at-(p.stamp??w.at))*.001);
+  if(g===4&&(!w.sides||i!==w.lead))duration=w.sides?1.85:1.6;
+  if(g===6)duration=p.struck?.95:.52;
+  // Walking onto cake, the automatic buzzer stomp and a dunk can start
+  // a fresh wait without a button stamp. The buzzer is at tick 42 of 80.
+  if(g===32&&w.t-p.munch<.4)duration=.4;
+  if(g===35&&i===w.lead&&!(p.stamp>=w.born+a.begin*1000))duration=38*dt;
+  if(g===42&&p.dizzy)duration=.9;
+  const level=Math.round(clamp(1-wait/Math.max(dt,duration),0,1)*100);
+  let ready=false;
+  if(!p.left&&!p.out&&!dizzy&&p.finishMs==null&&!p.courtTap&&!p.queuedTap&&
+     !a?.result&&!a?.finished&&!a?.closed&&!(g===35&&a.stage==='result')&&!(g===36&&a.stage!=='go')){
+   const next={...p,wait,dizzy};
+   ready=games[g]?.ready?.({...w,t:w.t+age},next,i)??
+    (!wait||(a?canQueue(w,next,i):C.canBuffer(w,next)))
+  }
+  return {wait,level,ready}
+ }
+ function releaseTap(w,p,i){
+  const tap=p.courtTap;
+  if(!tap||p.wait>1e-6&&tap.until>w.at)return;
+  if(p.wait<1e-6)p.wait=0;
+  delete p.courtTap;
+  if(p.wait>0||w.at>tap.until||tap.key!==cueKey(w,p,i))return;
+  // Releasing the stick does not lose a directed dash. A real reversal
+  // cancels it. Never overwrite a newer steering packet after the tap.
+  const mx=p.mx,mz=p.mz;
+  if(mx*tap.x+mz*tap.z<-.05)return;
+  p.mx=tap.x;p.mz=tap.z;
+  try{skill(w,i)}finally{p.mx=mx;p.mz=mz}
+ }
  function skill(w,i,pressed,delivery,button=0){
   const p=w.b[i],game=games[w.g];
   if(!p||p.left||p.out||p.dizzy>0)return;
-  if(game.ready?!game.ready(w,p,i):p.wait>0)return;
+  if(game.ready?!game.ready(w,p,i):p.wait>0){
+   if(canQueue(w,p,i))p.courtTap={key:cueKey(w,p,i),until:w.at+100,x:p.mx,z:p.mz};
+   return
+  }
+  if(p.courtTap)delete p.courtTap;
   p.stamp=w.at;p.wait=.85;
   games[w.g].skill(w,p,i,pressed,delivery,button)
  }
@@ -101,6 +170,7 @@
    for(const k of timers)if(p[k]>0)p[k]=Math.max(0,p[k]-dt*(k==='hit'?3:1))
   }
   game.before?.(w);
+  for(let i=0;i<w.b.length;i++)if(w.b[i].courtTap)releaseTap(w,w.b[i],i);
   for(let i=0;i<w.b.length;i++){
    const p=w.b[i];
    if(p.out||p.left)continue;
@@ -188,6 +258,6 @@
   const reduced=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   return {begin,shadow,bead,finish,reduced}
  }
- C.festival={stageCues,buttonKey,button,add,games,shove:C.shove,start,step,skill,award,say,push,fx:(w,p,kind)=>C.arenaFx(w,p,kind),len,clamp,separate,lesson,
+ C.festival={stageCues,canQueue,charge,buttonKey,button,add,games,shove:C.shove,start,step,skill,award,say,push,fx:(w,p,kind)=>C.arenaFx(w,p,kind),len,clamp,separate,lesson,
   rand:n=>(Math.sin(n*93.27)*73625%1+1)%1}
 })();

@@ -126,7 +126,12 @@
    const button=e.target.closest('[data-roller]');
    if(!button||!canMove()||e.button>0||e.isPrimary===false)return;
    e.preventDefault();
-   pending=+button.dataset.roller;
+   launch(+button.dataset.roller)
+  }
+  function launch(index){
+   if(!canMove())return;
+   globalThis.PartyMidway?.touch(buttons.find(b=>Number(b.dataset.roller)===index));
+   pending=index;
    expire=serverTime+500;
    chime(pending?[490,390]:[390,550],.044);
    press(pending)
@@ -163,6 +168,23 @@
    crew=friends.map((i,j)=>({i,el:get('Team').children[j]}));
    controls=get('Controls');buttons=controls?[...controls.children]:[];
    if(controls){
+    // A runner can flick on the arena without reaching for the buttons.
+    // Require a deliberate vertical stroke, begun during this exact wave.
+    if(solo){
+     let start;
+     grid.onpointerdown=e=>{
+      if(!canMove()||e.isPrimary===false||e.button>0)return;
+      start={id:e.pointerId,x:e.clientX,y:e.clientY,turn:r.turn};
+      grid.setPointerCapture?.(e.pointerId)
+     };
+     grid.onpointermove=e=>{
+      if(!start||start.id!==e.pointerId||start.turn!==r.turn||!canMove())return;
+      const dy=e.clientY-start.y;
+      if(Math.abs(dy)<Math.max(18,Math.min(34,.095*grid.clientHeight))||Math.abs(dy)<1.2*Math.abs(e.clientX-start.x))return;
+      start=null;launch(Number(dy>0))
+     };
+     grid.onpointercancel=grid.onlostpointercapture=grid.onpointerup=()=>{start=null}
+    }
     controls.onpointerdown=move;
     controls.onclick=e=>{if(!e.detail||!window.PointerEvent)move(e)}
    }
@@ -226,6 +248,7 @@
    stage.classList.toggle('dbIdle',picking);
    stage.classList.toggle('dbDone',done);
    stage.classList.toggle('dbLaunch',flying);
+   stage.classList.toggle('mwImpact',flying&&progress>.73);
    text(get('Wave'),'Wave '+r.leg+'/'+x.waveCount);
    const total=x.totalTrips||0,remaining=Math.max(0,x.target-total);
    text(get('Goal'),'Trips '+total+' / '+x.target);
@@ -246,7 +269,7 @@
    const rescue=done&&x.saved>=0;
    const tutorial=boss?'Trip the runners to fill the meter!':
     r.leg>1&&team.length>=3?'Two fast dodges save a late teammate!':
-    tv?'Blue means duck. Pink means jump.':'Tap the glowing button when it rolls!';
+    tv?'Blue means duck. Pink means jump.':'Tap the lit button or swipe up / down!';
    const windup=boss?'Tap on gold for a faster roll!':tutorial;
    const save=rescue?(x.saved===r.me?'Team saved you!':
     (x.fast.includes(r.me)?'You helped save ':'Team saved ')+r.people[x.saved].name+'!'):'';

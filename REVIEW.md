@@ -1,6 +1,6 @@
 # OffTask Party review guide
 
-OffTask is a browser arcade. The package retains the name `arc-rush`. For the 51-game Party catalog, start at `public/party.html`. The current focus is the **Spotlight Ten** playlist, especially camera framing and touch response on phones and shared TVs.
+OffTask is a browser arcade. The package retains the name `arc-rush`. For the 51-game Party catalog, start at `public/party.html`. The **Spotlight Ten** now share their 3D engine with 22 more games. Another 19 use specialized views. Check camera framing, action timing and feedback in each mode, especially in full rooms. See [the engine guide](SPOTLIGHT.md).
 
 ## Local setup
 
@@ -14,7 +14,7 @@ Open [Party](http://localhost:5173/party.html). The dev server applies `drizzle/
 
 - Start with **Play solo**. Preview small phones at `/qa-party-small` (320 × 568) and `/qa-party-phone` (390 × 844).
 - Use separate browser profiles or devices for different seats. Try **Host party** in **Couch** with a paired **TV mode** display, then **Remote** with two phones. **Hybrid** supports a TV in each home.
-- In Spotlight Ten, check that the host can play and begin group practice. Watch for clipped objectives, steering reversals, simultaneous taps, and stale input after switching from practice to scoring.
+- Across the catalog, check that the host can play and begin group practice. Watch for clipped objectives, steering reversals, simultaneous taps, and stale input after switching from practice to scoring.
 
 ## What to try on a phone
 
@@ -32,7 +32,7 @@ npm run build
 node scripts/validate-artifact.mjs
 ```
 
-Run the focused checks explicitly alongside the arcade-wide npm suite. The build embeds browser assets and Worker code in `dist/server/index.js`. Edit the sources and regenerate the bundle. Validation checks that the generated module loads and exports a fetch handler.
+Use the focused checks during iteration. The arcade-wide npm suite also includes them. The build embeds browser assets and Worker code in `dist/server/index.js`. Edit the sources and regenerate the bundle. Validation checks that the generated module loads and exports a fetch handler.
 
 ## Where to look
 
@@ -43,6 +43,8 @@ Run the focused checks explicitly alongside the arcade-wide npm suite. The build
 | `party-world.js`, `party-festival.js`, `party-show.js` | Simulation, game registration, playlist, practice, scoring and room upgrades |
 | `party-feedback.js`, `party-motion.js` | Immediate visual cues and movement prediction |
 | `party-link.js`, `party-direct.js`, `party-traffic.js` | TV links, Remote connections and request timing |
+| `party-boardwalk.js`, `party-fairground.js` | Spotlight views for 22 more arenas |
+| `party-midway.js`, `party-tap-view.js` | Specialized controls, previews and feedback |
 | `party-skyways.js` | 52 Cloudburst and 53 Rocket Orchard |
 | `party-spark.js` | 54 Stampede Station and 55 Magnet Mayhem |
 | `party-rush.js` | 56 Tide Riders and 57 Fuse Garden |

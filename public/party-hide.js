@@ -140,6 +140,7 @@
    const b=e.target.closest('[data-penguin]');
    if(!b||!canPick||b.disabled||pending!==-1||e.button>0||e.isPrimary===false)return;
    e.preventDefault();
+   globalThis.PartyMidway?.touch(b);
    pending=Number(b.dataset.penguin);
    resetAt=Date.now()+850;
    b.classList.add(board.classList.contains('pbBaiting')?'pbFishing':'pbMine');
@@ -198,6 +199,9 @@
    stamp=sig;
    const picks=show?d.picks:{};
    const mine=show?boss?d.key:picks[s.me]:d.pick??pending;
+   board.classList.toggle('mwOne',seek&&cue===1);
+   board.classList.toggle('mwTwo',seek&&cue===2);
+   board.classList.toggle('mwCatch',show&&d.found===true);
    board.classList.toggle('pbBaiting',canFish);
    board.classList.toggle('pbPick',allowed&&!boss&&pending<0);
    if(seek&&d.bait&&ms-d.bait.at<=760){
@@ -220,7 +224,7 @@
     seek?(boss?canFish?double?'Toss two fish!':'Toss a fish?':d.bait?'Fish tossed!':'Can they spot you?':watch?'Watch for two wiggles!':tv?'Who wiggled twice?':mine>=0?'You picked #'+(mine+1)+'!':'Tap the double wiggle!'):
     boss?'Tap a hiding spot!':name+' is hiding…';
    call.textContent=teach&&cue?(cue===1?'One…':'Two! Which bird?'):heading;
-   detail.textContent=show?d.caught+' / '+d.total+' spotted #'+(d.key+1)+(d.split?' · Even split':d.bonus?' · Fish +1!':''):
+   detail.textContent=show?(boss||tv||mine==null?'':mine===d.key?'You got it! · ':'You picked #'+(mine+1)+' · ')+d.caught+' / '+d.total+' spotted #'+(d.key+1)+(d.split?' · Even split':d.bonus?' · Fish +1!':''):
     seek?canFish?((double?'Tap one · Two fish':'Tap another bird')+' · Fool '+hooks(team.length)+' for +1'):boss?'Hidden in #'+(d.pick+1)+' · '+n+' / '+team.length+' in':
     teach&&cue===2?'Pick the bird that moved twice!':
     double&&watch?'Ignore both fish · Watch for two wiggles':tv&&s.leg>=2?'Need '+need(team.length)+' right · Fish +1 for fooling '+hooks(team.length):
@@ -232,6 +236,9 @@
     b.disabled=!allowed||canFish&&i===d.pick;
     b.classList.toggle('pbFishing',canFish&&pending===i);
     b.classList.toggle('pbMine',mine===i);
+    // On reveal, distinguish the local choice from the answer. Keep
+    // all identities off the board until the last private vote is locked.
+    if(show&&i===mine&&!boss)b.classList.add(i===d.key?'mwFound':'mwFooled');
     b.setAttribute('aria-pressed',String(mine===i))
    });
    guesses.innerHTML=team.map(i=>{

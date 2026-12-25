@@ -72,7 +72,8 @@
  // move beyond the side rail visible, without drawing a miniature second game.
  function sideline(ctx,world,me,project,width){
   const g=world.g,a=world.play;
-  if(me<0||!spotlight[g]||g===59||!width)return;
+  const legacy=g<52&&globalThis.Spot?.handles(g);
+  if(me<0||(!spotlight[g]&&!legacy)||g===59||!width||[38,41,43].includes(g))return;
   const [,,u]=project(0,0);
   ctx.save();
   const player=world.b[me],mark=(p,label,color)=>{
@@ -104,12 +105,15 @@
     if(!nearR||Math.abs(p.x-player.x)<Math.abs(nearR.x-player.x))nearR=p
    }
   }
-  const objective=g===54?(world.b[a.owner]||a.prize):g===52&&a.axis==='x'&&!a.result?{x:a.center,z:0}:null;
+  const target=legacy&&g<30?Spot.boardwalkFocus(world,me):null;
+  const objective=target|| (g===54?(world.b[a.owner]||a.prize):g===52&&a.axis==='x'&&!a.result?{x:a.center,z:0}:null);
   const goalX=objective?project(objective.x,objective.z,.2)[0]:width/2;
   for(const dir of [-1,1]){
    const count=dir<0?left:right,nearest=dir<0?nearL:nearR;
    if(objective&&dir*(goalX-width/2)>=width/2-6){
-    mark(objective,g===54?'CASE':'SAFE',g===54?'#ffdf4b':'#70faff')
+    const label=g===4&&me===world.lead&&world.sides?'TAG':g===4&&player.bag?'BELL':g===8&&me!==world.lead?'DODGE':
+     ({0:'LOOT',3:'STAR',4:'BAG',5:'BELL',6:objective.kind?'STAR':'HIT',7:'POSE',8:'TOY',10:objective.kind==='roomba'?'JUMP':'SOCK',13:'TURN',54:'CASE'})[g]||'SAFE';
+    mark(objective,label,label==='DODGE'||label==='JUMP'?'#ff889a':label==='SAFE'?'#70faff':'#ffdf4b')
    }else if(g===60&&player.swarm>0&&dir*(project(dir*4,-1.96,.2)[0]-width/2)>=width/2-6){
     mark({x:dir*4,z:-1.96},'BANK','#ffe76b')
    }else if(count)mark(nearest,count===1?'P'+(world.b.indexOf(nearest)+1):g===55?count+' FOES':'×'+count,'#c8f6ff')

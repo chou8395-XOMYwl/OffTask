@@ -3916,9 +3916,9 @@ function create(canvas){
  }
  let effects,cheerSquad,spot,spotting=false;
  function frame(t,opts){
-  // The Spotlight Ten have their own engine, sharing this WebGL context.
+  // Each registered Spotlight view shares this WebGL context.
   if(globalThis.Spot?.handles(opts.world?.g)){
-   spot??=Spot.create(renderer,canvas,{T,puppet,inks,tokens});
+   spot??=Spot.create(renderer,canvas,{T,puppet,inks,tokens,arenaTools,toyModel,buildArena,crane,kart,cart,mallet,animateCart,animateMallet,actionEffects});
    spotting=true;zz.hidden=true;placed.length=0;spot.frame(t,opts);return
   }
   if(spotting){spotting=false;spot.leave();resize()}
@@ -4486,7 +4486,7 @@ function create(canvas){
   duel??=PartyDuels.create(renderer,canvas,{...arenaTools,puppet,inks,toyModel});
   duel.visible=true;duel.frame(s,root,ms)
  }
- return {match,race,labels:placed,cones:globalThis.PartyConeArt&&cones,headshots,frame,inks,get spot(){return spot},info:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}),get tilt(){return spotting?spot.tilt:sin(pitch)},project(x,z,y=.14){if(spotting)return spot.project(x,z,y);xyz.set(x,y,z).project(cam);return [(xyz.x+1)*w/2,(1-xyz.y)*h/2,cam===lens?unit*cam.zoom*distance/(distance-z*cos(pitch)-(y-cam.position.y+distance*sin(pitch))*sin(pitch)):unit]}}
+ return {match,race,get labels(){return spotting?spot.labels:placed},cones:globalThis.PartyConeArt&&cones,headshots,frame,inks,get spot(){return spot},info:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}),get tilt(){return spotting?spot.tilt:sin(pitch)},project(x,z,y=.14){if(spotting)return spot.project(x,z,y);xyz.set(x,y,z).project(cam);return [(xyz.x+1)*w/2,(1-xyz.y)*h/2,cam===lens?unit*cam.zoom*distance/(distance-z*cos(pitch)-(y-cam.position.y+distance*sin(pitch))*sin(pitch)):unit]}}
 }
 window.PartyArt={create,inks,colors:coats,heading,actorVisible}
 })();

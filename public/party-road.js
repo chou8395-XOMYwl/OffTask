@@ -71,6 +71,7 @@
  const inside=(p,x)=>unit((p.x*Math.sign(x)-2.05)/1.95);
  const inputTime=(w,pressed)=>Number.isFinite(pressed)?clamp(pressed/1000,w.t-.25,w.t):w.t;
  const ground=(w,p)=>p.finishMs==null&&!p.left&&p.lift<=w.t;
+ const trickOpen=(p,t)=>p.lift>t&&t>=p.lift-(p.cut===p.lift?1.17:.81)+.08&&t<=p.lift-.14+1e-6;
  function speed(w,p){
   if(p.finishMs!=null)return 0;
   if(!drifting(w,p))return 6.4;
@@ -129,6 +130,16 @@
    }else boost(w,p,1.55,'Nitro!');
    return
   }
+  // Drift becomes a one-tap stunt in the air. Resolve using the same
+  // stamped input as drift releases, even on a late landing packet.
+  const stamp=inputTime(w,pressed);
+  if(p.lift>0&&stamp<p.lift){
+   if(trickOpen(p,stamp)&&p.flipFor!==p.lift){
+    p.flipFor=p.lift;p.flipAt=stamp;
+    F.say(w,p,'Trick!',.33)
+   }
+   return
+  }
   if(p.nextDrift>w.t||p.lift>w.t)return;
   let turn=corner(w,p);
   // Accept a tap on the last lit section of the bend when the phone's
@@ -170,6 +181,11 @@
    p.yaw=p.slide=0;p.turnDir=Math.sign(turn);p.driftAt=p.drift-.8
   }
   p.vz=0;
+  if(p.lift&&p.flipFor===p.lift&&p.landedTrick!==p.lift&&!air){
+   p.landedTrick=p.lift;
+   // Retain other boost time. A trick never spends a stored item.
+   boost(w,p,max(p.boost||0,.46)+.58,'Trick boost!')
+  }
   if(!air){
    const axis=steer(w,p);
    if(abs(axis)>.07)p.steered=w.t;
@@ -297,6 +313,7 @@
   if(!p)return 'First across wins!';
   if(p.finishMs!=null)return 'Finish · '+result(p.score);
   if(!p.started)return 'Steer left or right!';
+  if(trickOpen(p,w.visualT??w.t)&&p.flipFor!==p.lift)return 'Tap Trick in midair!';
   if(nearCut(p.distance))return cutCall(w);
   if(w.t-(p.steered??-3)>1.25&&abs(corner(w,p))>.2&&p.lift<=w.t)
    return corner(w,p)>0?'Steer right  »':'«  Steer left';
@@ -310,6 +327,7 @@
  function labels(w,i){
   const p=w.b[i],t=w.visualT??w.t,turn=bend(projected(w,p)+8);
   if(p.finishMs!=null)return ['Done','Item'];
+  if(p.lift>t)return [p.flipFor===p.lift?'Nice!':trickOpen(p,t)?'Trick!':'Air',p.item?items[p.item]+'!':'Item'];
   const key=p.charge&&p.drift>t?
    ['Hold','Boost!','Super!','Max!'][driftTier(w,p)]:p.nextDrift>t?'Drift '+Math.ceil(p.nextDrift-t):
    abs(turn)>.3&&p.lift<=t?'Drift!':'Drift';
@@ -534,7 +552,25 @@
     line(c,'#acffffbb',.025,ax,ay,ax+s*.075,ay+.32)
    }
   }
+  if(!reduced&&b.landedTrick&&time>=b.landedTrick&&time-b.landedTrick<.31){
+   const k=unit((time-b.landedTrick)/.31);
+   for(let j=0;j<12;j++){
+    const a=j*TAU/12,r=1.06+1.12*k;
+    oval(c,j%2?gold:cream,r*cos(a),r*.31*sin(a)-.35*sin(PI*k),.107*(1-k))
+   }
+   c.scale(1+.08*sin(k*PI),1-.16*sin(k*PI))
+  }
   c.translate(0,-1.25*lift);
+  if(lift&&b.flipFor===b.lift&&b.flipAt<=time){
+   const k=unit((time-b.flipAt)/(b.lift-b.flipAt)),amount=sin(PI*k);
+   // A quick two-wheel kick. Keep both the road and driver upright.
+   if(!reduced)c.rotate((index%2?1:-1)*amount*.53);
+   for(let j=0;j<8;j++){
+    const a=j*TAU/8+(reduced?0:k*1.35),x=1.31*cos(a),y=-.69+sin(a)*1.1;
+    const r=.11*(reduced?1:amount);
+    line(c,j%2?cream:gold,.057,x-r,y,x+r,y);line(c,gold,.057,x,y-r,x,y+r)
+   }
+  }
   if(b.bubble>time){
    oval(c,'#98ffff53',0,-.67,1.31);
    c.strokeStyle=aqua;c.lineWidth=.045;c.stroke();
@@ -663,7 +699,10 @@
   // back, revealing the approach to a bend with the rear axle in view.
   const focus=projected(w,b),pace=reduced?0:unit((b.speed-26)/14);
   const grid=unit(1-focus/26);
-  const chase=(tv?9.1:7.72)+pace*.72+grid*(tv?1.45:3.28),cam=focus-chase;
+  // Ease the lens back on launch and bring it in on a clean landing.
+  // The horizon never rotates with the stunt.
+  const land=reduced||!b.landedTrick?0:unit(1-(time-b.landedTrick)/.39);
+  const chase=(tv?9.1:7.72)+pace*.72+grid*(tv?1.45:3.28)-.37*sin(PI*land),cam=focus-chase;
   // On the second headland the main viaduct winds around the lagoon.
   // Drivers taking the green launch fly straight over the gap, clear
   // of contact, then merge at the foot of the next corner.
@@ -993,6 +1032,7 @@
    const slide=p.charge&&p.drift>t,stage=driftTier(w,p);
    const message=p.finishMs!=null?hint(w,view):!p.started?'Steer to move':
     abs(p.x)>4.02&&p.lift<=t?'Steer off the rail!':
+    trickOpen(p,t)&&p.flipFor!==p.lift?'Tap Trick for turbo!':
     slide?(p.held&&stage?(stage===3?'Release · Max turbo!':'Release to boost'):stage?'Drifting!':'Hold to charge'):
     shortcut?cutCall(w):p.flashUntil>t?p.flash:p.drafting?'Drafting':
     p.nextDrift<=t&&abs(turn)>.3?(turn>0?'Drift right  »':'«  Drift left'):
@@ -1050,7 +1090,7 @@
   stick:true,controls:['Drift','Item'],labels,
   short:'Steer through two laps. Hold Drift on corners and release at the sparks!',
   lesson:()=>({goal:'Win the two-lap race!',
-   how:'Steer as the race starts. Hold Drift on bends. Release at the sparks for a boost!',
+   how:'Steer to start. Hold Drift on bends and release at the sparks. Tap Trick in the air for turbo!',
    points:'First across wins! Blue strips boost you. Pink boxes give items. Unfinished karts rank by distance.'}),
   init,speed,skill,step,bot,hint,banner,art,fallback,result,live,drawRace,clock,deadline,driftTier,driftTime
  })

@@ -509,7 +509,7 @@ function ringBell(w,p){
   // A runner without a bag can escort a friend through the manager's reach.
   // A second Ding cannot extend the protection or keep the manager stun-locked.
   for(const q of w.b)if(q!==p&&q!==boss&&!q.left&&q.bag&&len(q,p)<brawlRadius.ding&&!q.guard&&!(q.escorted>w.t)){
-   q.guard=.64;q.escorted=w.t+1.95;feedback(q,w,'Shield!');fx(w,q,'jump')
+   q.guard=.64;q.escorted=w.t+1.95;rally(w,p,.4);feedback(q,w,'Shield!');fx(w,q,'jump')
   }
   if(w.alarmUntil>w.t){
    w.alarmUntil=0;
@@ -580,7 +580,7 @@ function sprintContact(w){
   if(!victim)continue;
   const x=p.vx/speed,z=p.vz/speed;
   const side=Math.sign((victim.z-p.z)*x-(victim.x-p.x)*z)||((victim.z>0?-1:1)*Math.sign(x)||1);
-  if(shove(w,p,victim,{distance:1.23,guard:1.22,dir:[x-.6*z*side,z+.6*x*side]}))p.tagged=true
+  if(shove(w,p,victim,{distance:1.23,guard:1.22,dir:[x-.6*z*side,z+.6*x*side]})){p.tagged=true;rally(w,p,.34)}
  }
 }
 // Pull a roughly correct heading into the target. Leave deliberate dodges
@@ -615,6 +615,22 @@ function swingHammer(w,p){
  p.score++;
  feedback(p,w,'Whack +1');p.tag=p.flash
 }
+// Spend a short recovery on a good play. No point multipliers, and no
+// extension of invulnerability or motion. The public stamp identifies a
+// single earned recharge even when the next poll skips the contact frame.
+function rally(w,p,seconds){
+ if(p.left||p.out||!(p.wait>.1)||w.t-p.rallyAt<.62)return;
+ p.wait=max(0,p.wait-seconds);p.rallyAt=w.t
+}
+function bufferKey(w,p){
+ if(w.g===8)return w.claw.round+':'+w.claw.phase;
+ if(w.g===7)return w.shot;
+ if(w.g===5)return p.served;
+ if(w.g===4)return Number(!!p.bag);
+ if(w.g===13)return p.next;
+ return w.g
+}
+const canBuffer=(w,p)=>[0,3,4,5,6,7,8,10,13].includes(w.g)&&p.wait>0&&p.wait<=.100001&&!p.dizzy&&!p.left&&!p.out&&p.finishMs==null&&!p.queuedTap;
 function use(w,i,k,pressed,button){
  const p=w.b[i],g=w.g;if(!p)return;
  if(g<0){
@@ -657,7 +673,11 @@ function use(w,i,k,pressed,button){
   if(k==='skill')p.started=true;
   return C.festival.skill(w,i,pressed,undefined,button)
  }
- if(p.wait>(g===13?.05:0)||(g===5||g===9)&&p.dizzy||p.left)return;
+ if(p.wait>(g===13?.05:0)||(g===5||g===9)&&p.dizzy||p.left){
+  if(k==='skill'&&canBuffer(w,p))p.queuedTap={at:w.at,x:p.mx,z:p.mz,key:bufferKey(w,p)};
+  return
+ }
+ delete p.queuedTap;
  // A toy can be safely outside the ring for every drop. Let a first
  // neutral tap wake it without spending the dodge it needs on red.
  const wake=g===8&&w.claw?.phase==='aim'&&i!==w.lead&&!p.started&&
@@ -696,7 +716,12 @@ function use(w,i,k,pressed,button){
   if(captain)closeClaw(w);
   else if(wake){feedback(p,w,'Ready!');fx(w,p,'dance')}
   else if(w.claw.phase!=='result'){
-   [p.burstX,p.burstZ]=dashDirection(w,p);p.boost=.32;p.wait=2
+   [p.burstX,p.burstZ]=dashDirection(w,p);p.boost=.32;p.wait=2;
+   // A last-moment dodge from inside red carries the toy one extra
+   // simulation step. It still has to be clear of the jaws at contact.
+   if(w.claw.phase==='drop'&&len(p,w.b[w.lead])<=w.claw.radius&&w.claw.end-(w.at-w.born)<=350){
+    p.boost+=.05;feedback(p,w,'Slip!')
+   }
   }
  }
  if(g===9){p.chompUntil=w.t+.72;p.bite=true;p.wait=1.2}
@@ -889,6 +914,7 @@ function tallyTag(w,p){
  return p.bag?'Cart '+p.bag:''
 }
 function cashout(w,p){
+ if(p.boost)rally(w,p,.62);
  p.bankedAt=w.t;p.bankValue=3;p.score+=3;p.bag=0;
  feedback(p,w,'Cart bonus +3!');fx(w,p,'dance')
 }
@@ -1217,7 +1243,7 @@ function landing(w,p){
  }
  // One point for connecting the jump and the bump, even in a full crowd.
  if(bumped&&chargedLanding(w,p)){
-  p.score++;p.comboAt=w.t;
+  rally(w,p,.28);p.score++;p.comboAt=w.t;
   feedback(p,w,'Bump +1');p.tag=p.flash
  }
 }
@@ -1232,6 +1258,7 @@ function raceTraffic(w,previous){
    const p=order[j-1],q=order[j],by=w.b.indexOf(p),over=w.b.indexOf(q);
    if(previous[by]>0&&previous[by]<previous[over]&&p.score>q.score&&
       len(p,q)<1.65&&p.score>previous[by]&&p.laps===q.laps){
+    if(p.draft&&!p.slow)rally(w,p,.5);
     w.pass={at:w.t,by,over,place:j+w.b.filter(r=>r.finishMs!=null&&!r.left).length};
     break
    }
@@ -1329,6 +1356,17 @@ function step(w,people){
   const jumping=p.air>0;
   for(const k of ['turbo','hit','air','wait','dizzy','steady','sticky','pose','trap','hide','suck','boost','bridge','pretend','catchWait','guard','slow'])if(p[k]>0)p[k]=max(0,p[k]-dt*(k==='hit'?3:1));
   if(p.left&&[0,3,4,5,6,7,8,9,10,13].includes(g))continue;
+  // Catch a tap in the final two room ticks. Never fire a stored skill
+  // on a different order, photo, grab or gate, or after steering reverses.
+  if(p.queuedTap){
+   const a=p.queuedTap;
+   if(p.wait<=1e-6||w.at-a.at>=100||p.out||p.dizzy||p.mx*a.x+p.mz*a.z<-.05||a.key!==bufferKey(w,p)){
+    delete p.queuedTap;
+    if(p.wait<=1e-6&&w.at-a.at<=100&&!p.dizzy&&!p.out&&p.finishMs==null&&p.mx*a.x+p.mz*a.z>=-.05&&a.key===bufferKey(w,p)){
+     const x=p.mx,z=p.mz;p.wait=0;p.mx=a.x;p.mz=a.z;use(w,i,'skill');p.mx=x;p.mz=z
+    }
+   }
+  }
   if(people[i].bot&&trackInput.has(g))p.started=true;
   if(people[i].bot||people[i].left)bot(w,p,i);
   if(p.out)continue;
@@ -1344,7 +1382,7 @@ function step(w,people){
    if(p.autoCart&&p.boost&&hypot(x,z)<.1){x=p.dx;z=p.dz}
    if(p.returnUntil>t){x*=.35;z=1;speed=6.6;fr=.28}
   }
-  if(g===3){fr=p.hit?.65:.48;speed=4.2}
+  if(g===3){fr=p.hit?.65:p.air?.24:.48;speed=p.air&&p.cleanLeap?4.76:4.2}
   if(g===4){
    speed=4.6;fr=.4;
    if(w.sides&&captain){
@@ -1368,7 +1406,12 @@ function step(w,people){
    else [x,z]=guide(p,x,z,bell,p.boost?.65:.32);
    speed=p.boost?7.4:4.55;fr=.31
   }
-  if(g===6){speed=4.45;fr=p.air?.77:.39}
+  if(g===6){
+   // A successful sweep lets you chase the scattered stars. Let go
+   // for a precise stop or lean into the follow-through.
+   const chase=p.struck>0&&t-p.swingAt<.43&&!p.air&&!p.dizzy;
+   speed=chase?5.34:4.45;fr=p.air?.77:chase?.26:.39
+  }
   if(g===7){
    speed=4.25;fr=p.hit?.64:.35;
    // Let an approximate heading enter the photo. Once in the ring
@@ -1395,7 +1438,7 @@ function step(w,people){
    if(goal&&len(goal,p)<2.2)[x,z]=guide(p,x,z,goal,.12)
   }
   if(g===10){
-   speed=4.45;fr=.37;
+   speed=p.air&&chargedLanding(w,p)?5.23:4.45;fr=p.air?.23:.37;
    if(t>1.5&&!p.air&&!(p.safe>t)&&len(focus,p)<.94)dropSocks(w,p)
   }
   if(g===11&&captain)p.tag='BOSS';
@@ -1575,7 +1618,7 @@ function step(w,people){
    const distance=len(p,focus),inside=canCollect(p)&&distance<=1.75,center=distance===closest;
    const gain=inside?4+Number(!!p.pose)+Number(center):0;
    gains.push(gain);
-   if(inside){p.score+=gain;winners.push(i)}
+   if(inside){p.score+=gain;winners.push(i);if(center&&p.pose&&w.at-p.stamp<=400)rally(w,p,1.4)}
    feedback(p,w,gain?(center?'Center +':'Photo +')+gain:'Missed!')
   });
   // Preserve the actual center winner before the camera moves.
@@ -1616,5 +1659,8 @@ function tick(s,now){
  if(now-w.at>2000&&!w.play&&w.g!==3&&w.g!==7&&w.g!==8&&w.g!==9&&w.g!==10&&w.g!==13&&w.g!==24)w.at=now-2000;
  while(w.at+50<=now&&!w.play?.finished&&w.claw?.phase!=='done')step(w,s.people);
 }
-Object.assign(C,{arenaFx:fx,shove,shoveMotion,impact,landingRadius,chargedLanding,vacuumWarning,meteorHint,meteorTarget,meteorBanner,catchRange,chompRange,rockRange,brawlRadius,bellReach,bellCharge,monsterAt,clawTiming,clawTarget,bellShape,bellTint,cupMate,live,world,buttons,drive,tick,gate,player,pizzaAngle,leapCue,bellNumber,cupRoute,corners,raceGates,tracks,kartRace,onRoad,boostZone,curses,plazaDelays,use});
+// Only public, directional actions latch the vector at contact. Secret
+// decisions, button lanes, paint, racing pedals and putt keep their protocol.
+const directional=g=>[0,3,4,5,6,7,8,10,13,30,31,32,33,34,35,36,39,40,42,52,54,55,56,57,58,60].includes(g);
+Object.assign(C,{directional,canBuffer,arenaFx:fx,shove,shoveMotion,impact,landingRadius,chargedLanding,vacuumWarning,meteorHint,meteorTarget,meteorBanner,catchRange,chompRange,rockRange,brawlRadius,bellReach,bellCharge,monsterAt,clawTiming,clawTarget,bellShape,bellTint,cupMate,live,world,buttons,drive,tick,gate,player,pizzaAngle,leapCue,bellNumber,cupRoute,corners,raceGates,tracks,kartRace,onRoad,boostZone,curses,plazaDelays,use});
 })();

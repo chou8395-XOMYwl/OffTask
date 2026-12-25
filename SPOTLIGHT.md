@@ -1,9 +1,21 @@
 # The Spotlight engine
 
-A presentation engine for the Spotlight Ten (games 52–61). It replaces the old
-fixed camera and per-game art with one shared camera rig, hit feel, actor
-animation, effects and sound. The room simulation, networking and scoring are
-the same ones the rest of the party uses, so solo, couch + TV and remote all work.
+The camera, character animation, hit effects and audio from the Spotlight Ten
+(52–61) now drive 32 of the 51 games. The other 19 use custom views for
+drawing, swiping, rhythm, racing and other specialized controls. Every view
+uses the same room rules for solo, Couch, Hybrid and Remote play.
+
+- `party-boardwalk.js` covers games 0, 3–8, 10 and 13. It adapts the original
+  stage art and batches repeated pickups. The room buffers an action for up
+  to 100 ms at the end of a cooldown. Reversing direction, getting stunned
+  or changing objectives cancels the queued action.
+- `party-fairground.js` covers games 30–43 except 37. Check the current view
+  against its game module for the rules and the 2D fallback.
+- `party-midway.js` handles feedback and controls for specialized views.
+  These games have their own input surfaces and timing, so test them in
+  the full Party page.
+- The phone shows immediate feedback for local input. Wait for the room
+  to confirm any hit on another player. Keep private choices off the TV.
 
 | File in `public/` | Job |
 | --- | --- |
@@ -57,6 +69,7 @@ Spot.add(52,{
 npm run dev                                              # leave running on :5173
 python3 scripts/spot-shots.py 52 --view phone --at 1,3.3 --out /tmp/52.png   # phone|small|land|tv
 python3 scripts/spot-shots.py 52 --view tv --seats 8 --seq 3.4:3.9:6         # frames across an impact
+node party-boardwalk.test.mjs && node party-fairground.test.mjs && node party-midway.test.mjs
 node scripts/spot-check.mjs 52                           # gate: framing, NaN, purity, draw calls
 ```
 `/qa-spot?game=52&view=phone&play` runs it live with bots. `--plan` scripts seat 0's input.

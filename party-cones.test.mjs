@@ -87,6 +87,24 @@ for(let n=1;n<=12;n++){
  assert.equal(ideal.size,3);
  assert(Math.abs(s.start[0].score-s.start[11].score)<8)
 }
+// Center-stripe routes are part of the room. Old races preserve
+// their original centers and the broad cue remains valid everywhere.
+{
+ const s=race(4),q=s.extra,view=C.snapshot(s,2,false,q.open).quick;
+ assert.deepEqual(q.stripes,view.stripes);
+ const old={...q,stripes:undefined};
+ for(const route of [[0,0,0,0],[30,50,-40,-15],[-45,45,-55,55],[30,55,-40,-55]]){
+  let normal=0,late=0;
+  for(const at of q.hurdles){
+   const h=cone({...q,stripes:route},at),other=cone(old,at);
+   assert.equal(h.window,other.window);
+   assert(h.ideal>h.margin&&h.ideal+h.margin<h.window);
+   if(Math.abs(h.window-350-h.ideal)<=h.margin)normal+=h.double?2:1;
+   if(Math.abs(h.window-450-h.ideal)<=h.margin)late+=h.double?2:1;
+  }
+  assert(Math.abs(late-normal)<8)
+ }
+}
 // Every wave gives each runner one distinct rival and at most one incoming
 // roller. No extra taps, even if all 12 seats make all 18 center jumps.
 for(let n=2;n<=12;n++){

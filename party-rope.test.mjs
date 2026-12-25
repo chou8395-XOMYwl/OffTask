@@ -18,6 +18,20 @@ function room(n,seed=84,bots=false){
 }
 const jump=(w,i,t=w.t)=>C.drive(w,i,[1,0],'skill',ms(t),0);
 
+// Halfway through the lead-in, both countdown bars have advanced
+// from their own edge to halfway between the edge and the star.
+{
+ const {world:w}=room(4),segments=[];
+ let start;
+ const ctx=new Proxy({moveTo(x){start=x},lineTo(x){segments.push([start,x])}},
+  {get:(o,k)=>o[k]??(()=>{})});
+ w.visualT=w.play.go-.25;
+ game.hud(w,-1,{ctx,project:()=>[200,80,40]});
+ const half=6.27*20;
+ for(const side of [-1,1])assert(segments.some(([a,b])=>
+   Math.abs(a-200-side*half)<1e-5&&Math.abs(b-200-side*half/2)<1e-5));
+}
+
 // A tap exactly on a marked boundary counts. Late arrivals are judged on
 // the original timestamp, duplicate presses cannot change the same jump.
 {
@@ -55,6 +69,17 @@ const jump=(w,i,t=w.t)=>C.drive(w,i,[1,0],'skill',ms(t),0);
  assert(w.b.every(p=>!p.tripped&&p.stageScale===1&&p.z===p.row));
 }
 
+// A legal first-frame or contact-frame jump is visibly clear at
+// crossing, and cannot bounce into a second jump on settlement.
+{
+ const s=room(2),w=s.world,a=w.play;
+ tick(s,a.go+.05);jump(w,0,a.go);
+ tick(s,a.end);jump(w,1,a.end);
+ w.visualT=a.end;game.preview(w,false);
+ assert(w.b.every(p=>p.stageY>.225));
+ tick(s,a.end+.30);w.visualT=w.t;game.preview(w,false);
+ assert(w.b.every(p=>p.stageY<.02))
+}
 // All players clear the course. Quick pairs and reversals still have a
 // legal window, even at maximum speed and with a delayed preceding hop.
 for(let n=1;n<=12;n++){

@@ -182,9 +182,28 @@
    press(k)
   }
   // Replacing root contents also removes these listeners when games change.
+  // Drag across the next square to queue one steal while ink refills.
+  // Holding still never sends extra paint. The original turn owns the drag.
+  let drag=null;
   board.onpointerdown=e=>{
    const tile=e.target.closest('[data-tile]');
-   if(tile&&e.button===0&&e.isPrimary!==false){e.preventDefault();stamp(+tile.dataset.tile)}
+   if(!tile||tile.disabled||e.button!==0||e.isPrimary===false)return;
+   e.preventDefault();
+   drag={pointer:e.pointerId,last:+tile.dataset.tile,turn};
+   board.setPointerCapture?.(e.pointerId);
+   if(valid(drag.last))globalThis.PartyMidway?.touch(tile);
+   stamp(drag.last)
+  };
+  board.onpointermove=e=>{
+   if(!drag||drag.turn!==turn||e.pointerId!==drag.pointer)return;
+   const tile=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-tile]');
+   if(!tile||!board.contains(tile)||+tile.dataset.tile===drag.last)return;
+   drag.last=+tile.dataset.tile;
+   if(valid(drag.last))globalThis.PartyMidway?.touch(tile);
+   stamp(drag.last)
+  };
+  board.onlostpointercapture=board.onpointerup=board.onpointercancel=e=>{
+   if(drag?.pointer===e.pointerId)drag=null
   };
   board.onclick=e=>{
    const tile=e.target.closest('[data-tile]');
@@ -248,6 +267,8 @@
     room=r;stars=nowStars
    }
    buttons.forEach((el,k)=>{
+    const rising=!result&&q.stars?.some(a=>a.key===k&&a.at>ms&&a.at-ms<680);
+    el.classList.toggle('mwSprout',!!rising);
     el.classList.toggle('turfCloser',result&&q.closer===k);
     el.classList.toggle('turfPop',!!burst&&(burst.key===k||burst.extra===k||burst.third===k));
     el.classList.toggle('turfBoost',!!burst?.assist&&(burst.key===k||burst.extra===k||burst.third===k));
@@ -271,7 +292,7 @@
     ms>=r.until?'Time’s up!':burst?owner+(burst.assist?' boost':' star')+' · '+(burst.third>=0?'3 tiles':burst.extra>=0?'2 tiles':'1 tile'):
     tv?'Most tiles wins!':q.readyAt>=r.until?'Last splash!':
     stars.length?'Tap ★ to splash two!':all?'All nine!':queued!==null?'Splat queued!':
-    solo&&q.counts[1-team]?'Steal the CPU’s tiles!':'Tap the glowing tiles!';
+    solo&&q.counts[1-team]?'Steal the CPU’s tiles!':r.leg>1?'Drag to queue your next tile!':'Tap the glowing tiles!';
    text(hint,result&&q.starFinish?'★ Star steal! '+win:message);
    // Outline every valid choice. The same instruction works on both teams
    // and stays readable for players who cannot distinguish pink and blue.

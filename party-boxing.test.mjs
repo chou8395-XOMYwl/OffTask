@@ -63,6 +63,16 @@ for(const lag of [0,50,150,200,250]){
  press(s,1,1,8460);assert.equal(w.b[1].land,0,'a stale punch cannot touch the new opponent');
  for(let i=0;i<3;i++){advance(s,8500+i*300);assert(game.banner(w).endsWith(String(3-i)))}
 }
+// A response in the final recovery frames must not be eaten after
+// a confirmed parry. Mashing during an untested guard gains nothing.
+for(const parry of [false,true]){
+ const s=room(2),w=s.world;
+ advance(s,700);if(parry)press(s,0,1);
+ advance(s,800);press(s,1,0);
+ advance(s,1100);press(s,1,1);
+ assert.equal(w.b[1].land,parry?1265:0);
+ advance(s,1550);assert.equal(w.b[1].score,parry?4:0)
+}
 // After a KO, two idle corners and a score swing in another bout must
 // never pull spectators away from the featured fight. TV retains all six.
 {

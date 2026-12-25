@@ -11,21 +11,23 @@
   if(w.play)copy.play=JSON.parse(JSON.stringify(w.play));
   return copy
  }
- function forecast(s,received,lead,inputs){
+ const movesOnPress=g=>g!==55&&g!==56&&g!==57;
+ function forecast(s,received,lead,inputs,branch){
   const w=s.world,me=s.me;
   // Only real steering gets a between-tick preview. Precision games have
   // their own controls and the plaza handles falls and releases separately.
   const steer=steering(w.g);
-  let copy=fork(w),base;
+  const contacts=!branch&&me>=0&&w.b.length>1&&movesOnPress(w.g)&&C.directional(w.g);
+  let copy=fork(branch?.copy||w),base=branch?.base&&fork(branch.base),peers;
   const sim={people:s.people,world:copy};
   const age=Math.min(STEP-1,Math.max(0,s.now-w.at));
-  let cursor=received-lead-age,from=w.b,until=cursor;
-  let nextInput=0;
+  let cursor=branch?.cursor??received-lead-age,until=branch?.until??cursor;
+  let from=branch?branch.from.map(p=>({...p})):w.b,nextInput=branch?.nextInput??0;
   function apply(world,a){
    const i=a.seat??me,g=world.g;
    // The phone can preview a dash, but a predicted blast must never
    // move a rival. Keep non-movement actions in the pose layer only.
-   const press=a.skill==='skill'&&g!==55&&g!==56&&g!==57;
+   const press=!branch&&a.skill==='skill'&&movesOnPress(g);
    const p=world.b[i],stamp=p?.stamp;
    C.drive(world,i,a.vector,press?'skill':null,a.pressedAt==null?undefined:a.pressedAt-world.born,a.button);
    if(!press||!p||p.stamp===stamp)return;
@@ -67,6 +69,14 @@
   }
   return function sample(time){
    const target=Math.min(received+850,time);
+   // One local strike can move several bodies, even a few ticks later.
+   // At the first pending skill, keep a steering-only path for all peers.
+   // Fork the current tick so turns already shown never have to replay.
+   if(contacts&&!peers)for(let j=nextInput;j<inputs.length&&inputs[j].at<=target;j++){
+    if(inputs[j].skill!=='skill')continue;
+    peers=forecast(s,received,lead,inputs,{copy,base,cursor,until,from,nextInput});
+    break
+   }
    // A parked room may not have ticked for a while. Never spend a new
    // input on time that elapsed before the player touched the screen.
    if(steer)steerNow(target);
@@ -92,7 +102,9 @@
     if(open)steerNow(target)
    }
    const mix=Math.max(0,Math.min(1,(target-cursor)/STEP));
+   const others=peers?.(time);
    return copy.b.map((p,i)=>{
+    if(others&&i!==me)return others[i];
     const a=from[i];
     if(copy.g===49&&(copy.play.round!==w.play.round||copy.play.mode!==w.play.mode)){
      // Wait for the room to switch scenes together, especially when a
@@ -112,7 +124,7 @@
     if(copy.g===51&&w.b[i].finishMs==null){
      pose.yaw=a.yaw+(p.yaw-a.yaw)*mix;
      pose.slide=a.slide+(p.slide-a.slide)*mix;
-     for(const k of ['driftAt','drift','tier','charge','held','nextDrift','turnDir','drafting'])pose[k]=p[k]
+     for(const k of ['driftAt','drift','tier','charge','held','nextDrift','turnDir','drafting','flipFor','flipAt'])pose[k]=p[k]
     }
     // Bank the board with the stick on the first frame. The room
     // still decides whether this rider caught the wave.
@@ -124,13 +136,13 @@
     if(copy.g===60&&pose.boost){
      pose.burstX=p.burstX;pose.burstZ=p.burstZ
     }
-    if(copy.g===47)pose.leap=p.leap;
+    if(copy.g===47){pose.leap=p.leap;pose.clearAt=p.clearAt}
     if(copy.g===50)pose.stageY=p.stageY;
     // Show Drop on the same press as takeoff, while the server settles
     // tile ownership, traps, finish order and the next course.
     if(copy.g===49)
      Object.assign(pose,{stageY:(a.stageY??0)+((p.stageY??0)-(a.stageY??0))*mix,stageScale:p.stageScale,
-      jump:p.jump,drop:p.drop,brake:p.brake,lastPad:p.lastPad,dashAt:p.dashAt});
+      jump:p.jump,duration:p.duration,stomp:p.stomp,drop:p.drop,brake:p.brake,lastPad:p.lastPad,dashAt:p.dashAt});
     return a.cue?Object.assign(pose,a.cue):pose
    })
   }

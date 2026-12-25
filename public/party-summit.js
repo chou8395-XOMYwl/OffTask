@@ -188,7 +188,7 @@
   for(const p of w.b){
    Object.assign(p,{x:-4.4,z:0,dx:1,dz:0,vx:0,vz:0,mx:0,mz:0,flashUntil:0,tag:'',
     stageY:ledgeY(a,0),stageScale:.88,stagePitch:0,wait:0,respawnX:-4.4,
-    dashAt:0,grace:0,slow:0,slide:0,voidAt:null,landed:0,lastPad:-1,mid:false,
+    dashAt:0,dodgedAt:null,grace:0,slow:0,slide:0,voidAt:null,landed:0,lastPad:-1,mid:false,
     lag:0,cross:null,raceInput:null,brace:0,checkpoint:0,brake:0,stomp:false,dropTarget:-1})
   }
  }
@@ -310,7 +310,15 @@
   const k=tile.k,owner=w.b[tile.owner];
   if(owner)owner.builtPoints??=0;
   if(trap(k)){
-   if(p.boost||tile.owner===i)return;
+   if(tile.owner===i)return;
+   if(p.boost){
+    // A clean dodge recharges the next dash when the burst ends.
+    if(p.dashAt>w.t+.30){
+     p.dodgedAt=w.t;p.dashAt=at(w.t+.30);
+     F.say(w,p,'Dodge!',.50)
+    }
+    return
+   }
    rewardTrap(w,p,i,tile);
    p.grace=at(w.t+.75);p.hit=1;
    if(k===1){p.dizzy=.32;p.vx=-2.4;F.say(w,p,'Bonk!',.4)}
@@ -508,6 +516,9 @@
   if(a.mode==='result'||p?.arrived)return a.round===3?(p?.arrived?'Summit reached!':'Time’s up!'):'Your pieces stay for the next race!';
   if(!p)return 'Jump once on gold. Dash through red traps!';
   if(p.drop)return 'Back to your last ledge!';
+  if(p.dodgedAt!=null&&w.t-p.dodgedAt<.6)return 'Dodged! Faster recharge!';
+  if(w.t>=p.dashAt&&p.jump==null&&a.tiles.some((tile,j)=>tile&&trap(tile.k)&&tile.owner!==i&&
+     grid[j].x>p.x+.36&&grid[j].x<p.x+1.27&&abs(padY(w,j)-p.stageY)<.18))return 'Red trap! Dash through it!';
   if(p.brake>w.t)return 'Wait to land before jumping!';
   if(p.jump!==null){
    if(shortcut(w,p)>=0)return 'Tap Drop to use the pad!';
@@ -540,8 +551,29 @@
   lesson:()=>({goal:'Build a route to the flag!',
    how:'Aim with the stick and place a piece. Jump right on gold. Drop onto pads or Dash through traps!',
    points:'Halfway +1. Finish +4. First +3 extra. Used shortcut +1 or trap hit +2, up to +4 per race.'}),
-  init,skill,speed,guide,step,before,bot,banner,hint,art,fallback,hud,surfaces,padY,scenePose
+  init,skill,speed,guide,step,before,bot,banner,hint,art,fallback,hud,surfaces,padY,scenePose,pose
  });
+ // A linked landing compresses the feet and shoulders while leaving
+ // the collision plane untouched. A Drop has its own tucked silhouette.
+ function pose(w,p,i,avatar,rig,low){
+  if(low||w.play.mode!=='race'||p.drop||p.arrived)return;
+  const t=w.visualT??w.t;
+  if(p.jump!=null){
+   const arc=sin(PI*unit((t-p.jump)/(p.duration||.55))),power=p.stomp?1:arc;
+   for(let j=0;j<2;j++){
+    const foot=rig.feet[j],side=j?1:-1;
+    foot.position.y+=.23*power;foot.position.z+=.30*power;
+    foot.rotation.x-=.83*power;
+    rig.arms[j].rotation.z+=side*(p.stomp?.55:1.2)*power
+   }
+   avatar.scale.y*=1+(p.stomp?-.11:.083*arc)
+  }else{
+   const spring=p.landed?sin(PI*unit((t-p.landed)/.176)):0;
+   const load=p.brace?unit((t-p.brace)/.11):0;
+   avatar.scale.y*=1-.16*spring-.085*load;
+   avatar.scale.x*=1+.14*spring+.056*load
+  }
+ }
  // The draw calls stay constant as the party builds. The panorama is a
  // single static mesh. Only the platforms, machines and cable cars move.
  const ink=0x271839,night=0x42305f,milk=0xfff7d9,gold=0xffcd32,aqua=0x34efcb,hot=0xff3156;
@@ -885,6 +917,13 @@
       oval(milk,x+side*scale*(.35+.59*u),y+.031+.061*sin(PI*u),.24,r,r*.69)
      }
     }
+    if(p.dodgedAt!=null&&t>p.dodgedAt&&t-p.dodgedAt<.32){
+     const f=unit((t-p.dodgedAt)/.32);
+     for(let j=0;j<6;j++){
+      const a=j*PI/3+f,r=scale*(.54+.55*f);
+      light(j%2?aqua:milk,x+r*cos(a),y+.48*scale+r*sin(a),.29,.12*(1-f),.038,.037,a)
+     }
+    }
     if(p.boost)for(let h=0;h<5;h++)
      oval(h%2?gold:milk,x-.124*h,y+scale*.44+.065*cos(h*8),.176,.083-h*.012,.032)
    }
@@ -991,6 +1030,18 @@
    const p=w.b[i];
    if(p.left||me>=0&&i!==me)continue;
    if(a.mode==='race'){
+    // Show exactly which route a Drop will catch. It is possible for
+    // two builders to have placed pads at the same horizontal position.
+    if(p.jump!=null){
+     const drop=shortcut(w,p);
+     if(drop>=0&&!seen.has('drop'+drop)){
+      seen.add('drop'+drop);
+      const [x,y,u]=project(grid[drop].x,.22,padY(w,drop)-.18);
+      c.font='900 '+max(11,min(22,u*.225))+'px system-ui';
+      c.lineWidth=4;c.strokeStyle=css(ink);c.fillStyle=css(aqua);
+      c.strokeText('DROP ↓',x,y,u*.96);c.fillText('DROP ↓',x,y,u*.96)
+     }
+    }
     if(!nearEdge(w,p))continue;
     const k=shelf(a,p.x),tile=p.lastPad>=0,key=tile?5+p.lastPad:k;
     if(seen.has(key))continue;

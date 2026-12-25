@@ -538,13 +538,15 @@ export async function partyApi(req,env){
        C.use(w,i,tap,Math.max(0,at-w.born),d.button)
       }
      }
-     else if(seq!=null&&seq<p.seq&&[52,54,55,56,57,58,60].includes(s.world.g)){
+     else if(seq!=null&&seq<p.seq&&C.directional(s.world.g)){
       // The other thumb may have turned or lifted while a skill was
       // in flight. Aim the skill at its original heading only. Restoring
       // the newer steering state prevents a delayed dash resuming a run.
-      const {mx,mz,dx,dz,press}=p;
+      const {mx,mz,dx,dz,press,autoCart,autoBurst}=p;
       if(!C.drive(s.world,i,d.vector,tap))return error('Invalid direction.');
-      Object.assign(p,{mx,mz,dx,dz,press})
+      Object.assign(p,{mx,mz,dx,dz,press});
+      if(s.game===0)p.autoCart=autoCart;
+      if(s.game===4)p.autoBurst=autoBurst
      }else C.use(s.world,i,tap);
      change=true
     }
