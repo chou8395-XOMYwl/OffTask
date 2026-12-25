@@ -2737,7 +2737,7 @@ function adorn(w,s,ms){
   }
  }
  // Front and side views place their own local markers at the actual seat or platform.
- if(w.g>=0&&s.me>=0&&!C.festival.games[w.g]?.scenePose&&w.g!==0&&w.g!==6&&w.g!==40&&w.g!==38&&w.g!==13&&w.g!==44&&w.g!==41){
+ if(w.g>=0&&s.me>=0&&!C.festival.games[w.g]?.scenePose&&w.g!==0&&w.g!==6&&w.g!==40&&w.g!==38&&w.g!==13&&w.g!==44&&w.g!==41&&!globalThis.Spot?.handles(w.g)){
   const me=w.b[s.me],[x,y,u]=scene.project(me.x,me.z);
   ctx.save();ctx.beginPath();ctx.ellipse(x,y-u*.2,u*.68,u*.62,0,0,Math.PI*2);
   ctx.lineWidth=4;ctx.strokeStyle='#421966';ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();ctx.restore()

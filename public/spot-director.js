@@ -119,7 +119,7 @@
    if(!W||!H)return;
    enter(g,w0);
    let w=w0;
-   Object.assign(ctx,{dt,time,preview,me,phone,W,H,tall:W/H<=1,people:opts.people,now:opts.now??0,screenOn:!!opts.screenOn,quality:tier,world:w0});
+   Object.assign(ctx,{dt,gap:clamp(gap,0,.3),time,preview,me,phone,W,H,tall:W/H<=1,people:opts.people,now:opts.now??0,screenOn:!!opts.screenOn,quality:tier,world:w0});
    if(preview){
     // Rehearsals tick at 20 Hz with no predictor. Ease between their steps.
     ctx.t=ctx.t===undefined||abs(ctx.t-w0.t)>.4||active===null?w0.t:clamp(ctx.t+dt,w0.t-.06,w0.t+.06);
@@ -135,7 +135,7 @@
    }
    common(w);view.watch?.(w,ctx);
    const s=shot(w,w.b[me],phone);cam.update(dt,s,phone&&view.follow!==false?w.b[me]:null,still);
-   cast.update(w,ctx,view);view.draw(w,ctx,room.userData.set);juice.update(dt);
+   cast.update(w,ctx,view);view.draw(w,ctx,room.userData.set);juice.update(dt,ctx.gap,{x:cam.state.x,half:cam.state.span/2});
    names(w,opts,phone);
    if(!api.skip)renderer.render(scene,cam.cam)
   }

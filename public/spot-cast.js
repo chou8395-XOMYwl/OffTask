@@ -47,7 +47,7 @@
     // Hit-stop holds the drawn body at the contact point. The difference is
     // paid back over about 90 ms, so the drawn and true positions reunite.
     if(juice.frozen(i)&&!fresh){if(!a.held){a.held=true;a.hx=a.x;a.hz=a.z}a.ox=a.hx-X;a.oz=a.hz-Z}
-    else{a.held=false;a.ox=damp(a.ox,0,26,dt);a.oz=damp(a.oz,0,26,dt)}
+    else{a.held=false;a.ox=damp(a.ox,0,26,ctx.gap??dt);a.oz=damp(a.oz,0,26,ctx.gap??dt)}
     if(hypot(a.ox,a.oz)>2.6)a.ox=a.oz=0;
     a.x=X+a.ox;a.z=Z+a.oz;a.y=Y;a.size=size;
     const vx=place?0:p.vx||0,vz=place?0:p.vz||0,speed=hypot(vx,vz),run=speed>.35&&!p.dizzy;

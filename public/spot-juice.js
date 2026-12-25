@@ -141,9 +141,10 @@
    for(const i of [].concat(seats))stops.set(i,max(stops.get(i)||0,secs))
   }
   const frozen=i=>world>0||stops.get(i)>0;
-  function update(dt){
-   sinceFlash+=dt;world=max(0,world-dt);
-   for(const [i,t] of stops)t<=dt?stops.delete(i):stops.set(i,t-dt);
+  // `gap` is true elapsed time. On a stalled device holds still end on time.
+  function update(dt,gap=dt,window=null){
+   sinceFlash+=dt;world=max(0,world-gap);
+   for(const [i,t] of stops)t<=gap?stops.delete(i):stops.set(i,t-gap);
    for(const b of Object.values(shapes))b.begin();
    for(let i=live.length-1;i>=0;i--){
     const p=live[i];p.life-=dt;
@@ -162,7 +163,8 @@
    for(const k of marks){k.age+=dt;const u=k.age/k.life;if(k.m.visible=u<1)k.m.material.opacity=k.alpha*(1-ease.in(u))}
    for(const k of pops){k.age+=dt;const u=k.age/k.life;if(k.m.visible=u<1){
     const grow=api.still?1:u<.3?ease.back(u/.3):1,s=k.size*max(.01,grow);
-    k.m.position.set(k.x,k.y+(api.still?.4:k.rise*ease.out(u)),k.z);k.m.scale.set(s*k.ratio,s,1);k.m.material.opacity=clamp((1-u)*4)}}
+    const reach=window?max(0,window.half-s*k.ratio/2-.1):99;
+    k.m.position.set(window?clamp(k.x,window.x-reach,window.x+reach):k.x,k.y+(api.still?.4:k.rise*ease.out(u)),k.z);k.m.scale.set(s*k.ratio,s,1);k.m.material.opacity=clamp((1-u)*4)}}
    drawTails(dt);
    flashAge+=dt;screen.material.uniforms.a.value=flashAge<flashT?flashA*(1-flashAge/flashT):0
   }

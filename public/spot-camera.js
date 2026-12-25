@@ -12,7 +12,7 @@
   if(preview)return {top:.05,bottom:.06,side:.02};
   const tall=w/h<=1;
   if(tall)return {top:max(.165,92/h),bottom:phone?.335:.13,side:.025};
-  return {top:h<=440?.22:.138,bottom:phone?(buttons?max(.245,52/h+.16):.12):.085,side:.02}
+  return {top:h<=440?.22:.138,bottom:phone?(buttons?max(.245,52/h+.16):.12):.1,side:.02}
  }
  function create(T){
   const cam=new T.PerspectiveCamera(FOV,1,.5,140);
