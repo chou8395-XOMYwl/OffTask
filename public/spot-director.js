@@ -19,7 +19,7 @@
    edge(key,value){const had=seen.has(key),old=seen.get(key);seen.set(key,value);ctx.before=old;return had&&old!==value},
    // Survives a value that flickers on a slow link: once per key, or once
    // per `every` seconds when given.
-   once(key,every=Infinity){const at=fired.get(key);if(at!==undefined&&ctx.time-at<every)return false;fired.set(key,ctx.time);return true},
+   once(key,every=Infinity){const at=fired.get(key);if(at!==undefined&&(every===Infinity||ctx.time-at<every))return false;fired.set(key,ctx.time??0);return true},
    // Did this happen just now, in room seconds? Guards against long polls.
    fresh:(at,within=.7)=>at!=null&&ctx.t-at>=-.12&&ctx.t-at<within,
    // Per-view scratch space, emptied whenever a new round begins.
@@ -109,6 +109,7 @@
      if(o!==false){
       const mine=i===ctx.me,a=cast.seats[i];
       if(ctx.me<0||mine||o?.all)juice.pop({x:a?.x??p.x,y:(a?.y??0)+1.5,z:a?.z??p.z,text:o?.text??'+'+gain,color:o?.color??(gain>1?S.ink.gold:S.ink.white),size:(mine?.62:.46)+min(.2,gain*.04)});
+      if(mine)ctx.arrowHide=.6;
       cast.hop(i,.22);if(mine)ctx.sound(o?.sound??(gain>1?'gem':'coin'),{i,pitch:1+min(.5,gain*.04)});else if(ctx.me<0)ctx.sound(o?.sound??'coin',{x:p.x,vol:.55})
      }
     }
@@ -137,6 +138,7 @@
     S.audio.buzz('tap');
     if(view.press?.(w,ctx,e)!==false){cast.squash(me,-.3);ctx.sound('whoosh',{i:me,vol:.7})}
    }
+   ctx.arrowHide=max(0,(ctx.arrowHide||0)-ctx.gap);
    common(w);view.watch?.(w,ctx);
    const s=shot(w,w.b[me],phone);cam.update(dt,s,phone&&view.follow!==false?w.b[me]:null,still);
    cast.update(w,ctx,view);view.draw(w,ctx,room.userData.set);juice.update(dt,ctx.gap,{x:cam.state.x,half:cam.state.span/2,min:(W<600?17:22)/cam.state.unit});
@@ -146,18 +148,21 @@
   const taken=[];
   function names(w,opts,phone){
    taken.length=0;
-   const tags=tools.tokens||[],def=globalThis.PartyCore.festival.games[w.g],n=w.b.length;
-   for(let i=0;i<tags.length;i++){
+   const tags=tools.tokens||[],def=globalThis.PartyCore.festival.games[w.g],n=w.b.length,star=view.holder?.(w)??-1;
+   // The seat that matters most is placed first, and nothing sits on its prize.
+   if(star>=0&&cast.seats[star]&&!phone){const q=cast.seats[star],[X,Y,u]=cam.project(q.x,q.z,q.y+q.size*2.6);taken.push({x:X,y:Y,half:u*.42,tall:u*.55})}
+   const order=tags.map((_,i)=>i);if(star>=0)order.splice(order.indexOf(star),1),order.unshift(star);
+   for(const i of order){
     const el=tags[i],a=cast.seats[i],p=w.b[i],show=!!(opts.labels&&!phone&&p&&!p.left&&!p.out&&a?.base.visible&&view.names!==false&&!def.scenePose);
     if(el.hidden===show)el.hidden=!show;
     if(!show)continue;
     const name=(opts.people[i].name||'').slice(0,8),text=n>6?'P'+(i+1):'P'+(i+1)+' '+name;
     if(el.textContent!==text)el.textContent=text;
-    el.className='tag index';
+    el.className=i===star?'tag index holder':'tag index';
     const [x,y]=cam.project(a.x,a.z+.62,a.y*.0+.02);
     // In a scrum, tags stack downward instead of covering one another.
     const font=clamp(W*.0117,13,22),half=text.length*font*.3+9,line=font+8,X=clamp(x,half,W-half);let Y=clamp(y,16,H-14);
-    for(let k=0;k<5&&taken.some(q=>abs(q.x-X)<q.half+half&&abs(q.y-Y)<line);k++)Y+=line*.9;
+    for(let k=0;k<5&&taken.some(q=>abs(q.x-X)<q.half+half&&abs(q.y-Y)<(q.tall?q.tall+line/2:line));k++)Y+=line*.9;
     taken.push({x:X,y:Y,half});
     el.style.transform='translate(-50%,-50%) translate('+Math.round(X)+'px,'+Math.round(Y)+'px)'
    }

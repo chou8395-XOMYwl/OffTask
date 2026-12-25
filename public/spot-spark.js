@@ -65,6 +65,8 @@
   return i===ctx.me&&ctx.t-q.at<.3?ctx.t-q.at:9
  };
  S.add(54,{
+  // The case rides overhead: lift my pointer above it, tag its owner first.
+  arrow:w=>w.play.owner>=0?1.25:0,holder:w=>w.play.owner,
   look:{sky:[0x5b2a6e,0xc65a4e,0xe58a4a],horizon:.5,sun:[.8,.9,0],light:0xffdcb0,fill:0xd9c8ff,ground:0xc98aa0,ambient:1.3,power:2.4,key:[-7.5,8,5.2],rim:0xff8a5c,rimPower:1.5,bounds:[9,7]},
   bounds:{x:5.35,z:3.9,top:1.5},span:7,tight:.36,dust:0xffe3bd,hitColor:0xfff0b0,vignette:.24,
   build(root,kit){
@@ -290,7 +292,7 @@
      cast.lean(old,dx/d,dz/d,.5);cast.squash(old,.3);cast.hop(taker,.3);
      if(taker===ctx.me)cam.punch(.06);
      if(old===ctx.me){ctx.sound('54lost',{i:old});cam.punch(-.05)}
-     if(loud||mine)fx.pop({x:b.x,y:2.1,z:b.z,text:'STOLEN!',color:ink.gold,size:.5,life:.75})
+     if(loud||mine)fx.pop({x:b.x,y:3,z:b.z,text:'STOLEN!',color:ink.gold,size:.5,life:.75})
     }else if(b){
      ctx.sound('54case',{x:b.x,i:taker});cast.hop(taker,.32);cast.squash(taker,.25);
      fx.ring({x:b.x,z:b.z,r:1.6,color:ink.gold,life:.4});fx.burst({x:b.x,z:b.z,y:.6,n:12,color:[ink.gold,0xffffff],speed:3,up:4.4,size:.11,life:.6});
@@ -681,7 +683,7 @@
    for(let q=0;q<3;q++)for(let k=-1;k<=1;k++){
     if(!k&&q)continue;
     const f=still?q/3:(T*.75+q/3)%1,u=(r.x?3.15:1.95)+f*1.25,v=k*(r.x?1.9:2.7),fade=sin(PI*f);if(!k)continue;
-    for(const s of [-1,1])set.ticks.put(ink.gold,r.x*(u-.09)+r.z*(v+s*.14),.04,r.z*(u-.09)+r.x*(v+s*.14),.4*fade+.01,.02,.1*fade+.005,(r.x?(r.x>0?0:PI):r.z>0?-PI/2:PI/2)+s*(r.x?1:-1)*(r.x+r.z)*.8)
+    for(const s of [-1,1])set.ticks.put(ink.gold,r.x*(u-.09)+r.z*(v+s*.14),.04,r.z*(u-.09)+r.x*(v+s*.14),.4*fade+.01,.02,.1*fade+.005,(r.x?(r.x>0?0:PI):r.z>0?-PI/2:PI/2)+s*(r.x?1:-1)*.8)
    }
    set.sign.position.set(r.x*3.95,.05,r.z*2.75);set.sign.scale.set(1.9*pulse,1,1.2*pulse);
    for(const [k,[x,z]] of [[-1,-1],[1,-1],[-1,1],[1,1]].entries())set.caps.put(a.round===6?ink.gold:k%2?neon.pink:neon.cyan,x*5.42,z<0?1.62:.74,z*4.16,.25+(still?0:.04*sin(T*8+k)));

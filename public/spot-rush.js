@@ -153,7 +153,7 @@
  }
  S.add(56,{
   look:{sky:[0x4a2bb0,0xff6a8e,0xffc05e],horizon:.66,sun:[.5,.8,0],light:0xffe9c4,fill:0xffe3ee,ground:0x5f7ce8,ambient:1.6,power:2.1,key:[-4,9,8],rim:0xff8a5c,rimPower:2.2,bounds:[8,7]},
-  bounds:{x:5,z:3.4,top:1.4},span:5.9,tight:0,shadows:false,dust:0xffffff,hitColor:0xbff6ff,vignette:.16,
+  bounds:{x:5,z:3.4,top:1.4},span:5.9,tight:0,front:3.2,shadows:false,dust:0xffffff,hitColor:0xbff6ff,vignette:.16,
   floor:(x,z,w)=>level(w56,x,z),
   build(root,kit){
    const {T}=kit,sea=ocean(kit),wake=wakes(kit);root.add(sea.m,wake.m);
@@ -623,12 +623,12 @@
       const S0=ctx.memo('fizz',()=>({})),beat=floor(ctx.time*30);if(!still&&S0[k]!==beat){S0[k]=beat;ctx.fx.burst({x:hx,z:hz,y:.25,n:2,color:[0xffffff,ink.gold,0xff8a3a],speed:2.4,up:2.6,size:.065,life:.3})}
      }
     }
-    const age=(t-b.blast)/.44;
+    const age=(t-b.blast)/.3;
     if(age>0&&age<1&&b.blast>0){
      // Cartoon fireball: white heart, gold, coral, then plum smoke.
-     const cool=[0xffffff,0xfff0a8,ink.gold,0xff8a3a,0xff4a5e,0x8a3f9a],R=a.radius*(.3+.38*ease.out(min(1,age*1.4))),s=.47*(1-age)**1.1*(age<.1?age/.1:1);
+     const cool=[0xffffff,0xfff0a8,ink.gold,0xff8a3a,0xff4a5e,0x8a3f9a],R=a.radius*(.3+.42*ease.out(min(1,age*1.4))),s=.33*(1-age)**1.1*(age<.1?age/.1:1);
      for(let n=0;n<10;n+=still?2:1){const h=n/10*TAU+k,rr=R*(.72+.28*(n%2)),c=cool[min(5,floor(age*5.2+(n%3)*.5))];set.puff.put(c,x+rr*sin(h),.3+.7*sin(PI*min(1,age*1.2))*(.6+.4*(n%3)),z+rr*cos(h)*.92,s*(.75+.3*(n%2)))}
-     if(age<.4&&!still)set.puff.put(age<.16?0xffffff:0xfff0a8,x,.7,z,.8*(1-age*2.2));
+     if(age<.4&&!still)set.puff.put(age<.16?0xffffff:0xfff0a8,x,.7,z,.6*(1-age*2.2));
      if(b.source>=0)for(let n=1;n<=9;n++){const [vx,vz]=vine(b.source,k,n/10);set.glow.put(0xff7a2f,vx,.1,vz,.06*(1-age))}
     }
     // The plant itself. Bud while it regrows, bomb once it opens.

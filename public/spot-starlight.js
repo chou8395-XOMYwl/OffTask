@@ -90,6 +90,8 @@
 
  S.add(58,{
   look:{sky:[0x120a34,0x4a1a72,0x1c0f48],horizon:.55,sun:[.5,1.02,.5],glow:0xff5ac8,light:0xffe9f6,fill:0xd8c6ff,ground:0x6a2a86,ambient:1.35,power:1.9,key:[-4,11,5],rim:0xff4fc3,rimPower:2.2},
+  // My pointer sits clear of the leader's crown.
+  arrow:(w,ctx)=>ctx.set.crown.visible&&ctx.set.crown.owner===ctx.me?1.15:0,
   bounds:{x:4.95,z:3.72,top:1.35},tilt:53,span:6.3,tight:.22,dust:0xffd9f4,hitColor:0xffe9ff,vignette:.34,
   build(root,kit){
    const {T}=kit,plum=0x2c1a5e,brass=0xffc45e;
@@ -320,7 +322,7 @@
    }
    for(const k of ['flap','thread','steel','spool'])set[k].end();
    const L=ctx.cast.seats[m.lead];set.crown.visible=!!L?.base.visible&&m.lead>=0;
-   if(set.crown.visible){const s=L.size;set.crown.position.set(L.x,L.y+L.lean.position.y+s*(m.lead===ctx.me?3.45:2.75)+(ctx.still?0:.05*sin(ctx.time*4)),L.z);set.crown.scale.setScalar(s*1.9);set.crown.rotation.y=ctx.still?0:ctx.time*1.4;set.crown.rotation.x=ctx.tall?-.6:-.3}
+   set.crown.owner=m.lead;if(set.crown.visible){const s=L.size;set.crown.position.set(L.x,L.y+L.lean.position.y+s*2.75+(ctx.still?0:.05*sin(ctx.time*4)),L.z);set.crown.scale.setScalar(s*1.9);set.crown.rotation.y=ctx.still?0:ctx.time*1.4;set.crown.rotation.x=ctx.tall?-.6:-.3}
   }
  });
 

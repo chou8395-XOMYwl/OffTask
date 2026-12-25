@@ -83,16 +83,22 @@
     }
     a.lean.rotation.x+=p.stagePitch||0;a.lean.rotation.z+=p.stageRoll||0;if(p.stageScale)a.lean.scale.multiplyScalar(p.stageScale);
     view.pose?.(w,p,i,a,ctx);
-    a.base.position.set(a.x,a.y,a.z);
+    a.base.position.set(a.x,a.y,a.z);a.base.scale.setScalar(1);
+    if(i===me&&!place&&view.front!==0){
+     // Slide my body along its own line of sight. It covers the same pixels,
+     // but wins the overlap, so a scrum can never swallow the local player.
+     const eye=ctx.cam.cam.position,D=eye.distanceTo(a.base.position),d=view.front??.9;
+     a.base.position.lerp(eye,d/D);a.base.scale.setScalar(1-d/D)
+    }
     if(view.shadows!==false&&!place){
      const h=clamp(a.y+a.lean.position.y,0,2),r=size*(1.7-.45*h);
      blobs.put(0x160a33,a.x,(view.floor?.(a.x,a.z,w)??0)+.03,a.z,r*2.1,1,r*1.6)
     }
     if(i===me&&view.marker!==false){
      const y=(place?a.y:(view.floor?.(a.x,a.z,w)??0))+.045,r=size*(1.32+(still?0:.05*sin(t*5)));
-     halo.visible=back.visible=!place;arrow.visible=true;
+     halo.visible=back.visible=!place;arrow.visible=!(ctx.arrowHide>0);
      halo.position.set(a.x,y,a.z);halo.scale.set(r,1,r*.82);back.position.set(a.x,y-.006,a.z);back.scale.copy(halo.scale);
-     arrow.position.set(a.x,a.y+a.lean.position.y+size*(place?2.9:2.75)+(still?0:.07*sin(t*6)),a.z);arrow.rotation.y=still?0:t*2.4
+     arrow.position.set(a.x,a.y+a.lean.position.y+size*(place?2.9:2.75)+(view.arrow?.(w,ctx)||0)+(still?0:.07*sin(t*6)),a.z);arrow.rotation.y=still?0:t*2.4
     }
    }
    blobs.end()

@@ -517,7 +517,7 @@
   scored:()=>false,
   pose(w,p,i,a,ctx){
    const st=state61(w,ctx),r=st.rig[i],b=rules(61).bay(w,i),k=b.k,m=a.model,roof=b.row>=rules(61).scaffold(w).rows-1,u=clamp((ctx.time-r.shot)/.6);
-   a.x+=r.dx||0;
+   a.x+=r.dx||0;if(ctx.tall)a.lean.scale.multiplyScalar(.9);
    const push=r.push||0;a.lean.position.y-=push*.24*k;
    if(ctx.still)return;
    // Stamp with the whole body: knees in, arms thrown down on the stroke.

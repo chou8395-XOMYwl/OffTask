@@ -107,7 +107,7 @@
     mark(objective,g===54?'CASE':'SAFE',g===54?'#ffdf4b':'#70faff')
    }else if(g===60&&player.swarm>0&&dir*(cx+dir*4*u-width/2)>=width/2-6){
     mark({x:dir*4,z:-1.96},'BANK','#ffe76b')
-   }else if(count)mark(nearest,count===1?'P'+(world.b.indexOf(nearest)+1):'×'+count,'#c8f6ff')
+   }else if(count)mark(nearest,count===1?'P'+(world.b.indexOf(nearest)+1):g===55?count+' FOES':'×'+count,'#c8f6ff')
   }
   ctx.restore()
  }

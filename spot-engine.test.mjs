@@ -48,6 +48,16 @@ for(let i=0;i<200;i++)fx.burst({x:0,z:0,n:20,color:0xffffff});
 assert(fx.count<=420);for(let i=0;i<60;i++)fx.update(.05);assert.equal(fx.count,0);
 // Edges are silent on first sight, fire once per change and reset per round.
 assert.equal(ctx.edge('probe',3),false);assert.equal(ctx.edge('probe',3),false);assert.equal(ctx.edge('probe',4),true);assert.equal(ctx.edge('probe',4),false);
+// A value that flickers on a slow link still counts once, and a new round clears it.
+assert.equal(ctx.once('express'),true);assert.equal(ctx.once('express'),false);
+// Drawing the local player in front must not move them on the picture.
+{
+ const {spot}=rig(52),{s,tick,done}=room(52,4);
+ for(let ms=0;ms<1500;ms+=40){tick(ms);spot.frame(5+ms/1000,{people:s.people,world:{...s.world,b:s.world.b.map(p=>({...p})),visualT:s.world.t},me:0,now:1e6+ms})}
+ const a=spot.cast.seats[0],true_=spot.project(a.x,a.z,a.y),shown=spot.project(a.base.position.x,a.base.position.z,a.base.position.y);
+ assert(a.base.position.z>a.z+.2);assert(Math.hypot(true_[0]-shown[0],true_[1]-shown[1])<.5);
+ assert.equal(spot.cast.seats[1].base.scale.x,1);done()
+}
 // Joining halfway through a game never replays old hits or points.
 {
  const {spot}=rig(52),{s,tick,done}=room(52,6);tick(12000);let pops=0,hits=0;
