@@ -50,7 +50,7 @@ for(let game=52;game<=61;game++){
  }
 }
 // The objective takes precedence over a cluster of off-screen rivals.
-for(const [game,expected] of [[54,'CASE'],[52,'SAFE'],[60,'BANK'],[55,'×2']]){
+for(const [game,expected] of [[54,'CASE'],[52,'SAFE'],[60,'BANK'],[55,'2 FOES'],[56,'×2']]){
  const w=world(game,3),labels=[];
  Object.assign(w.play,{owner:1,axis:'x',center:4.2,result:false});
  w.b[0].x=-3.8;w.b[0].swarm=1;w.b[1].x=4.5;w.b[2].x=4;
@@ -59,5 +59,16 @@ for(const [game,expected] of [[54,'CASE'],[52,'SAFE'],[60,'BANK'],[55,'×2']]){
  assert.deepEqual(labels,[expected]);
  sideline(ctx,w,-1,(x,z)=>[275+x*55,280+z*46,55],390);
  assert.equal(labels.length,1);
+}
+// The same lateral position can be visible at the back and outside
+// the screen at the front. Count only the rival who actually needs a tag.
+for(const g of [54,55]){
+ const w=world(g,3),labels=[];
+ const ctx=new Proxy({fillText:t=>labels.push(t)},{get:(o,k)=>o[k]??(()=>{})});
+ Object.assign(w.b[1],{x:3.8,z:3.3});Object.assign(w.b[2],{x:3.8,z:-3.3});
+ w.play.owner=1;
+ const project=(x,z)=>[195+x*(50+z),280+z*42,50+z];
+ sideline(ctx,w,0,project,390);
+ assert.deepEqual(labels,[g===54?'CASE':'P2']);
 }
 console.log('Verified',checks,'Spotlight phone and TV views, offscreen cues and bounded tracking.');

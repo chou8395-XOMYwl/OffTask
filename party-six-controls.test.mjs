@@ -47,7 +47,11 @@ for(const mode of ['couch','remote','hybrid']){
  {
   const w=open(53,mode);
   advance(w.play.beat);
-  assert(controls.field(80,150));
+  const presses=[];
+  globalThis.Spot={handles:id=>id===53,press:packet=>presses.push(packet)};
+  try{assert(controls.field(80,150))}finally{delete globalThis.Spot}
+  assert.equal(presses.length,1);
+  assert.equal(presses[0].ready,true,'immediate delivery must not turn a good press into a miss');
   advance(30);
   assert.equal(w.b[0].amount,5);
   assert.equal(w.b[0].launchMs,w.play.beat);

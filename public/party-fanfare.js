@@ -208,6 +208,8 @@ function create({$,muted,audio,face,esc,sheet}){
   if(a==='fart'||!s?.world||s.me<0)return false;
   const g=s.world.g;
   if(g===44)return false;
+  // The Spotlight engine plays its own layered effects.
+  if(globalThis.Spot?.handles(g))return true;
   if(muted()||document.hidden)return true;
   const ctx=context(s);if(!ctx)return false;
   const t=ctx.currentTime;
@@ -242,6 +244,7 @@ function create({$,muted,audio,face,esc,sheet}){
  }
  function gain(s,delta){
   if(!s||s.game===44)return false;
+  if(s.world&&globalThis.Spot?.handles(s.world.g)&&Spot.live())return true;
   const ctx=context(s);if(!ctx)return true;
   const g=s.world?.g??s.game,t=ctx.currentTime;
   if(t-lastGain<.155)return true;
@@ -266,7 +269,7 @@ function create({$,muted,audio,face,esc,sheet}){
  }
  function accent(s,prev){
   const w=s?.world,old=prev?.world;
-  if(!w||!old||prev.turn!==s.turn||s.phase!=='action'||w.born!==old.born||w.g===44)return;
+  if(!w||!old||prev.turn!==s.turn||s.phase!=='action'||w.born!==old.born||w.g===44||globalThis.Spot?.handles(w.g)&&Spot.live())return;
   const tv=s.me<0;
   // These are confirmed shared events. A controller's own key sound
   // cannot claim a synchronized block or a successful tackle.

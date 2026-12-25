@@ -7,6 +7,12 @@ const portArg=process.argv.indexOf('--port'),port=Number(process.env.PORT||(port
 http.createServer(async(req,res)=>{try{const url=new URL(req.url,'http://'+req.headers.host);if(url.pathname==='/qa-party-link'){
  res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'});res.end(readFileSync('scripts/party-link-check.html'));return
 }
+// Spotlight engine lab: the party page with its app script swapped out.
+if(url.pathname==='/qa-spot'){
+ res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'});
+ res.end(readFileSync('public/party.html','utf8').replace('<script defer src="party.js"></script>','<script defer src="/qa-spot-lab.js"></script>'));return
+}
+if(url.pathname==='/qa-spot-lab.js'){res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});res.end(readFileSync('scripts/spot-lab.js'));return}
 if(url.pathname==='/qa-party-voice'){
  res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'});res.end(readFileSync('scripts/party-voice-check.html'));return
 }

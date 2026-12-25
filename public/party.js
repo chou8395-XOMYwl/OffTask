@@ -1260,6 +1260,7 @@ const five=globalThis.PartyFive?.create({skills,chime,roomNow:now,state:()=>stat
   if(start)pending.push('skill');
   if(axis[1]===value)queueDrive();else setAxis(0,value)
  }});
+globalThis.Spot?.audio.bind({audio:()=>audio,muted:()=>muted});
 const reduceMotion=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 let rehearsal;
 const handset=globalThis.PartyHandset?.create({$,esc,face,sheet:()=>{
@@ -2051,6 +2052,12 @@ function effect(a){
    if(bumperWait(w,self,start)>0)return;
    localMoves.special={start,previous:self.stamp}
   }
+  if(globalThis.Spot?.handles(w.g)){
+   // Recharge keeps running between snapshots. Judge the press by the
+   // clock on this phone, as the room will, not by the last reply.
+   const age=Math.max(0,Math.floor((now()-w.at)/50))*.05,p={...self,wait:Math.max(0,(self.wait||0)-age-1e-6)};
+   Spot.press({game:w.g,axis:axis.slice(),button:0,ready:C.festival.games[w.g].ready?.({...w,t:w.t+age},p,state.me)??!p.wait})
+  }
   if(analogSpotlight(w.g)){
    // A second thumb can trigger a dash just as the first lets go. Use
    // the direction at contact even if the room is still processing a move.
@@ -2768,7 +2775,7 @@ function adorn(w,s,ms){
   }
  }
  // Front and side views place their own local markers at the actual seat or platform.
- if(w.g>=0&&s.me>=0&&!C.festival.games[w.g]?.scenePose&&w.g!==0&&w.g!==6&&w.g!==40&&w.g!==38&&w.g!==13&&w.g!==44&&w.g!==41){
+ if(w.g>=0&&s.me>=0&&!C.festival.games[w.g]?.scenePose&&w.g!==0&&w.g!==6&&w.g!==40&&w.g!==38&&w.g!==13&&w.g!==44&&w.g!==41&&!(scene.spot&&globalThis.Spot?.handles(w.g))){
   const me=w.b[s.me],[x,y,u]=scene.project(me.x,me.z);
   ctx.save();ctx.beginPath();ctx.ellipse(x,y-u*.2,u*.68,u*.62,0,0,Math.PI*2);
   ctx.lineWidth=4;ctx.strokeStyle='#421966';ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();ctx.restore()

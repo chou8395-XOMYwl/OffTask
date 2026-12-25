@@ -1,10 +1,10 @@
-// Two shared floors. Paths, pulses and rail switches use the room clock.
-// Only the little idle animations use the display's own time.
+// Rules, bots and the no-WebGL drawing for games 54 and 55. The 3D stage,
+// camera and hit feel live in spot-spark.js. Paths, pulses and rail switches
+// use the room clock.
 (()=>{
  const C=globalThis.PartyCore,F=C.festival;
  const {sin,cos,PI,abs,hypot,min,max}=Math,{clamp,len,rand}=F;
- const gold=0xffca28,coral=0xff4b54,teal=0x25ffee,ivory=0xfff5d6,ink=0x271739;
- const unit=u=>clamp(u,0,1),time=w=>w.visualT??w.t;
+  const unit=u=>clamp(u,0,1),time=w=>w.visualT??w.t;
  const active=p=>p&&!p.left&&!p.out;
  const rnd=(a,n)=>rand(a.layout+n*89);
  const seed=w=>w.play.layout=Math.floor(rand((w.seed||0)+167*w.g)*65536);
@@ -114,7 +114,7 @@
     }else{
      const had=p===holder(w);
      if(had)drop(w,p,h.dir);
-     p.vx=7.25*h.dir;p.vz=0;p.dizzy=.34;p.squash=.34;p.hit=1;
+     p.vx=7.25*h.dir;p.vz=0;p.dizzy=.42;p.squash=.34;p.hit=1;
      p.guideUntil=0;F.fx(w,p,'bump');F.say(w,p,had?'Dropped!':'Flattened!',.46)
     }
    }
@@ -145,7 +145,9 @@
   }
  }
  function dive(w,p){
-  p.wait=1.13;p.diveUntil=w.t+.48;p.boost=.33;
+  // The first 100 ms after a cooldown accepts an early tap, so the timer
+  // carries that grace and the fastest rhythm stays the same.
+  p.wait=1.23;p.diveUntil=w.t+.48;p.boost=.33;
   const m=hypot(p.mx,p.mz);
   if(m>=.12){
    p.glideX=p.mx/m;p.glideZ=p.mz/m;p.glideUntil=w.t+.16
@@ -160,12 +162,13 @@
    how:'Touch it to grab it. Dive into a rival to steal it. A ram knocks it loose!',
    points:'Score 1 per second with the case. Double in the last 6 seconds!'}),
   init:initStation,before:stationBefore,step:stationStep,skill:dive,
-  speed:(w,p)=>p.boost?7.9:p===holder(w)?3.68:4.45,
+  // A dive leaps out fast, bleeds speed in the air and skids to a stop.
+  speed:(w,p)=>p.boost?5.5+12*p.boost:p.diveUntil&&w.t<p.diveUntil+.12?3.1:p===holder(w)?3.68:4.45,
+  ready:(w,p)=>p.wait<=.1,
   guide:(w,p)=>p.glideUntil>w.t?{x:p.x+p.glideX,z:p.z+p.glideZ}:
    p!==holder(w)?{x:bag(w).x,z:bag(w).z,stop:.14}:null,
   inRange:(w,i)=>!!(w.b[i]&&!w.b[i].wait&&(risk(w,w.b[i])||holder(w)&&w.b[i]!==holder(w)&&len(w.b[i],holder(w))<2.28&&w.t>=w.play.available-.2)),
   height:(w,p)=>.73*flight(w,p),
-  pose(w,p,i,avatar){avatar.rotation.x+=flight(w,p)*.98},
   hint(w,i){
    const p=w.b[i],a=w.play;
    if(!p)return 'Dive to steal the case · Dodge the rams!';
@@ -195,9 +198,12 @@
    }
    return [v.x-p.x,v.z-p.z,react&&risk(w,p)||holder(w)&&len(p,v)<1.9&&w.t>=w.play.available-.13]
   },
-  art:stationArt,hud:stationHud,fallback:stationFlat,foreground:stationFront
+  hud:stationHud,fallback:stationFlat,foreground:stationFront
  });
  // MAGNET MAYHEM
+ // A knocked-out rival sticks flat to the wall for a beat, then is
+ // thrown back in. 0 while pinned, 1 on landing.
+ const PIN=.14,BACK=.58,back=(w,p)=>unit((time(w)-p.rescue.at-PIN)/BACK);
  const rails=[{x:1,z:0,name:'RIGHT'},{x:0,z:1,name:'BOTTOM'},
   {x:-1,z:0,name:'LEFT'},{x:0,z:-1,name:'TOP'}];
  const railGap=(p,i)=>i%2?3.4-p.z*rails[i].z:4.65-p.x*rails[i].x;
@@ -223,7 +229,7 @@
   return targets(w).filter(q=>p!==q&&targetable(w,q)&&len(p,q)<=reach(w.play))
  }
  function pulse(w,p){
-  p.pulseAt=w.t;p.burstAt=w.t+.10;p.wait=1.09;
+  p.pulseAt=w.t;p.burstAt=w.t+.10;p.wait=1.19;
   F.fx(w,p,'punch')
  }
  function magneticStep(w){
@@ -237,7 +243,7 @@
    if(!active(p)||p.rescue||p.burstAt==null||p.burstAt>w.t+.001)continue;
    p.burstAt=null;
    const list=nearby(w,p);
-   if(!list.length){F.say(w,p,'Closer!',.3);p.wait=.57}
+   if(!list.length){F.say(w,p,'Closer!',.3);p.wait=.67}
    for(const q of list){
     const dist=len(p,q)-.00001*rnd(a,3000+i+13*Math.round(w.t*20));
     if(impacts.has(q)&&impacts.get(q).dist<dist)continue;
@@ -254,7 +260,7 @@
   for(const q of targets(w)){
    if(!active(q))continue;
    if(q.rescue){
-    const hit=q.rescue,t=unit((w.t-hit.at)/.61);
+    const hit=q.rescue,t=unit((w.t-hit.at-PIN)/BACK);
     q.x=hit.x*(1-t)+hit.toX*t;q.z=hit.z*(1-t)+hit.toZ*t;
     q.vx=q.vz=0;q.hit=0;q.air=.01;
     if(t>=1){q.air=0;q.rescue=null;q.guardUntil=w.t+.83}
@@ -290,7 +296,7 @@
   if(p.flashUntil>w.t)return p.flash;
   return !p.wait&&nearby(w,p).length?'Pulse now!':'Move close and tap Pulse!'
  }
- const loft=(w,p)=>p.rescue?1.72*sin(PI*unit((time(w)-p.rescue.at)/.61)):0;
+ const loft=(w,p)=>p.rescue?1.72*sin(PI*back(w,p)):0;
  F.add(55,{
   title:'Magnet Mayhem',kind:'solo',seconds:30,action:'Pulse',
   short:'Pulse nearby rivals into the walls. Gold scores double!',
@@ -298,7 +304,7 @@
    how:'Move close and tap Pulse to blast everyone nearby. Your pulse grows stronger every 5 seconds!',
    points:'Each knockout scores 1. Hit the gold wall for 2. Bounce right back into play!'}),
   init:magnetInit,before:field,step:magneticStep,skill:pulse,
-  ready:(w,p)=>!p.wait&&!p.rescue&&!p.coast,
+  ready:(w,p)=>p.wait<=.1&&!p.rescue&&!p.coast,
   speed:(w,p)=>p.rescue?0:4.74,
   inRange:(w,i)=>!!(w.b[i]&&!w.b[i].wait&&nearby(w,w.b[i]).length),
   hint:magnetCue,
@@ -312,226 +318,9 @@
    return [q.x-p.x-k.x*.76,q.z-p.z-k.z*.76,d<reach(w.play)*(.68+.17*rnd(w.play,41*i+w.play.round))&&targetable(w,q)]
   },
   height:loft,
-  pose(w,p,i,o,m){
-   if(w.t-p.pulseAt<.26)m.arms.forEach((v,j)=>v.rotation.x=-1.22+.18*sin(20*w.t+j));
-   if(p.rescue)o.rotation.z+=PI*2*unit((time(w)-p.rescue.at)/.61)
-  },
-  art:magnetArt,hud:magnetHud,fallback:magnetFlat
+  hud:magnetHud,fallback:magnetFlat
  });
- // A sunlit station with a tiled concourse, cast iron girders, a clock
- // over the platform and canopied ticket stands flanking the train.
- function stationArt(root,A){
-  const {box,oval,group,mesh,cyl,deck,batchParts,mat}=A;
-  const blue=0x195975,roof=0x008e99,rust=0xb25339;
-  deck(root,0xe5af75,blue,0xffbe4c);
-  const platform=group(root);
-  for(let j=0;j<5;j++){
-   const z=lane(j);
-   for(let k=-4;k<=4;k++){
-    box(platform,(k+j)%2?0xf8ce8b:0xf1bf7c,k*1.03,.008,z,1.012,.021,1.43);
-    for(const sign of [-1,1])box(platform,0xd89556,k*1.03,.026,z+sign*.644,.29,.012,.048)
-   }
-  }
-  for(const sign of [-1,1]){
-   box(platform,blue,sign*4.86,.036,0,.47,.06,7.32);
-   for(let j=-9;j<=9;j++)box(platform,ivory,sign*4.86,.069,j*.39,.26,.028,.145).rotation.y=-.48;
-   for(let j=-2;j<=2;j++){
-    const x=j*1.83;
-    box(platform,rust,x,.12,sign*3.91,1.78,.26,.24);
-    box(platform,blue,x,.29,sign*3.91,1.81,.094,.27);
-    for(const end of [-1,1]){
-     box(platform,ivory,x+end*.74,.16,sign*3.82,.055,.22,.09);
-     oval(platform,mat(gold,-1),x+end*.74,.37,sign*3.9,.084)
-    }
-   }
-  }
-  for(const sign of [-1,1]){
-   const x=sign*3;
-   box(platform,blue,x,.7,-4.12,2.94,.81,.57);
-   for(let j=-2;j<=2;j++){
-    box(platform,mat(0xa5fafa,-1),x+j*.54,.71,-3.81,.44,.51,.07);
-    box(platform,ivory,x+j*.54,.79,-3.765,.43,.054,.05)
-   }
-   box(platform,roof,x,1.15,-4.12,3.1,.15,.89);
-   for(let k=-5;k<=5;k++)box(platform,k%2?ivory:coral,x+.27*k,1.09,-3.83,.269,.175,.39).rotation.x=.31
-  }
-  box(platform,blue,0,.59,-4.07,.27,1.1,.16);
-  oval(platform,rust,0,1.05,-4,.61,.61,.20);
-  oval(platform,ivory,0,1.05,-3.88,.491,.491,.14);
-  for(let i=0;i<12;i++){
-   const k=i*PI/6;
-   oval(platform,ink,.398*cos(k),1.05+.398*sin(k),-3.78,.033)
-  }
-  box(platform,ink,0,1.225,-3.71,.052,.35,.042);
-  box(platform,ink,.091,1.095,-3.71,.24,.056,.04).rotation.z=.44;
-  oval(platform,coral,0,1.05,-3.67,.061);
-  batchParts(platform);
-  const herd=Array.from({length:5},(_,i)=>{
-   const ram=group(root),coat=i%2?0xb64337:0xdb6431;
-   oval(ram,coat,-.13,.43,0,.51,.344,.38);
-   oval(ram,0x663342,.235,.54,0,.377,.35,.34);
-   oval(ram,0xffbf87,.52,.431,0,.19,.17,.256);
-   oval(ram,ivory,-.55,.57,0,.17,.12,.17);
-   for(const side of [-1,1]){
-    oval(ram,ivory,.34,.79,side*.28,.202,.21,.136);
-    oval(ram,0xffab57,.34,.79,side*.39,.126,.137,.058);
-    oval(ram,ink,.66,.464,side*.09,.044,.04,.043);
-    oval(ram,ivory,.496,.66,side*.158,.081,.102,.081);
-    oval(ram,ink,.55,.66,side*.158,.049,.064,.052);
-    box(ram,ink,.517,.752,side*.166,.08,.055,.2).rotation.x=-side*.36;
-    for(const s of [-1,1])oval(ram,ink,-.1+s*.277,.14,side*.189,.119,.158,.115)
-   }
-   batchParts(ram);return ram
-  });
-  const prize=(()=>{
-   const node=group(root),shell=box(node,roof,0,.24,0,.59,.426,.35);
-   const trim=group(node);
-   box(trim,ink,0,.545,0,.25,.06,.067);
-   box(trim,ivory,0,.248,.19,.16,.12,.044).rotation.z=.37;
-   for(const s of [-1,1]){
-    box(trim,ink,s*.102,.48,0,.049,.117,.067);
-    box(trim,0x783941,s*.203,.24,0,.052,.455,.384);
-    mesh(trim,cyl,ivory,s*.203,.27,.206,.036,.031,.037).rotation.x=PI/2
-   }
-   box(trim,0xff523b,0,.258,-.191,.21,.17,.038);
-   for(const x of [-1,1])for(const z of [-1,1])oval(trim,ivory,x*.25,.096,z*.18,.065);
-   batchParts(trim);shell.material=mat(gold,1);F.foregroundProp(node);return {node}
-  })();
-  // A striped express passes between the ticket stands and the skylight.
-  const train=group(root);
-  for(let j=-2;j<=2;j++){
-   const x=j*2.05;
-   box(train,coral,x,.59,-4.92,2,1.04,.81);
-   box(train,blue,x,1.16,-4.92,2.05,.21,.89);
-   box(train,ivory,x,.32,-4.5,2,.11,.09);
-   for(let v=-1;v<=1;v++)box(train,mat(0x81ffff,-1),x+v*.57,.78,-4.5,.46,.4,.11);
-   for(const d of [-1,1])oval(train,ink,x+d*.62,.13,-4.71,.23,.23,.15)
-  }
-  batchParts(train);
-  const glints=F.stageCues(root,A,54);
-  return w=>{
-   const t=time(w),a=w.play;
-   glints.begin();
-   train.position.x=glints.reduced?0:11*sin(t*1.04-.2);
-   herd.forEach((node,j)=>{
-    const h=a.herd[j];
-    node.visible=!!h&&t>=h.go&&t<h.go+h.travel;
-    if(!node.visible)return;
-    const v=path(h,t),hop=glints.reduced?0:abs(sin((t-h.go)*14));
-    const sc=clamp((5.51-abs(v.x))*2,0,1);
-    node.position.set(v.x,.014+.124*hop,v.z);
-    node.rotation.y=h.dir<0?PI:0;
-    node.rotation.z=.12*hop-.04;
-    node.scale.set(sc,sc*(1+hop*.07),sc);
-    glints.shadow(v.x,.049,v.z,.78*sc,.46*sc);
-    if(!glints.reduced)for(let k=0;k<3;k++){
-     const f=(t*3+k/3)%1,dx=v.x-h.dir*(.5+.54*f);
-     if(abs(dx)<4.68)glints.bead(ivory,dx,.09+f*.26,v.z+.22*sin(k*4),.14*(1-f))
-    }
-   });
-   const v=showPrize(w),p=holder(w),{node}=prize;
-   const tilt=glints.reduced?0:sin(t*5);
-   node.position.set(v.x,v.y+.048*tilt,v.z);
-   node.rotation.y=-.32+.15*tilt;
-   node.scale.setScalar(p?1.44:1.86);
-   if(!p)glints.shadow(v.x,.052,v.z,.69,.42);
-   for(let k=0;k<7;k++){
-    const r=k*PI*2/7+(glints.reduced?0:t*2.4);
-    glints.bead(0xfff887,v.x+cos(r)*.64,v.y+.22+.265*abs(sin(2*r)),v.z+sin(r)*.62,.052,.112,.055)
-   }
-   glints.finish()
-  }
- }
- function magnetArt(root,A){
-  const {group,box,oval,ring,mesh,mat,cyl,deck,batchParts}=A;
-  deck(root,0x3a357e,ink,0x68c6ff);
-  const tile=group(root);
-  // Insulated floor panels and cut-outs for the flux coils.
-  for(let i=-3;i<=3;i++)for(let j=-2;j<=2;j++){
-   const x=i*1.32,z=j*1.38;
-   box(tile,(i+j)%2?0x51419a:0x584bab,x,.009,z,1.29,.02,1.35);
-   for(const s of [-1,1])oval(tile,0x393575,x+s*.54,.024,z-.544,.031,.011,.031)
-  }
-  mesh(tile,cyl,0x42318a,0,.019,0,1.41,.027,1.41);
-  ring(tile,0x8d6bed,0,.037,0,1.41,.039);
-  ring(tile,0x423180,0,.04,0,.82,.041);
-  // Winding paths point toward the four rail banks.
-  for(const {x,z} of rails)for(const side of [-1,1]){
-   const end=x?4.5:3.25;
-   box(tile,0x7e76dc,x*(1.32+end)/2+z*side*.28,.032,z*(1.32+end)/2+x*side*.28,
-    x?end-1.32:.06,.01,z?end-1.32:.06);
-   oval(tile,0xbac1ff,x*end+z*side*.28,.043,z*end+x*side*.28,.091,.025,.091)
-  }
-  for(let r=0;r<4;r++){
-   const {x,z}=rails[r],lim=x?3:4;
-   for(let j=-lim;j<=lim;j++){
-    const u=x*4.86+j*z*1.035,v=z*3.68+j*x*1.035;
-    box(tile,0x251e67,u,.089,v,x?.42:.89,.178,x?.89:.42);
-    box(tile,0x778ae0,u,.19,v,x?.31:.83,.049,x?.83:.31)
-   }
-  }
-  // Four illuminated pylons with climbing coils at each corner.
-  const towers=[];
-  for(const x of [-4.85,4.85])for(const z of [-3.73,3.73]){
-   const h=z<0?1.26:.46;
-   mesh(tile,cyl,ink,x,h/2,z,.315,h,.315);
-   for(let j=1;j<5;j++)ring(tile,j%2?teal:0x9e7cff,x,h*j/5,z,.324,.051);
-   towers.push(oval(root,mat(teal,-1),x,h,z,.243,.27,.243))
-  }
-  batchParts(tile);
-  const pod=group(root);
-  oval(pod,ivory,0,.43,0,.412,.367,.37);
-  box(pod,ink,0,.52,.30,.589,.244,.15);
-  for(const s of [-1,1]){
-   oval(pod,s>0?coral:teal,.38*s,.47,0,.1,.19,.169);
-   oval(pod,teal,.137*s,.53,.376,.056)
-  }
-  ring(pod,mat(teal,-1),0,.235,0,.34,.03);batchParts(pod);
-  const strip=rails.map(({x,z})=>box(root,teal,4.86*x,.26,3.68*z,x?.239:9.08,.096,z?.239:7.16));
-  const arcs=F.stageCues(root,A,55,110);
-  return w=>{
-   const a=w.play,t=time(w),spark=arcs.reduced?0:t;
-   arcs.begin();
-   towers.forEach((cap,j)=>{
-    cap.material=mat(a.round===6?gold:teal,-1);
-    cap.scale.y=.27+.085*sin((3+a.round)*spark+j*PI*.5)
-   });
-   strip.forEach((o,j)=>{
-    o.material=mat(j===a.hot?gold:0x627fff,-1);
-    o.scale.y=j===a.hot?.183+.055*sin(spark*11):.082
-   });
-   const r=rails[a.hot];
-   for(let i=-8;i<=8;i++){
-    const d=(r.x?.4:.5)*i;
-    arcs.bead(i%2?0xff902f:ivory,4.86*r.x+r.z*d,.429+.061*sin(spark*9+i),3.68*r.z+r.x*d,.085)
-   }
-   pod.visible=!!a.pod;
-   if(a.pod){
-    pod.position.set(a.pod.x,loft(w,a.pod)+.04*sin(spark*6),a.pod.z);
-    arcs.shadow(a.pod.x,.055,a.pod.z,.53)
-   }
-   for(const p of w.b){
-    if(!active(p))continue;
-    const age=t-p.pulseAt;
-    if(age>=0&&age<.36){
-     const k=unit(age/.36),r=reach(a)*Math.sqrt(k);
-     for(let j=0;j<14;j++){
-      const angle=PI*j/7;
-      arcs.bead(j%2?teal:ivory,p.x+r*cos(angle),.22+.27*sin(PI*k),p.z+r*sin(angle),.154*(1-k))
-     }
-    }
-   }
-   for(const hit of a.zaps||[]){
-    const k=unit((t-hit.at)/.54);
-    for(let j=0;j<12;j++){
-     const d=j*PI/6;
-     arcs.bead(j%2?ivory:hit.points===2?gold:teal,hit.x+cos(d)*k,.24+sin(PI*k)*1.12,hit.z+sin(d)*k,.144*(1-k))
-    }
-   }
-   arcs.finish()
-  }
- }
- // The same animated case is projected onto both renderers. The case
+ // Where the drawn case is, also while it bounces loose. The case
  // bounces out into another lane after a collision rather than vanishing.
  function showPrize(w){
   const p=holder(w),a=w.play,b=bag(w);
@@ -540,7 +329,37 @@
   if(b.fromX!=null&&f<1)return {x:b.fromX+(b.x-b.fromX)*f,z:b.fromZ+(b.z-b.fromZ)*f,y:.1+1.32*(1-f)+sin(PI*f)*.83};
   return {x:b.x,z:b.z,y:.11}
  }
+ // A round badge on the screen edge for something that matters out of view.
+ const calm=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+ const wide=ctx=>ctx.canvas?.clientWidth||ctx.canvas?.width||0;
+ function badge(ctx,dir,y,size,fill,paint,inward=true){
+  const W=wide(ctx),x=dir<0?size*1.12:W-size*1.12;
+  ctx.save();ctx.translate(x,y);ctx.scale(dir<0?1:-1,1);
+  ctx.lineJoin='round';ctx.lineWidth=size*.3;ctx.strokeStyle='#24113e';ctx.fillStyle=fill;
+  const tip=inward?1:-1;
+  ctx.beginPath();ctx.moveTo(size*.62*tip,-size*.72);ctx.lineTo(size*1.56*tip,0);ctx.lineTo(size*.62*tip,size*.72);ctx.closePath();ctx.stroke();ctx.fill();
+  ctx.beginPath();ctx.arc(0,0,size,0,PI*2);ctx.stroke();ctx.fill();
+  paint(size);ctx.restore()
+ }
+ // On a close phone camera the gates are out of view. Each ram that is
+ // about to enter shows its face on the edge it will come from.
  function stationHud(w,i,{ctx,project}){
+  const t=time(w),W=wide(ctx);
+  if(i<0||!W)return;
+  for(const h of w.play.herd){
+   if(t<w.play.start+.06||t>h.go+h.travel*.5)continue;
+   const v=path(h,t),[x,y,u]=project(v.x,h.from,.3);
+   if(x>-.35*u&&x<W+.35*u)continue;
+   const run=t>=h.go,wind=unit((t-w.play.start)/(h.go-w.play.start)),size=clamp(u*.31,13,24)*(run?1.16:.7+.3*wind);
+   badge(ctx,-h.dir,y+(calm?0:sin(t*46+h.from)*size*.13*(run?1:wind)),size,run?'#ff4467':'#ff9d3c',k=>{
+    const dot=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x*k,y*k,r*k,0,PI*2);ctx.fill()};
+    for(const s of [-1,1]){dot(s*.5,-.16,.33,'#fff3d1');dot(s*.5,-.12,.13,'#b98d62')}
+    dot(0,.08,.47,'#3a1d4c');dot(0,.42,.25,'#9a6c8c');
+    for(const s of [-1,1])dot(s*.19,.02,.11,run?'#ffe35c':'#fff')
+   })
+  }
+ }
+ function stationCues(ctx,w,i,project){
   const a=w.play,t=time(w),c=F.courtCue(ctx,project);
   ctx.save();
   for(const h of a.herd){
@@ -573,7 +392,19 @@
   if(w.b[i]?.diveUntil>t){c.ring(w.b[i],.52);c.stroke('#fffec0',.055)}
   ctx.restore()
  }
- function magnetHud(w,i,{ctx,project,text}){
+ // The gold wall can be off a close phone picture. Point the way to it.
+ function magnetHud(w,i,{ctx,project}){
+  const r=rails[w.play.hot],W=wide(ctx);
+  if(i<0||!W||!r.x)return;
+  const [x,y,u]=project(4.7*r.x,-2.7,.3);
+  if(x>-6&&x<W+6)return;
+  const size=clamp(u*.33,14,24);
+  badge(ctx,r.x,y,size,'#ffd23f',k=>{
+   ctx.scale(r.x<0?1:-1,1);ctx.fillStyle='#3a1d10';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.font='1000 '+k*1.06+'px system-ui';ctx.fillText('+2',0,k*.06)
+  },false)
+ }
+ function magnetCues(ctx,w,i,project){
   const a=w.play,c=F.courtCue(ctx,project),t=time(w),r=rails[a.hot];
   ctx.save();
   const rail=j=>c.line(4.73*r.x+j*4.58*r.z,3.5*r.z+j*3.37*r.x,j===-1,.355);
@@ -597,7 +428,6 @@
    const k=unit((t-hit.at)/.54);
    ctx.globalAlpha=1-k*k;
    c.ring(hit,.39+k*.87);c.stroke(hit.points===2?'#ffe361':'#ff758e',.114);
-   if(i<0||i===hit.by)text?.(hit,'P'+(hit.by+1)+' +'+hit.points,hit.z< -2?1:-1,'#ffde4d')
   }
   ctx.restore()
  }
@@ -606,7 +436,7 @@
   ctx.fillStyle=base;ctx.fillRect(x,y,x2-x,y2-y);
   ctx.lineWidth=5;ctx.strokeStyle=rim;ctx.strokeRect(x,y,x2-x,y2-y)
  }
- function stationFlat(ctx,w,project){
+ function stationFlat(ctx,w,project,i=-1){
   const t=time(w);floor(ctx,project,'#efc58b','#157982');
   for(let row=-2;row<=2;row++)for(let j=-4;j<=4;j++){
    const [x,y,u]=project(j,lane(row+2));
@@ -618,6 +448,7 @@
     ctx.fillStyle=j%2?'#008b9a':'#fffad4';ctx.fillRect(x-.24*u,y-.1*u,.49*u,.19*u)
    }
   }
+  stationCues(ctx,w,i,project);
   for(const h of w.play.herd){
    if(t<h.go||t>h.go+h.travel)continue;
    const v=path(h,t),[x,y,u]=project(v.x,v.z);
@@ -642,7 +473,7 @@
   ctx.fillStyle='#fff';ctx.fillRect(-.091,-.21,.18,.16);ctx.strokeRect(-.091,-.21,.18,.16);
   ctx.restore()
  }
- function magnetFlat(ctx,w,project){
+ function magnetFlat(ctx,w,project,i=-1){
   floor(ctx,project,'#493981','#90cdff');
   const c=F.courtCue(ctx,project);c.ring({x:0,z:0},1.39);c.stroke('#8a78d9',.065);
   for(const [j,r] of rails.entries()){
@@ -660,5 +491,6 @@
    ctx.fillStyle='#efffff';ctx.beginPath();ctx.arc(x,y-u*.22,u*.44,0,PI*2);ctx.fill();
    ctx.fillStyle='#204059';ctx.fillRect(x-.34*u,y-u*.31,.68*u,.18*u)
   }
+  magnetCues(ctx,w,i,project)
  }
 })();

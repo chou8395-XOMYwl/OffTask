@@ -73,8 +73,7 @@
  function sideline(ctx,world,me,project,width){
   const g=world.g,a=world.play;
   if(me<0||!spotlight[g]||g===59||!width)return;
-  const [cx,,u]=project(0,0);
-  if(width/u>=10.48)return;
+  const [,,u]=project(0,0);
   ctx.save();
   const player=world.b[me],mark=(p,label,color)=>{
    if(!p)return;
@@ -91,23 +90,29 @@
    ctx.fillText(label,-dir*size*(label.length*.295+.64),0);
    ctx.restore()
   };
-  for(const dir of [-1,1]){
-   // Stack close neighbours into a single count. Show which side of
-   // the field the next opponent is on even in a full twelve-seat room.
-   let count=0,nearest;
-   for(const [i,p] of world.b.entries()){
-    if(i===me||p.left||p.out)continue;
-    const x=cx+p.x*u;
-    if(dir<0?x>=0:x<=width)continue;
-    count++;
-    if(!nearest||Math.abs(p.x-player.x)<Math.abs(nearest.x-player.x))nearest=p
+  // Perspective makes the near side wider. Test the actual projected
+  // position once per rival, so a close player cannot disappear unmarked.
+  let left=0,right=0,nearL,nearR;
+  for(const [i,p] of world.b.entries()){
+   if(i===me||p.left||p.out)continue;
+   const x=project(p.x,p.z,.2)[0];
+   if(x<0){
+    left++;
+    if(!nearL||Math.abs(p.x-player.x)<Math.abs(nearL.x-player.x))nearL=p
+   }else if(x>width){
+    right++;
+    if(!nearR||Math.abs(p.x-player.x)<Math.abs(nearR.x-player.x))nearR=p
    }
-   const objective=g===54?(world.b[a.owner]||a.prize):g===52&&a.axis==='x'&&!a.result?{x:a.center,z:0}:null;
-   if(objective&&dir*(cx+objective.x*u-width/2)>=width/2-6){
+  }
+  const objective=g===54?(world.b[a.owner]||a.prize):g===52&&a.axis==='x'&&!a.result?{x:a.center,z:0}:null;
+  const goalX=objective?project(objective.x,objective.z,.2)[0]:width/2;
+  for(const dir of [-1,1]){
+   const count=dir<0?left:right,nearest=dir<0?nearL:nearR;
+   if(objective&&dir*(goalX-width/2)>=width/2-6){
     mark(objective,g===54?'CASE':'SAFE',g===54?'#ffdf4b':'#70faff')
-   }else if(g===60&&player.swarm>0&&dir*(cx+dir*4*u-width/2)>=width/2-6){
+   }else if(g===60&&player.swarm>0&&dir*(project(dir*4,-1.96,.2)[0]-width/2)>=width/2-6){
     mark({x:dir*4,z:-1.96},'BANK','#ffe76b')
-   }else if(count)mark(nearest,count===1?'P'+(world.b.indexOf(nearest)+1):'×'+count,'#c8f6ff')
+   }else if(count)mark(nearest,count===1?'P'+(world.b.indexOf(nearest)+1):g===55?count+' FOES':'×'+count,'#c8f6ff')
   }
   ctx.restore()
  }

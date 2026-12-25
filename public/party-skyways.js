@@ -146,8 +146,9 @@
  }
  function flying(w,p){
   const a=w.play,t=clock(w);
-  if(p.singed)return .32-.75*sin(PI*unit((t-a.end)/.60));
-  return .36+(still()?0:.043*sin(6*t+p.x)+.17*sin(PI*unit((t-p.pulse)/.46)))
+  if(p.singed)return .25-.52*sin(PI*unit((t-a.end)/.60));
+  // Low over the deck, so the picture agrees with the judged position.
+  return .25+(still()?0:.03*sin(5*t+p.x))
  }
  // Rocket Orchard is a vertical race. Each player rides a spring-mounted
  // fruit rocket. Launch on the press and judge everyone on the same bell.
@@ -180,7 +181,7 @@
    vx:0,vz:0,height:0,from:0,lift:-10,pressTurn:0,amount:0,gain:0,finishMs:null})
  }
  function valid(a,t){return a.active&&t>=a.open&&t<=a.close}
- const bullseye=(a,t)=>abs(t-a.beat)<=120;
+ const perfectMs=120,bullseye=(a,t)=>abs(t-a.beat)<=perfectMs;
  function timing(w){
   const a=w.play,t=ms(clock(w)),start=a.start+(a.turn===1?0:440);
   return {progress:t>a.close?0:unit((t-start)/max(1,a.open-start)),perfect:valid(a,t)&&bullseye(a,t)}
@@ -290,7 +291,7 @@
  }
 
  // Painted hill silhouettes, puffy clouds, checker ribbon and rockets.
- // World geometry is reused for the low-power canvas and instanced meshes.
+ // Only the low-power canvas uses this. The 3D set lives in spot-skyways.js.
  function skyline(w,me,rect,oval,spark){
   const t=clock(w),a=w.play,n=w.b.length,hit=valid(a,ms(t)),quiet=still();
   // The orchard extends all the way to the edges behind the race.
@@ -355,29 +356,6 @@
    }
   }
  }
- function orchardArt(root,{T,mat}){
-  const node=new T.Object3D(),color=new T.Color(),meshes=[];
-  function batch(geometry,cap,flat){
-   const m=new T.InstancedMesh(geometry,mat(0xffffff,flat?-1:1),cap);
-   m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);
-   root.add(m);meshes.push(m);
-   return (c,x,y,z,b,h,d)=>{
-    if(m.count>=cap||min(b,h,d)<=0)return;
-    node.position.set(x,y,z);node.scale.set(b,h,d);node.updateMatrix();
-    m.setMatrixAt(m.count,node.matrix);m.setColorAt(m.count++,color.setHex(c))
-   }
-  }
-  const rect=batch(new T.BoxGeometry(),135,true),oval=batch(new T.SphereGeometry(1,12,8),205,false);
-  const spark=batch(new T.OctahedronGeometry(1),410,true);
-  return (w,t,me)=>{
-   for(const m of meshes)m.count=0;
-   skyline(w,me,rect,oval,spark);
-   for(const m of meshes){
-    m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;
-    if(m.instanceColor)m.instanceColor.needsUpdate=true
-   }
-  }
- }
  function orchardFlat(c,w,project,me){
   c.save();
   const draw=(oval,diamond=false)=>(color,x,y,z,b,h)=>{
@@ -403,10 +381,11 @@
   const stroke=clamp(r*.085,1.5,5);
   ring(r*.64,perfect?stroke*1.9:stroke,goldNow?gold:cream);
   if(perfect||t>a.close)return;
-  const fraction=quiet?1:unit((abs(a.beat-t)-120)/650);
+  const fraction=quiet?1:unit((abs(a.beat-t)-perfectMs)/650);
   ring(r*(.64+.51*fraction),stroke,goldNow?gold:0x37e9ff)
  }
  function orchardHud(w,me,{ctx:c,project}){
+  if(drawn(w,me,{ctx:c,project}))return;
   c.save();c.textBaseline='middle';c.textAlign='center';c.lineJoin='round';
   const n=w.b.length,a=w.play,t=ms(clock(w)),quiet=still();
   const width=c.canvas?.width||Infinity;
@@ -444,17 +423,6 @@
   }
   c.restore()
  }
- function orchardPose(w,p,i,avatar,m,reduced){
-  if(reduced)return;
-  const t=clock(w),age=ageOf(w,p),lift=unit(age/.52);
-  const air=jump(w,p),spring=sin(PI*lift);
-  if(gainOf(w,p)===5&&age<.52)avatar.rotation.y+=TAU*lift;
-  avatar.rotation.z+=.11*air*sin(i*3+t*5);
-  const squash=.19*sin(PI*unit((age-.43)/.18));
-  avatar.scale.y*=1-squash+spring*.15;
-  avatar.scale.x*=1+squash*.41;
-  m.arms.forEach((arm,k)=>arm.rotation.z+=(k?1:-1)*(.83*air+spring))
- }
  // Keep storm shadows and their exact safe edges on one surface. Clipping
  // to the board avoids dark triangles or invisible safe corners.
  function fronts(w,t,draw){
@@ -464,143 +432,6 @@
    const line=center+sign*a.radius,mid=(line+sign*edge)*.5,size=edge-sign*line;
    if(side)draw(mid,0,size,7.62,line,sign,side);
    else draw(0,mid,10,size,line,sign,side)
-  }
- }
- // The storm uses four instanced draws for every moving solid, whether
- // there are two pilots or twelve. Decorations stay below the play surface.
- function art(root,A,g){
-  const {T,group,box,oval,cyl,mesh,batchParts,mat}=A;
-  const reduced=still(),coast=group(root);
-  // A bank of clouds replaces a hard rectangular edge. Layer distant
-  // vapor below the flying surface and put beacons at the four corners.
-  box(coast,0x29c7ff,0,-.076,0,10,.148,7.62);
-  for(let k=0;k<76;k++){
-   const side=k%2?1:-1,row=k<44;
-   const x=row?(k%44/43-.5)*10:5*side,z=row?3.91*side:(k%32/31-.5)*7.86;
-   const r=.38+rand(314+k)*.26;
-   oval(coast,k%3?0xa4d4ff:0x79b7f7,x,-.36,z,r,r*.82,r);
-   oval(coast,cream,x,-.15,z,.67*r,.54*r,.67*r);
-   if(row)oval(coast,0x73b8f7,x*1.34,-1.37,z*1.29,r*1.61,r,r*1.91)
-  }
-  for(const i of [-1,1])for(const j of [-1,1]){
-   const x=i*4.99,z=j*3.85;
-   mesh(coast,cyl,night,x,.13,z,.143,.31,.143);
-   mesh(coast,cyl,gold,x,.32,z,.158,.078,.158);
-   oval(coast,coral,x,.45,z,.14,.14,.14);
-   oval(coast,cream,x-.052,.514,z+.072,.048)
-  }
-  {
-   for(let k=0;k<34;k++){
-    const x=9.25*(rand(272*k)-.5),z=7.07*(rand(555*k)-.5);
-    oval(coast,0x77dcff,x,.009,z,.42,.018,.105);
-    oval(coast,0x77dcff,x-.19,.009,z-.09,.17,.019,.124)
-   }
-  }
-  batchParts(coast);
-  const batches=[],node=new T.Object3D(),color=new T.Color();
-  function layer(geo,cap,name,flat=false){
-   const m=new T.InstancedMesh(geo,mat(0xffffff,flat?-1:1),cap);
-   m.name='sky'+g+'.'+name;m.frustumCulled=false;
-   m.instanceMatrix.setUsage(T.DynamicDrawUsage);batches.push(m);root.add(m);
-   return (c,x,y,z,dx,dy=dx,dz=dx,yaw=0,roll=0)=>{
-    if(m.count>=cap||min(dx,dy,dz)<.0001)return;
-    node.position.set(x,y,z);node.scale.set(dx,dy,dz);node.rotation.set(0,yaw,roll);
-    node.updateMatrix();m.setMatrixAt(m.count,node.matrix);m.setColorAt(m.count++,color.setHex(c))
-   }
-  }
-  const slab=layer(new T.BoxGeometry(),150,'signals',true);
-  const ball=layer(new T.SphereGeometry(1,12,8),195,'pilots');
-  const ring=layer(new T.TorusGeometry(1,.076,5,24).rotateX(-PI/2),99,'rings',true);
-  const spark=layer(new T.OctahedronGeometry(1),192,'stars',true);
-  const cues=F.stageCues(root,A,g,200);
-  function clouds(w,t){
-   const a=w.play,warning=a.end-t<.62;
-   const xAxis=a.axis==='x',line=gap(a,t);
-   for(let i=-7;i<=7;i++){
-    const v=i*(xAxis?.49:.65);
-    slab(cream,xAxis?line:v,.066,xAxis?v:line,xAxis?.04:.28,.024,xAxis?.24:.04)
-   }
-   fronts(w,t,(x,z,b,d,line,sign,across)=>{
-    const flash=a.result&&t-a.end<.21&&!reduced;
-    const accent=flash?cream:warning?coral:0xcb8aff;
-    slab(flash?0x9f55cd:warning?0x51318c:0x3b397c,x,.046,z,b,.03,d);
-    const rim=line-sign*fringe*.5;
-    slab(mint,across?rim:0,.048,across?0:rim,across?fringe:10,.033,across?7.6:fringe);
-    slab(accent,across?line:0,.085,across?0:line,across?.068:10,.037,across?7.6:.068);
-    const n=across?8:10;
-    for(let k=0;k<n;k++){
-     const m=k-(n-1)*.5,drift=sign*(.24+.22*(reduced?0:sin(t*5)));
-     const X=across?line+drift:m,Z=across?m:line+drift;
-     for(const j of [-1,1]){
-      const yaw=(across?0:PI/2)+sign*j*(across?-.61:.61);
-      slab(warning?gold:cream,X+(across?0:j*.078),.097,Z+(across?j*.078:0),.214,.036,.061,yaw)
-     }
-    }
-    // Storm eyes glare across the bright lane. The forks light once at
-    // impact. These low clouds never cross the actual collision line.
-    const cover=across?b:d;
-    if(cover<.72)return;
-    for(let k=-1;k<=1;k++){
-     const X=across?x:k*3.26,Z=across?k*2.26:z;
-     const r=min(.65,cover*.38),blink=warning?coral:gold;
-     for(let j=-1;j<=1;j++)ball(0x7162a4,X+j*.54*r,.146,Z,.55*r,r*(j?.18:.30),.49*r);
-     for(const j of [-1,1])ball(blink,X+j*.24*r,.156+r*.31,Z+.14*r,.089*r,.037,.18*r);
-     if(a.result&&t-a.end<.49){
-      for(let j=0;j<4;j++)slab(j%2?cream:gold,X,.257+j*.29,Z,.09,.419,.12,0,j%2?.66:-.66)
-     }
-    }
-   })
-  }
-  return w=>{
-   const t=clock(w);
-   for(const b of batches)b.count=0;
-   cues.begin();
-   clouds(w,t);
-   for(const [i,p] of w.b.entries()){
-    if(p.left)continue;
-    const {x,z}=p,h=flying(w,p);
-    cues.shadow(x,.12,z,.44,.33);
-    if(h>.02){
-     // A curved white glider with two bright tips, banking into turns.
-     const tilt=reduced?0:clamp(-p.vx*.029,-.28,.28);
-     ball(0x1462a9,x,h-.068,z,.56,.104,.36,0,tilt);
-     ball(cream,x,h-.021,z,.57,.090,.36,0,tilt);
-     for(const sign of [-1,1]){
-      ball(gold,x+sign*.50,h+sign*tilt*.49,z,.127,.10,.19);
-      for(let k=1;k<4;k++)cues.bead(cream,x+sign*.32-p.vx*.041*k,h-.061,z-p.vz*.041*k,.058/k)
-     }
-    }
-    if(p.singed){
-     const u=unit((t-w.play.end)/.60);
-     if(u<.46){
-      for(let j=0;j<5;j++)slab(j%2?cream:gold,x+(j%2?.10:-.1),.29+j*.29,z,.127,.447,.12,0,j%2?.63:-.63)
-     }
-     ring(gold,x,.14,z,.21+u,.21+u,.21+u)
-    }
-    const age=t-p.pulse;
-    if(age>=0&&age<.45){
-     const v=unit(age/.45),r=p.power*(reduced?.8:1-(1-v)**3);
-     ring(mint,p.originX,.201,p.originZ,r,.89,r);
-     if(!reduced)for(let k=0;k<10;k++){
-      const a=TAU*k/10+v*.25;
-      spark(k%2?mint:cream,p.originX+r*cos(a),.42+v*(.29+.11*(k%3)),p.originZ+r*sin(a),.085*(1-v),.151*(1-v),.085*(1-v))
-     }
-    }
-    if(reduced)continue;
-    const age2=w.play.result&&p.singed?t-w.play.end:1;
-    if(age2>=0&&age2<.63){
-     const f=unit(age2/.63);
-     for(let j=0;j<8;j++){
-      const a=TAU*j/8+.21*i,r=.79*f;
-      spark(j%2?cream:gold,x+r*cos(a),.19+4*f*(1-f)*(.85+.13*(j%3)),z+r*sin(a),.10*(1-f),.18*(1-f),.10*(1-f))
-     }
-    }
-   }
-   cues.finish();
-   for(const b of batches){
-    b.visible=b.count>0;b.instanceMatrix.needsUpdate=true;
-    if(b.instanceColor)b.instanceColor.needsUpdate=true
-   }
   }
  }
  // Canvas fallback uses the same playfield, clock and recovery times.
@@ -650,12 +481,16 @@
   }
   c.restore()
  }
+ // The 3D view draws its own guide once it is built. Without WebGL this
+ // collar and arrow remain.
+ const drawn=(w,i,o)=>!!globalThis.Spot?.live?.()&&!!globalThis.Spot.overlay?.[w.g]?.(w,i,o);
  function hud(w,i,{ctx:c,project}){
+  if(drawn(w,i,{ctx:c,project}))return;
   const t=clock(w),a=w.play;
   c.save();c.lineJoin='round';c.lineCap='round';
   for(const [j,p] of w.b.entries()){
    if(p.left||i>=0&&i!==j)continue;
-   const [x,y,u]=project(p.x,p.z,.1);
+   const [x,y,u]=project(p.x,p.z,flying(w,p));
    {
     if(a.result||!p.started)continue;
     const danger=abs(p[a.axis]-gap(a,t))>a.radius;
@@ -675,19 +510,6 @@
   }
   c.restore()
  }
- function pose(w,p,i,avatar,m,reduced){
-  if(reduced)return;
-  const t=clock(w),u=unit((t-w.play.end)/.6);
-  if(p.singed){
-   avatar.rotation.z+=TAU*u;
-   avatar.scale.multiplyScalar(1-.57*sin(PI*u))
-  }else{
-   avatar.rotation.z+=clamp(-p.vx*.045,-.31,.31);
-   avatar.rotation.x+=clamp(-p.vz*.031,-.21,.21)
-  }
-  const spread=.9+.38*sin(PI*unit((t-p.pulse)/.45));
-  m.arms.forEach((arm,k)=>arm.rotation.z+=(k?1:-1)*spread)
- }
  F.add(52,{
   title:'Cloudburst',kind:'solo',seconds:34,action:'Gust',stick:true,
   short:'Fly in the blue gap. Gust rivals into the storm before lightning strikes!',
@@ -695,10 +517,10 @@
    how:'Steer between the purple shadows. Tap Gust to blow nearby rivals away.',
    points:'Survive for +1 or +2 alone. Closest to the center line on average wins ties.'}),
   init(w,s){pilots(w,s);w.play.round=0;roll(w)},
-  result:cloudResult,live:n=>String(Math.floor(n)),speed:(w,p)=>p.boost?9.6:5.3,before:forecast,skill:gust,step:thunder,bot:pilot,hint:cloudHint,banner:cloudBanner,
+  result:cloudResult,live:n=>String(Math.floor(n)),speed:(w,p)=>p.boost?8+9*p.boost:5.3,before:forecast,skill:gust,step:thunder,bot:pilot,hint:cloudHint,banner:cloudBanner,
   ready:(w,p)=>!w.play.result&&!p.wait&&!(p.shoveUntil>w.t),
   inRange:(w,i)=>!!w.b[i]&&!w.play.result&&close(w,w.b[i]),
-  height:flying,pose,hud,art:(root,A)=>art(root,A,52),fallback:flat
+  height:flying,hud,fallback:flat
  });
  F.add(53,{
   title:'Rocket Orchard',kind:'solo',seconds:garden,action:'Bounce',controls:['Bounce'],labels:fruitLabel,
@@ -710,6 +532,8 @@
   // Show the height of a jump as it begins. Official scores are still
   // settled together, with the same finish clock for everyone.
   displayPoints:w=>w.b.map(p=>!p.left&&launched(w,p)?meters(w,p):p.score),
+  // WebGL and canvas sample the same tap, including its unsettled frames.
+  flight:{launched,meters,ageOf,gainOf,valid,bullseye,perfectMs},
   skill:bounce,timing,step:orchard,bot:picker,hint:fruitHint,banner:fruitBanner,
   // A second tap can arrive ahead of the first. Honor the first legal
   // press on the shared clock, even if the second would score higher.
@@ -719,6 +543,6 @@
   },
   ready:(w,p)=>w.play.active&&p.finishMs==null&&p.pressTurn!==w.play.turn,
   inRange:(w,i)=>!!w.b[i]&&valid(w.play,ms(clock(w))),
-  scenePose,pose:orchardPose,hud:orchardHud,art:orchardArt,fallback:orchardFlat
+  scenePose,hud:orchardHud,fallback:orchardFlat
  });
 })();

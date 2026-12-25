@@ -4,7 +4,8 @@
  const C=globalThis.PartyCore,F=C.festival,{PI,cos,sin,min,max,hypot,abs}=Math;
  const clip=x=>F.clamp(x,0,1),ease=x=>clip(x)**2*(3-2*clip(x));
  const gold=0xffd546,mint=0x41ffd5,ink=0x271840,white=0xfffcdf;
- const dyes=[0xff288e,0x92dd1a,0xff8b14,0x228afa,0xb678ff,0x05cdaa,0xff4e4e,0x1275db,0xe6d10a,0x9834ff,0x35bb63,0xff63d4];
+ // Same hue as each seat's name tag. Depth separates the near pairs.
+ const dyes=[0xff288e,0x92dd1a,0xff8b14,0x228afa,0xb678ff,0x05cdaa,0xe8242f,0x0f3fc4,0xffe21a,0x6a18e0,0x0c8442,0xffb4ea];
  const css=n=>'#'+n.toString(16).padStart(6,'0');
 
  // Neon Tailors. The cloth itself is the scoreboard. Lift the needle
@@ -18,6 +19,13 @@
   a.seed=w.seed;a.cloth=patches.map(()=>-1);
   w.b.forEach(p=>Object.assign(p,{started:false,zip:-2,threadX:p.x,threadZ:p.z,streak:0,steals:0}))
  }
+ // One tick of crouch, a burst, then a hard stop on the needle. It covers
+ // the same ground in the same time as a constant-speed dash.
+ const zipTime=.30,zipReach=3.3;
+ function stitch(age){
+  const u=clip(age/zipTime);
+  return zipReach*(u<1/6?.36*u:.06+.94*(1-((1-u)*1.2)**2))
+ }
  function zip(w,p){
   if(w.t>=30)return;
   // A first tap with no steering should take the player into the action,
@@ -26,7 +34,7 @@
    p.zip<0&&!p.score&&hypot(p.x,p.z)>1?[-p.x,-p.z]:[p.dx,p.dz];
   const l=hypot(...heading)||1;
   p.needleX=heading[0]/l;p.needleZ=heading[1]/l;
-  p.zip=w.t;p.streak=0;p.wait=1.55;p.threadX=p.x;p.threadZ=p.z;
+  p.zip=w.t;p.streak=0;p.wait=w.t>=25?1.1:1.55;p.threadX=p.x;p.threadZ=p.z;
   F.fx(w,p,'dash')
  }
  function sew(w){
@@ -37,12 +45,13 @@
   for(const [i,p] of w.b.entries()){
    p.score=0;
    if(p.left||!p.started)continue;
-   const age=w.t-p.zip,dash=age<=.30;
+   const age=w.t-p.zip,dash=age<=zipTime;
    if(dash){
     // Use the same impulse on a phone, the shared screen and the server.
-    p.x=F.clamp(p.threadX+p.needleX*age*11,-4.65,4.65);
-    p.z=F.clamp(p.threadZ+p.needleZ*age*11,-3.4,3.4);
-    p.vx=p.needleX*7;p.vz=p.needleZ*7
+    const run=stitch(age),carry=age>zipTime-.03?1.2:7;
+    p.x=F.clamp(p.threadX+p.needleX*run,-4.65,4.65);
+    p.z=F.clamp(p.threadZ+p.needleZ*run,-3.4,3.4);
+    p.vx=p.needleX*carry;p.vz=p.needleZ*carry
    }else if(w.at-p.press>=760||hypot(p.mx,p.mz)<.10)continue;
    // Only the nearest few patches need testing. A simultaneous arrival
    // uses nearest feet, then rotating priority for an exact tie.
@@ -87,91 +96,6 @@
   if(go)p.useZip=false;
   return [(q.x-p.x)*.65,(q.z-p.z)*.65,go]
  }
- // A small instanced brush for trim, stitches and switch rails. All
- // instances use world units. Animation just writes matrices and colors.
- function brush(root,A,name,shape,limit){
-  const {T,mat}=A,node=new T.Object3D(),color=new T.Color();
-  const mesh=new T.InstancedMesh(shape,mat(0xffffff,-1),limit);
-  mesh.name=name;mesh.frustumCulled=false;
-  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-  mesh.count=0;root.add(mesh);
-  function put(hex,x,y,z,sx,sy,sz,yaw=0){
-   node.position.set(x,y,z);node.scale.set(sx,sy,sz);
-   node.rotation.y=yaw;node.updateMatrix();
-   mesh.setMatrixAt(mesh.count,node.matrix);
-   mesh.setColorAt(mesh.count++,color.setHex(hex))
-  }
-  function line(c,p,q,y,width){
-   const x=q.x-p.x,z=q.z-p.z;
-   put(c,(p.x+q.x)/2,y,(p.z+q.z)/2,hypot(x,z)+.018,.032,width,-Math.atan2(z,x))
-  }
-  return {put,line,begin(){mesh.count=0},end(){
-   mesh.instanceMatrix.needsUpdate=true;
-   if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
-  }}
- }
- function tailorArt(root,A){
-  const {deck,T,mat,group,mesh,oval,cyl,box,batchParts}=A;
-  deck(root,0x24194a,0x7e1563,0x5dfae8);
-  const trim=group(root);
-  for(const side of [-1,1]){
-   for(let k=-14;k<=14;k++)box(trim,0xffd6fa,k*.315,.031,3.78*side,.19,.015,.06);
-   for(let k=-10;k<=10;k++)box(trim,0xffd6fa,4.96*side,.032,k*.32,.05,.015,.18);
-   for(const end of [-1,1]){
-    const x=side*4.85,z=end*3.71,color=dyes[(side+1)+(end+1)/2];
-    mesh(trim,cyl,0x60327f,x,.12,z,.27,.16,.27);
-    mesh(trim,cyl,color,x,.33,z,.218,.34,.218);
-    for(let j=0;j<4;j++)mesh(trim,cyl,white,x,.21+j*.082,z,.219,.017,.219);
-    mesh(trim,cyl,gold,x,.52,z,.27,.07,.27);
-    mesh(trim,cyl,ink,x,.56,z,.102,.035,.102);
-    oval(trim,white,x-.14,.57,z+.07,.055,.025,.075)
-   }
-  }
-  batchParts(trim);
-  const cloth=brush(root,A,'Patchwork',new T.BoxGeometry(),patches.length*3);
-  const sparks=F.stageCues(root,A,58,168);
-  const seams=brush(root,A,'Speed stitches',new T.BoxGeometry(),84);
-  let last=[];
-  return (w,_,me)=>{
-   const a=w.play,t=w.visualT??w.t;
-   if(last.some((owner,j)=>a.cloth[j]!==owner)||!last.length||last.viewer!==me){
-    last=a.cloth.slice();last.viewer=me;cloth.begin();
-    for(const [j,m] of patches.entries()){
-     const i=a.cloth[j],dark=(j+Math.floor(j/cols))%2;
-     const color=i<0?dark?0x46337e:0x392867:dyes[i];
-     cloth.put(color,m.x,.023,m.z,.596,.036,.596);
-     // The raised hem lights up along the top of every patch. A
-     // double stitch marks the viewer's own color on a shared border.
-     if(i>=0){
-      if(i===me){
-       for(const o of [-1,1])cloth.put(white,m.x,.051,m.z,.243,.012,.042,o*.785)
-      }else{
-       cloth.put(0xfff4d0,m.x,.048,m.z-.228,.31,.012,.033);
-       cloth.put(ink,m.x,.049,m.z+.256,.38,.011,.023)
-      }
-     }
-    }
-    cloth.end()
-   }
-   seams.begin();sparks.begin();
-   for(const [i,p] of w.b.entries()){
-    if(p.left)continue;
-    const tint=dyes[i],age=t-p.zip;
-    sparks.shadow(p.x,.055,p.z,.4,.35);
-    if(age<0||age>.52||sparks.reduced)continue;
-    const start={x:p.threadX,z:p.threadZ};
-    seams.line(white,start,p,.098,(1-age/.53)*.125);
-    for(let j=0;j<8;j++){
-     const u=(j+.5)/8,v=sin(u*PI),k=j%2?1:-1;
-     const x=start.x+(p.x-start.x)*u+.34*k*p.needleZ;
-     const z=start.z+(p.z-start.z)*u-.34*k*p.needleX;
-     const r=.086*v*(1-age/.56);
-     sparks.bead(j%3?tint:white,x,.18+.8*v*sin(age*PI/.52),z,r,r*1.53,r)
-    }
-   }
-   seams.end();sparks.finish()
-  }
- }
  function tailorFlat(ctx,w,project,me){
   const c=F.courtCue(ctx,project);
   for(const [j,{x,z}] of patches.entries()){
@@ -186,39 +110,34 @@
     c.stroke('#fff5e6',.03,null,0)
    }
   }
- }
- function tailorHud(w,i,{ctx,project}){
-  const c=F.courtCue(ctx,project);
+  // Without WebGL the floor marks tie each player to a dye.
   for(const [j,p] of w.b.entries()){
    if(p.left)continue;
    c.ring(p,.395);c.stroke(css(dyes[j]),.083,'#241433');
-   if(i===j){c.ring(p,.477);c.stroke('#fffabb',.041)}
+   if(me===j){c.ring(p,.477);c.stroke('#fffabb',.041)}
   }
  }
+ // The cloth, the bobbins and the crown carry the score in the 3D view.
+ // Leave the picture clean instead of printing a second set of rings.
+ function tailorHud(){}
  F.add(58,{
   title:'Neon Tailors',kind:'solo',seconds:30,action:'Zip',
   short:'Run to dye the floor. Zip across rival patches to steal them!',
   lesson:()=>({goal:'Own the most patches when the bell rings!',
    how:'Run to color the cloth. Aim and tap Zip for a wide streak through rival patches.',
    points:'Each patch you still own is worth 1. Rivals can sew right over yours!'}),
-  banner:w=>w.t>=30?'Time!':w.t>=25?'Last sweep!':'Paint over their colors!',
+  banner:w=>w.t>=30?'Time!':w.t>=25?'Last sweep! Fast zips!':'Paint over their colors!',
   hint:(w,i)=>!w.b[i]?'Most patches wins!':w.b[i].wait>0?'Keep painting!':'Aim and Zip to steal patches!',
+  // Feet plant for a moment where the needle lands, then spring away.
+  speed(w,p){const rest=w.t-p.zip-zipTime;return rest>0&&rest<.16?2.6:5},
   init:tailoring,step:sew,bot:stitchBot,skill:zip,
-  pose(w,p,i,avatar,m,still){
-   const age=(w.visualT??w.t)-p.zip;
-   if(!still&&age>=0&&age<.37){
-    const rush=sin(age/.37*PI);
-    avatar.rotation.x+=rush*.42;avatar.rotation.z-=rush*p.needleX*.35;
-    avatar.position.y+=rush*.24
-   }
-  },
-  art:tailorArt,fallback:tailorFlat,hud:tailorHud
+  dyes,stitch,fallback:tailorFlat,hud:tailorHud
  });
  // Ghost Freight. A tap reserves a ticket, then all tickets are revealed
  // together. The colored doors match the three buttons on the phone.
  const doors=[0xff386a,0x8a5bff,0x169ef5],names=['Left','Middle','Right'];
  const lengths=[5.5,5.2,5,4.9,4.8,4.6];
- const track=[-3.14,0,3.14],zs=[-3.12,-2.69,-1.68,-1.32,-.38,-.14];
+ const track=[-3.14,0,3.14],zs=[-3.4,-2.98,-2.06,-1.69,-.76,.38];
  function rail(a,i,j){
   const k=j===1?a.swap[0]:j===3?a.swap[1]:-1;
   return k<0?i:i===k?i+1:i===k+1?i-1:i
@@ -285,9 +204,17 @@
  // labels. Split the tiny seams at the halfway point between platforms.
  function platformAt(w,project,x,y){
   if(!green(w.play,w.visualT??w.t)||!Number.isFinite(x+y))return -1;
-  const [cx,top,k]=project(0,.54,.14),bottom=project(0,3.81,.14)[1];
-  if(!(k>0)||y<top||y>bottom||abs(x-cx)>4.78*k)return -1;
-  return x<cx-1.57*k?0:x>cx+1.57*k?2:1
+  // Treat each target as a projected quadrilateral. In a banking shot
+  // the near row is wider, and the column boundaries tilt with the rails.
+  let top=project(-4.78,.54,.14),bottom=project(-4.78,3.81,.14);
+  const inside=(p,q)=>(x-p[0])*(q[1]-p[1])<=(y-p[1])*(q[0]-p[0]);
+  for(let i=0;i<3;i++){
+   const edge=i===2?4.78:(i-.5)*3.14;
+   const a=project(edge,.54,.14),b=project(edge,3.81,.14);
+   if(inside(top,a)&&inside(a,b)&&inside(b,bottom)&&inside(bottom,top))return i;
+   top=a;bottom=b
+  }
+  return -1
  }
  function pinSignal(w,p,i,pressed,delivery,button){
   const a=w.play;
@@ -340,8 +267,10 @@
  function passenger(w,p,i){
   if(p.left)return null;
   const a=w.play,n=w.b.length;
-  const nx=min(6,n),line=Math.floor(i/nx),size=min(nx,n-line*nx);
-  const x0=(i%nx-(size-1)/2)*min(1.69,9.12/nx),z0=n>6?2.31+line*1.01:2.81;
+  // Stagger full rows so the front row cannot hide the faces behind it.
+  const nx=n>6?Math.ceil(n/2):n,line=Math.floor(i/nx),size=min(nx,n-line*nx);
+  const offset=n>6&&n===nx*2?(line-.5)*.5:0;
+  const x0=(i%nx-(size-1)/2+offset)*min(1.69,8.9/nx),z0=n>6?2.31+line*1.01:2.81;
   const seat={x:x0,z:z0,y:.123,scale:n>6?.397:.535,grouped:true,yaw:0};
   if(!a.result)return seat;
   // Keep late riders together in the front row. Leaving them in their
@@ -405,131 +334,6 @@
    }
   }
  }
- function freightArt(root,A){
-  const {T,group,box,oval,mat,mesh,cyl,deck,batchParts}=A;
-  deck(root,0x222854,0x16428a,0x40e6de);
-  // Keep the whole queue on one unmarked concourse until the reveal.
-  // A split floor under a waiting rider looks like a different selection.
-  const base=group(root),concourse=group(root),platforms=group(root);
-  concourse.name='Waiting area';platforms.name='Boarding platforms';
-  box(concourse,mat(0x37325d,-1),0,.021,2.66,9.36,.04,2.28);
-  box(concourse,mat(0x77709b,-1),0,.05,1.58,9.3,.035,.052);
-  for(const [i,x] of track.entries())box(concourse,mat(doors[i],-1),x,.043,1.27,2.96,.054,.37);
-  batchParts(concourse);
-  // Sleeper planks, scalloped depot doors, platform chevrons and lamps.
-  for(const [i,x] of track.entries()){
-   box(base,0x121739,x,.014,-1.58,1.29,.023,4.05);
-   for(let k=0;k<14;k++)box(base,0x65476c,x,.043,-3.45+k*.28,1.05,.029,.116);
-   box(base,0x131536,x,.22,-3.72,1.66,.5,.3);
-   oval(base,0x286699,x,.48,-3.72,.83,.57,.17);
-   oval(base,ink,x,.44,-3.53,.61,.48,.111);
-   for(const sign of [-1,1]){
-    box(base,0x2c547b,x+sign*.74,.28,-3.51,.138,.66,.41);
-    oval(base,gold,x+sign*.74,.64,-3.51,.12,.12,.12);
-    for(let k=0;k<5;k++)box(platforms,0x7894bd,x+sign*1.24,.039,1+k*.56,.073,.018,.23)
-   }
-   box(platforms,mat(i%2?0x60508f:0x54427f,-1),x,.015,2.16,3.03,.029,3.27);
-   box(base,mat(doors[i],-1),x,.047,.89,2.96,.048,.67);
-   for(const sign of [-1,1]){
-    box(platforms,mat(doors[i],-1),x+sign*1.41,.045,2.32,.146,.041,2.56);
-    for(let k=0;k<4;k++)box(platforms,mat(white,-1),x+sign*1.41,.079,1.39+k*.68,.095,.034,.136)
-   }
-   // Colored station trim, round clock and small night windows.
-   for(const sign of [-1,1]){
-    box(base,0x26264c,x+sign*1.06,.376,-3.64,.49,.81,.41);
-    for(let n=0;n<3;n++)box(base,mat(n===2?gold:0xff9957,-1),x+sign*1.06,.202+n*.225,-3.428,.303,.107,.017);
-    box(base,mat(doors[i],-1),x+sign*1.06,.856,-3.64,.62,.136,.5)
-   }
-   oval(base,mat(white,-1),x,1.03,-3.52,.193,.197,.098);
-   box(base,ink,x,1.062,-3.425,.029,.127,.025);
-   box(base,ink,x+.045,1.031,-3.423,.094,.028,.026)
-
-   for(const sign of [-1,1])box(platforms,white,x+.27*sign,.055,3.56,.62,.015,.14).rotation.y=.45*sign;
-   for(let n=0;n<=i;n++)box(platforms,gold,x+(n-i/2)*.33,.053,3.15,.18,.02,.13)
-  }
-  batchParts(platforms);
-  batchParts(base);
-  const loco=group(root);loco.name='Night whistle';
-  // A glazed mint boiler with a ghost face, brass band, glowing stack
-  // and a low cowcatcher. The tender curves along the same route.
-  box(loco,0x11294d,0,.22,0,.91,.21,1.15);
-  box(loco,0x197899,0,.48,-.26,.77,.57,.55);
-  box(loco,mat(mint,-1),0,.786,-.27,.94,.11,.69);
-  for(const side of [-1,1]){
-   box(loco,mat(gold,-1),side*.393,.53,-.25,.023,.29,.28);
-   for(const z of [-.36,.23])mesh(loco,cyl,ink,.416*side,.17,z,.165,.12,.165).rotation.z=PI/2
-  }
-  mesh(loco,cyl,0x54edda,0,.43,.24,.34,.71,.34).rotation.x=PI/2;
-  mesh(loco,cyl,gold,0,.43,.54,.366,.079,.366).rotation.x=PI/2;
-  oval(loco,white,0,.43,.61,.294,.298,.12);
-  for(const d of [-1,1])oval(loco,ink,d*.113,.48,.72,.046,.083,.031);
-  oval(loco,ink,0,.332,.72,.052,.057,.024);
-  mesh(loco,cyl,ink,0,.8,.26,.105,.19,.105);
-  mesh(loco,cyl,gold,0,.94,.26,.17,.11,.17);
-  oval(loco,mat(white,-1),0,1.013,.26,.115,.044,.115);
-  for(let i=-2;i<=2;i++)box(loco,0xe56557,i*.161,.17,.63,.091,.147,.11);
-  batchParts(loco);loco.scale.setScalar(1.14);
-  const tender=group(root);
-  box(tender,0x1d2042,0,.18,0,.77,.22,.48);
-  box(tender,0x03b5ce,0,.33,0,.73,.19,.46);
-  for(const x of [-.22,0,.22])oval(tender,0xf4fdff,x,.45,0,.125,.13,.146);
-  batchParts(tender);
-  const railInk=brush(root,A,'Switch yard',new T.BoxGeometry(),230);
-  const lit=brush(root,A,'Headlight',new T.BoxGeometry(),48);
-  const cues=F.stageCues(root,A,59,174);
-  let last;
-  return w=>{
-   const a=w.play,t=w.visualT??w.t,path=route(a),u=progress(a,t);
-   concourse.visible=!a.result;platforms.visible=!!a.result;
-   const key=a.swap.join();
-   if(last!==key){
-    last=key;railInk.begin();
-    tracks(a,(p,q,bend,over,h)=>{
-     const h0=over?.136:.084;
-     railInk.line(ink,p,q,h0,.307);
-     railInk.line(0x91b2d3,p,q,h0+.02,.166);
-     if(over&&h%2===0)railInk.line(white,p,q,h0+.038,.09)
-    });
-    railInk.end()
-   }
-   lit.begin();
-   lightRail(path,u,(p,q)=>{
-    lit.line(ink,p,q,.175,.336);
-    lit.line(gold,p,q,.2,.222)
-   });
-   lit.end();cues.begin();
-   const head=engine(path,u),car=engine(path,u-.94),arrive=a.result;
-   tender.visible=u>1.13;
-   loco.position.set(head.x,.207,head.z);
-   loco.rotation.y=head.yaw;
-   tender.position.set(car.x,.20,car.z);tender.rotation.y=car.yaw;
-   cues.shadow(head.x,.21,head.z,.65,.58);
-   if(!cues.reduced&&!arrive)for(let j=0;j<4;j++){
-    const age=(j*.25+t*1.32)%1,r=.074+.118*age;
-    cues.bead(j%2?0xcdeeff:0xfaffff,head.x+.15*sin(8*t+j),1.3+.44*age,head.z-.36*age,r,r,r)
-   }
-   for(let j=0;j<3;j++){
-    const side=track[j],won=arrive&&path[5]===j;
-    const c=arrive?won?gold:0x817390:doors[j];
-    for(const sign of [-1,1]){
-     cues.bead(c,side+sign*1.24,.146,.64,.135,.125,.12);
-     if(arrive)cues.bead(c,side+sign*.46,.13,3.49,.123,.07,.123)
-    }
-    if(won&&!cues.reduced)for(let n=0;n<19;n++){
-     const f=clip((t-a.end-.25)/.97);
-     cues.bead(n%3?gold:white,side+1.34*sin(n*3.68),.24+1.62*sin(PI*f)*(.65+.35*sin(n*8)),1.95+1.17*cos(n*4.7),.071,.107,.063)
-    }
-   }
-   for(const [i,p] of w.b.entries())if(!p.left){
-    const seat=passenger(w,p,i);
-    if(seat){
-     const r=seat.scale*1.23;
-     cues.bead(arrive?p.prize?gold:0xc4315c:p.signal>=0||p.reserved?mint:0x2b1a4c,seat.x,.085,seat.z,r,.065,r)
-    }else cues.shadow(p.x,.067,p.z,.346,.27)
-   }
-   cues.finish()
-  }
- }
  function freightFlat(ctx,w,project){
   const a=w.play,t=w.visualT??w.t,path=route(a),u=progress(a,t),c=F.courtCue(ctx,project);
   c.box(-5,-3.84,5,3.84);ctx.fillStyle='#141632';ctx.fill();
@@ -582,10 +386,11 @@
    c.stroke(win?'#ffe760':a.result?'#625176':lit?'#fffcea':css(doors[j]),lit||win?.092:.058);
    const [tx,ty,k]=project(x,a.result?.89:1.01,.14);
    const word=names[j].toUpperCase()+(win?' ★':lit?(a.result?' ×':' ✓'):'');
-   ctx.font='1000 '+max(10,k*.407)+'px system-ui';ctx.lineWidth=max(2,k*.062);ctx.strokeStyle='#210e40';
-   ctx.fillStyle=win?'#fff776':'#fff';ctx.strokeText(word,tx,ty,k*2.62);ctx.fillText(word,tx,ty,k*2.62)
+   ctx.font='1000 '+max(10,k*.407)+'px system-ui';ctx.lineWidth=max(2.5,k*.094);ctx.lineJoin='round';ctx.strokeStyle='#1a0f3c';
+   ctx.fillStyle=win?'#fff776':lit&&!a.result?'#7dffe8':'#fff';ctx.strokeText(word,tx,ty,k*2.62);ctx.fillText(word,tx,ty,k*2.62)
   }
-  for(const [j,p] of w.b.entries()){
+  const forming=a.round>1&&!a.result&&t-a.start<.32,leaping=a.result&&t<a.next-.78;
+  if(!forming&&!leaping)for(const [j,p] of w.b.entries()){
    const b=passenger(w,p,j);
    if(!b)continue;
    const [x,y,unit]=project(b.x,b.z+.061,0),me=i===j;
@@ -624,15 +429,7 @@
    })
   },
   speed:()=>0,init:yard,step:deliver,skill:pinSignal,tapReplay:reservation,bot:freightBot,route,
-  pose(w,p,i,avatar,m,still){
-   if(still)return;
-   const a=w.play,t=w.visualT??w.t;
-   if(a.result){
-    const u=clip((t-a.end-.25)/.91);
-    avatar.position.y+=p.prize?(p.prize>2?.69:.42)*abs(sin(2*PI*u)):0;
-    avatar.rotation.z+=(p.prize?.31*sin(4*PI*u):.49*ease(u*4)*(i%2?1:-1))
-   }else if(p.signal>=0)avatar.position.y+=.42*sin(PI*clip((t-p.checkIn)/.37))
-  },
-  scenePose:passenger,hint:trainHint,banner:stationBanner,art:freightArt,fallback:freightFlat,hud:yardHud
+  yard:{track,zs,progress,engine,tracks,lightRail,early},
+  scenePose:passenger,hint:trainHint,banner:stationBanner,fallback:freightFlat,hud:yardHud
  });
 })();

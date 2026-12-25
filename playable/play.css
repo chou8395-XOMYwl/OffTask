@@ -1,0 +1,20 @@
+/* Launcher for the solo build. Sits over the party home screen. */
+#launcher{position:fixed;inset:0;z-index:9000;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#fff;text-align:left;
+ font:700 16px/1.4 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;
+ background:radial-gradient(120% 60% at 85% -5%,#ffcf6b 0,#ff7f7a 26%,#b23fb0 52%,transparent 78%),#2a1770}
+#launcher[hidden]{display:none}
+#launcher .in{max-width:1080px;margin:auto;padding:34px 16px 40px}
+#launcher h1{margin:0;font:italic 1000 clamp(44px,13vw,92px)/.86 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;letter-spacing:-.045em;color:#ffee3d;text-shadow:0 5px 0 #1d1240;transform:rotate(-3deg);transform-origin:0 50%}
+#launcher h1 small{display:block;font-size:.5em;color:#fff}
+#launcher p{margin:20px 0 18px;max-width:34em;font-weight:600}
+#launcher .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#launcher button{appearance:none;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;padding:0;border:3px solid #1d1240;border-radius:20px;overflow:hidden;background:#1d1240;color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 5px 0 #1d1240;transition:transform .12s;transform:none}
+#launcher button:active{transform:translateY(4px) scale(.98);box-shadow:0 1px 0 #1d1240}
+#launcher button:focus-visible{outline:4px solid #5bffe4;outline-offset:2px}
+#launcher img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+#launcher b{display:block;padding:9px 12px 0;font-size:17px;line-height:1.1;font-weight:900}
+#launcher i{display:block;padding:3px 12px 12px;font-style:normal;font-size:13px;font-weight:600;color:#d9ccff}
+#launcher footer{margin-top:22px;font-size:14px;font-weight:600;color:#e6dcff}
+@media(min-width:760px){#launcher .cards{grid-template-columns:repeat(4,minmax(0,1fr))}#launcher button:nth-child(-n+2){grid-column:span 2}}
+body.launching main{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#launcher button{transition:none}}

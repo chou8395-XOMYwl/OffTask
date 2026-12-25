@@ -24,7 +24,9 @@
   if(!p||p.left||p.out||p.fall||p.hit||p.dizzy||p.rescue||p.coast||p.finishMs!=null||
      p.shoveUntil>w.t||w.play?.finished||w.play?.result||w.play?.closed)return false;
   // The snapshot may still show a cooldown that expired on this phone.
-  return !(p.wait>Math.max(0,Math.floor((at-w.at)/50))*.05+1e-6)
+  // Three dashes accept a press in the last tenth of their recharge.
+  const grace=[54,55,60].includes(w.g)?.1:0;
+  return !(p.wait>Math.max(0,Math.floor((at-w.at)/50))*.05+grace+1e-6)
  }
  function anticipate(w,p,event,age,reduced){
   if(!allowed(w,p,event.at))return;

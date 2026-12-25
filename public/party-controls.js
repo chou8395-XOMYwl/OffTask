@@ -19,7 +19,7 @@
    const p=w.b[me],ack=p.actionSeq?.skill||0,round=w.play.round??w.play.turn;
    while(unconfirmed.length){
     const a=unconfirmed[0];
-    if(a.seq>ack&&a.born===w.born&&a.round===round&&now-a.at<=300)break;
+    if(a.seq>ack&&a.born===w.born&&a.round===round&&now-a.at<=700)break;
     unconfirmed.shift()
    }
    if(!unconfirmed.length)return;
@@ -52,7 +52,11 @@
    const s=read(),w=s.world;
    const packet={skill:'skill',vector,pressedAt:Math.round(clock()),button:k};
    if(w.g===49){packet.stage=w.play.round;packet.mode=w.play.mode}
+   // Solo may apply the move inside send(). Capture readiness first,
+   // otherwise a successful jump sounds like a rejected second press.
+   const press=globalThis.Spot?.handles(game.id)&&{game:game.id,axis:vector,button:k,ready:game.def.ready?.(w,w.b[s.me],s.me)??true};
    send(packet);
+   if(press){Spot.press(press);return}
    if(game.id===51&&k>=2)return;
    if(vector[0]||vector[1]||game.def.stick){
     const tone=game.id===53?[303,546,808]:

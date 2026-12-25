@@ -21,12 +21,6 @@
  function dot(c,x,y,r,col){
   c.fillStyle=hex(col);c.beginPath();c.arc(x,y,r,0,PI*2);c.fill()
  }
- function badge(c,project,p,h,label,color,size){
-  const [x,y,u]=project(p.x,p.z,h),r=max(8,u*size);
-  dot(c,x,y,r+max(1.2,u*.03),color);dot(c,x,y,r,ink);
-  c.font='1000 '+r*1.47+'px system-ui';c.fillStyle=hex(color);
-  c.textAlign='center';c.textBaseline='middle';c.fillText(label,x,y+r*.03,r*1.64)
- }
  function ground(c,project,x,z,w,h,col){
   const [a,b]=project(x-w/2,z-h/2),[u,v]=project(x+w/2,z+h/2);
   c.fillStyle=hex(col);c.fillRect(a,b,u-a,v-b)
@@ -52,6 +46,11 @@
     steals:0,delivers:0,again:0,ward:0,swiped:false})
   })
  }
+ // A dash springs off the mark and glides out. It covers the same ground as
+ // a flat one would, then hands the runner back at walking pace.
+ const lungeTime=.29,lunge=left=>.2+1.67*left;
+ // A thumb that lands in the last tenth of the recharge still counts.
+ const nightReady=(w,p)=>p.wait<=.1;
  const nearest=(p,a)=>a.reduce((best,b)=>!best||len(p,b)<len(p,best)?b:best,null);
  const closestBug=(w,p)=>nearest(p,w.play.flies.filter(b=>b.up<=w.t).map(b=>wing(w,b,w.t)));
  const hunt=(w,p)=>nearest(p,w.b.filter(q=>q!==p&&!q.left&&q.ward<=w.t&&q.swarm>=2&&!q.boost));
@@ -64,7 +63,7 @@
   }
   const d=hypot(dx,dz)||1;
   p.dx=dx/d;p.dz=dz/d;
-  p.burstX=p.dx;p.burstZ=p.dz;p.boost=.29;p.wait=1.12;p.swiped=false;
+  p.burstX=p.dx;p.burstZ=p.dz;p.boost=lungeTime;p.wait=1.22;p.swiped=false;
   F.fx(w,p,'jump')
  }
  function nightStep(w){
@@ -75,7 +74,9 @@
   for(const p of w.b){
    if(p.left||!p.started||p.dizzy)continue;
    if(p.boost>0){
-    p.x=clamp(p.x+p.burstX*.43,-4.65,4.65);p.z=clamp(p.z+p.burstZ*.43,-3.4,3.4)
+    const d=lunge(p.boost);
+    p.x=clamp(p.x+p.burstX*d,-4.65,4.65);p.z=clamp(p.z+p.burstZ*d,-3.4,3.4);
+    if(p.boost<.051){p.vx=p.burstX*4.72;p.vz=p.burstZ*4.72}
    }
    const k=homes.findIndex(v=>len(v,p)<=shelter);
    if(p.swarm&&k>=0){
@@ -123,7 +124,8 @@
   if(p.again>w.t||(w.t+.39*i)%2.81<.64)return [0,0,false];
   const victim=hunt(w,p),nearestHome=nearest(p,homes);
   const bank=p.swarm>=(2+i%3)||p.swarm&&(w.t>28||len(p,nearestHome)<1.65);
-  if(!bank&&victim&&len(p,victim)<2.5&&!p.wait)return [...heading(p,victim),true];
+  // A robbed bot shakes it off before it swings back, so thefts have a rhythm.
+  if(!bank&&victim&&p.ward<=w.t&&len(p,victim)<2.5&&!p.wait)return [...heading(p,victim),true];
   const target=bank?nearestHome:closestBug(w,p);
   if(!target)return [0,0,false];
   return [...heading(p,target),!p.wait&&len(p,target)>2.8&&rand(a.seed+i*23+p.delivers)>.35]
@@ -143,18 +145,41 @@
  // Boiler Buddies. Everyone controls a separate pressure chamber.
  // Contributions add to a single lift distance per team, normalized by
  // crew size. Resolve both finishes on the same tick before calling it.
- const colors=[0xff78a3,0x7cdfff],tower=k=>k?2.54:-2.54;
+ const colors=[0xff78a3,0x7cdfff],lane=k=>k?.62:-.62;
  const chamber=6,moon=100,crewSize=(w,k)=>max(1,w.b.filter(b=>!b.left&&b.team===k).length);
+ // The two rockets race up a shaft in the middle. Each crew stands beside
+ // it on a scaffold of one to three decks. The number of decks is chosen
+ // for the largest boilers that fit the frame, so a tall phone stacks its
+ // crew and a wide screen lines them up. Both sides share one scale.
+ // `aspect` is width over height of the clear picture. It is presentation
+ // only: the 3D view sets `frame.aspect`, the room always uses the default.
+ const quay=-3.3,shaft=1.2,deck=2.1,frame={aspect:1.4},plans=new Map();
+ function scaffold(w,aspect=frame.aspect){
+  const n=max(1,...[0,1].map(k=>w.sides.filter(side=>side===k).length)),A=Math.round(aspect*20)/20,key=n+'/'+A;
+  if(plans.has(key))return plans.get(key);
+  let best=null;
+  for(let rows=1;rows<=min(3,n);rows++)for(let k=1.8;k>=.7;k-=.05){
+   if(rows*deck*k>6.36)continue;
+   const cols=Math.ceil(n/rows),outer=shaft+cols*1.3*k,unit=min(1/7.25,A/(2*outer+.4)),value=k**.7*unit;
+   if(!best||value>best.value+1e-6)best={value,n,rows,cols,k,ground:quay,shaft,deck,outer,top:quay+rows*deck*k}
+  }
+  plans.set(key,best);return best
+ }
+ // Bays fill from the ground up, nearest the shaft first.
+ function bay(w,i,aspect){
+  const s=scaffold(w,aspect),side=w.sides[i];let n=0;
+  for(let j=0;j<i;j++)if(w.sides[j]===side)n++;
+  return {k:s.k,row:floor(n/s.cols),x:(side?1:-1)*(shaft+(.65+1.3*(n%s.cols))*s.k),y:quay+floor(n/s.cols)*deck*s.k}
+ }
  function startHeat(w,s){
   const a=w.play;
   a.seed=w.seed%7289;
   if(!w.sides)w.sides=w.b.map((p,i)=>i%2);
   a.boilers=[0,1].map(()=>({distance:0,launch:-4,shown:0,bursts:0}));
-  const seats=[0,0];
   w.b.forEach((p,i)=>{
-   const k=w.sides[i],n=seats[k]++,count=w.sides.filter(side=>side===k).length;
+   const k=w.sides[i];
    Object.assign(p,{team:k,started:!!s.people[i].bot,pumps:0,steam:0,shots:0,pumpAt:-2,blastAt:-2,fullAt:-2,lift:0,
-    x:tower(k)+(n-(count-1)*.5)*min(1.38,4.42/count),z:0,dz:1,dx:0})
+    x:bay(w,i,1.4).x,z:0,dz:1,dx:0})
   })
  }
  // Each burner owns its contribution. An out-of-order press can change
@@ -230,131 +255,19 @@
   if(maxed.length===1)return crews[a.boilers.indexOf(maxed[0])]+' · Full blast!';
   return 'First to 100 m wins!'
  }
- // A twilight lily pond, with hammered brass lanterns and paper wings.
- // Only the glow, wings and carrying lights move. Fused bug bodies
- // share one geometry. All of the twinkles use a single instance batch.
- function nightArt(root,A){
-  const {T,group,deck,box,oval,cyl,mesh,mat,batchParts,ring,fuse}=A;
-  deck(root,0x101e49,0x241645,0x1cbeb4);
-  const set=group(root),trim=0xc67638,leaf=0x1c8579,brass=0xffb14b;
-  const litMat=k=>mat(k,-1);
-  const padGeo=new T.CylinderGeometry(.45,.47,.04,16,1,false,.29,5.75);
-  for(let j=0;j<32;j++){
-   const x=4.67*sin(j*PI/16),z=3.58*cos(j*PI/16);
-   const r=.45+.52*rand(j+57);
-   mesh(set,padGeo,j%3?leaf:0x2cae93,x,.045,z,r,1,r).rotation.y=j;
-   if(j%3===0){
-    for(let n=0;n<5;n++){
-     const t=n*PI*.4;
-     oval(set,n%2?0xff89be:0xffc5e9,x+.12*sin(t),.16,z+.12*cos(t),.089,.06,.146).rotation.y=t
-    }
-    oval(set,litMat(gold),x,.22,z,.072,.064,.072)
-   }
-  }
-  for(let j=0;j<52;j++){
-   const x=8.8*rand(j+773)-4.4,z=6.8*rand(j+27)-3.4;
-   box(set,j%3?0x315782:0x438aa7,x,.014,z,.10+.27*rand(j+63),.016,.023)
-  }
-  const posts=homes.map(({x,z})=>{
-   mesh(set,cyl,ink,x,.064,z,.80,.118,.80);
-   mesh(set,cyl,trim,x,.147,z,.65,.10,.65);
-   mesh(set,cyl,0x522342,x,.245,z,.52,.115,.52);
-   for(const s of [-1,1])box(set,brass,x+.392*s,.68,z,.067,.85,.086);
-   mesh(set,cyl,0x462656,x,1.13,z,.49,.126,.49);
-   mesh(set,new T.CylinderGeometry(.19,.60,.28,8),0xe65c43,x,1.29,z);
-   oval(set,brass,x,1.47,z,.138,.103,.138);
-   const lamp=oval(root,litMat(gold),x,.697,z,.427,.46,.427);
-   const halo=ring(root,litMat(gold),x,.143,z,.874,.057);
-   const flare=ring(root,litMat(white),x,.148,z,.92,.073);
-   return {lamp,halo,flare}
-  });
-  batchParts(set);
-  const insects=Array.from({length:16},(_,j)=>{
-   const g=group(root),b=group(g);
-   oval(b,ink,0,.085,.146,.175,.14,.15);
-   for(const d of [-1,1]){
-    oval(b,white,d*.064,.185,.205,.026,.035,.032);
-    oval(b,ink,d*.089,.236,.143,.017,.083,.017).rotation.z=-.6*d;
-    oval(b,white,d*.132,.298,.143,.023)
-   }
-   fuse(b,'pondInsect186');
-   const bulb=oval(g,litMat(mint),0,.03,-.07,.204,.19,.21);
-   const wings=[-1,1].map(d=>oval(g,0xbff3ff,d*.21,.14,-.01,.209,.036,.108));
-   return {g,bulb,wings}
-  });
-  const cues=F.stageCues(root,A,60,190);
-  return (w,t)=>{
-   const a=w.play,now=clock(w),beat=cues.reduced?0:t;
-   cues.begin();
-   posts.forEach(({lamp,halo,flare},j)=>{
-    const p=homes[j],age=now-a.flares[j];
-    lamp.material=litMat(gold);
-    halo.material=litMat(gold);
-    halo.scale.setScalar(1+.05*sin(beat*6));
-    flare.visible=age>=0&&age<.5;
-    if(flare.visible){
-     flare.scale.setScalar(1+age*1.5);
-     for(let n=0;n<10;n++){
-      const f=age*2,h=n*PI/5,r=.53+.64*f;
-      cues.bead(n%2?gold:white,p.x+cos(h)*r,.52+sin(f*PI)*1.19,p.z+sin(h)*r,.076*(1-f*.7))
-     }
-    }
-   });
-   insects.forEach(({g,bulb,wings},j)=>{
-    const b=a.flies[j];
-    g.visible=!!b&&b.up<=now;
-    if(!g.visible)return;
-    const pos=wing(w,b,now),swell=unit((now-b.up)*4);
-    g.scale.setScalar(.58+.42*swell);
-    g.position.set(pos.x,.51+.083*sin(beat*4+j),pos.z);
-    bulb.material=litMat(mint);
-    for(const [k,arm] of wings.entries())arm.rotation.z=(k?1:-1)*(.36+.52*sin(beat*23+j));
-    cues.shadow(pos.x,.08,pos.z,.37,.26);
-    for(let n=1;n<=3;n++){
-     const tail=wing(w,b,now-n*.082);
-     cues.bead(mint,tail.x,.38-.05*n,tail.z,.072-n*.012)
-    }
-   });
-   for(const p of w.b)if(!p.left){
-    for(let j=0;j<p.swarm;j++){
-     const ang=beat*3.5+2*PI*j/p.swarm;
-     const x=p.x+.56*cos(ang),z=p.z+.56*sin(ang);
-     cues.bead(mint,x,.56+.21*sin(ang*2),z,.114);
-     cues.bead(white,x,.62+.21*sin(ang*2),z,.06)
-    }
-    if(p.boost)for(let j=1;j<=4;j++)cues.bead(white,p.x-p.burstX*j*.24,.21,p.z-p.burstZ*j*.24,.086,.036,.076)
-   }
-   for(const h of homes)for(let j=0;j<5;j++)cues.bead(0xffbd5c,h.x+.061*sin(beat*4+j),.084,h.z+(h.z>0?-1:1)*(.64+j*.125),.31-.041*j,.018,.024);
-   cues.finish()
-  }
- }
- function gleam(c,x,y,u,col){
-  const alpha=Number.isFinite(c.globalAlpha)?c.globalAlpha:1;
-  for(const j of [1,.77,.54,.31]){
-   c.globalAlpha=alpha*(.055+(1-j)*.175);dot(c,x,y,u*j,col)
-  }
-  c.globalAlpha=alpha
+ // The 3D view draws every glow itself. Only the size of a catch needs type.
+ function tally(c,project,p,n,mine){
+  const full=n===limit,[x,y,u]=project(p.x,p.z,1.62),h=max(mine?19:15,u*(mine?.36:.29)),w=h*1.5;
+  c.beginPath();c.roundRect?.(x-w/2,y-h/2,w,h,h/2);
+  c.fillStyle=full?hex(gold):'#1d1240e6';c.fill();
+  c.lineWidth=max(1.5,h*.09);c.strokeStyle=full?'#1d1240':'#f2ff7a';c.stroke();
+  c.font='1000 '+h*.78+'px ui-rounded,system-ui';c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle=full?'#1d1240':'#f6ffa8';c.fillText(String(n),x,y+h*.04,w)
  }
  function nightHud(w,i,{ctx:c,project}){
   c.save();
-  const a=w.play,t=clock(w),beat=low()?0:t;
-  for(const [j,p] of homes.entries()){
-   const [x,y,u]=project(p.x,p.z,.68);
-   gleam(c,x,y,u*(1.16+.07*sin(beat*4+j)),gold);
-   if(t-a.flares[j]<.58){
-    const k=unit((t-a.flares[j])/.58);
-    ring2(c,project,p,.94+k*.69,white,(1-k)*.12)
-   }
-  }
-  for(const b of a.flies)if(b.up<=t){
-   const pos=wing(w,b,t),[x,y,u]=project(pos.x,pos.z,.51);
-   gleam(c,x,y,u*(.45+.08*sin(beat*5+b.j)),mint)
-  }
-  w.b.forEach((p,j)=>{
-   if(p.left)return;
-   if(p.ward>t)ring2(c,project,p,.53,mint,.06);
-   if(p.swarm>0)badge(c,project,{x:p.x+(p.x>3.95?-.48:.48),z:p.z+.08},1.13,String(p.swarm),p.swarm===limit?gold:mint,j===i?.267:.212)
-  });
+  w.b.forEach((p,j)=>{if(!p.left&&p.swarm>0&&j!==i)tally(c,project,p,p.swarm,false)});
+  const me=w.b[i];if(me&&!me.left&&me.swarm>0)tally(c,project,me,me.swarm,true);
   c.restore()
  }
  function nightFlat(c,w,project){
@@ -391,166 +304,61 @@
    dot(c,x,y,.1*u,mint);dot(c,x,y,.051*u,white)
   }
  }
- // An open, side-on launchpad. The saved seat positions are never
- // affected by leg springs, flame motion or the scrolling stars.
- function station(w,p){
-  const t=clock(w),lift=sin(PI*unit((t-p.blastAt)/.48));
-  const scale=min(.42,1.87/max(1,w.b.filter(b=>b.team===p.team).length));
-  return {x:p.x,y:-2.86+(low()?0:lift*.19),z:.25,yaw:0,scale,grouped:true}
+ // Everyone rides the plunger of their own boiler. The 3D view adds the
+ // stroke and the recoil; this is only where each pair of feet belongs.
+ const plate=1.08;
+ function station(w,p,i=w.b.indexOf(p)){
+  const b=bay(w,i);
+  return {x:b.x,y:b.y+plate*b.k,z:.08,yaw:b.x<0?.22:-.22,scale:.385*b.k,grouped:true}
  }
- function pumpPose(w,p,i,avatar,m,still){
-  if(still)return;
-  const t=clock(w),s=sin(PI*unit((t-p.pumpAt)/.185)),f=sin(PI*unit((t-p.blastAt)/.55));
-  avatar.scale.y*=1-.19*s+.15*f;
-  avatar.rotation.x+=.31*s-.19*f;
-  m.arms.forEach((arm,j)=>arm.rotation.z=(j?1:-1)*(.43+1.56*f+.62*s))
- }
- function rocketY(q){return -1.23+3.42*unit(q.shown/moon)}
- const pulse=(q,t)=>unit(1-(t-q.launch)/.55);
- function heatArt(root,A){
-  const {T,mesh,group,box,oval,mat,cyl,ring,batchParts,fuse}=A;
-  const set=group(root),copper=0xde804c,steel=0x65749c,brass=0xffae57;
-  const hot=k=>mat(k,-1);
-  // Stars, moon, and launchpads float on the full-bleed sky.
-  for(let j=0;j<14;j++){
-   const size=.26+.28*rand(j+29),x=j*.8-5;
-   box(set,hot(j%2?0x262860:0x1e204e),x,-1.8,-1.88,.79,1.3+size,.08)
-  }
-  for(let j=0;j<79;j++){
-   const x=rand(j*3+1)*10.34-5.17,y=rand(j+3)*5.65-2.65,r=.012+.027*rand(j);
-   oval(set,hot(j%5?0x9accff:gold),x,y,-1.67,r,r,.009);
-   if(j%5===0){
-    box(set,hot(white),x,y,-1.62,.137,.015,.02);
-    box(set,hot(white),x,y,-1.62,.015,.137,.02)
-   }
-  }
-  oval(set,hot(0x535795),.17,1.86,-1.57,1.03,1.03,.09);
-  oval(set,hot(0xffefb2),0,1.99,-1.39,.94,.94,.12);
-  for(const [x,y,r] of [[-.47,2.1,.24],[.22,2.56,.13],[.48,1.86,.14],[-.12,1.35,.16],[-.62,1.72,.10]]){
-   oval(set,hot(0xeac990),x,y,-1.24,r,r*.9,.07);
-   oval(set,hot(0xf8dda0),x-.036,y-.048,-1.16,r*.94,r*.67,.031)
-  }
-  for(const k of [0,1]){
-   const x=tower(k),dir=k?1:-1;
-   for(let j=0;j<13;j++){
-    const edge=x+dir*1.97;
-    box(set,hot(j%3===0?colors[k]:steel),edge,-1.38+j*.3,-.73,j%3===0?.42:.18,.049,.035)
-   }
-   box(set,0x313162,x,-2.73,0,4.98,1.04,.35);
-   box(set,paint[k],x,-2.99,.30,4.91,.36,.51);
-   box(set,hot(colors[k]),x,-2.815,.37,4.9,.068,.68);
-   box(set,0x28284e,x,-2.1,-.36,4.92,.15,.23);
-   for(const side of [-1,1]){
-    const u=x+side*1.89;
-    mesh(set,cyl,copper,u,-2.03,-.41,.122,.92,.122);
-    for(let j=0;j<3;j++)mesh(set,cyl,brass,u,-2.13+j*.20,-.41,.147,.06,.147);
-    oval(set,hot(colors[k]),u,-1.55,-.41,.155)
-   }
-   for(let j=-9;j<=9;j++){
-    box(set,hot(j%2?white:paint[k]),x+j*.236,2.17,-.58,.228,.112,.025);
-    box(set,hot(j%2?paint[k]:white),x+j*.236,2.28,-.58,.228,.112,.025)
-   }
-  }
-  batchParts(set);
-  const rockets=paint.map((color,k)=>{
-   const body=group(root,tower(k),0,.24),ship=group(body);
-   oval(ship,white,0,.013,0,.438,.664,.408);
-   mesh(ship,new T.ConeGeometry(.37,.515,24),color,0,.57,0);
-   oval(ship,hot(gold),0,.823,0,.082);
-   mesh(ship,cyl,steel,0,-.526,0,.311,.21,.311);
-   mesh(ship,cyl,brass,0,-.597,0,.345,.096,.345);
-   for(const d of [-1,1]){
-    oval(ship,color,.421*d,-.31,0,.173,.347,.13).rotation.z=.51*d;
-    oval(ship,hot(colors[k]),.47*d,-.29,.11,.051,.16,.035).rotation.z=.51*d
-   }
-   oval(ship,ink,0,.083,.412,.27,.27,.06);
-   ring(ship,brass,0,.083,.46,.238,.052,false);
-   oval(ship,hot(0x39beff),0,.08,.46,.193,.193,.041);
-   oval(ship,hot(white),-.066,.152,.509,.08,.046,.021);
-   fuse(ship,'boilerMoon188_'+k);
-   const exhaust=[0xff6923,gold,white].map((color,j)=>mesh(body,new T.ConeGeometry(.3-.07*j,1,16),hot(color),0,-.88,.022+j*.09));
-   return {body,exhaust}
-  });
-  const cues=F.stageCues(root,A,61,135);
-  return (w,t)=>{
-   const a=w.play,now=clock(w),beat=cues.reduced?0:t;
-   cues.begin();
-   rockets.forEach(({body,exhaust},k)=>{
-    const q=a.boilers[k],x=tower(k),power=pulse(q,now),y=rocketY(q);
-    body.position.y=y+.022*sin(beat*4+k);
-    body.rotation.z=.047*power*sin(beat*29);
-    for(const [j,fire] of exhaust.entries()){
-     const h=(.15+power*(q.maxAt===q.launch?1.09:.76))*(1-.22*j)*(.927+.12*sin(beat*34));
-     fire.rotation.z=PI;fire.position.y=-.614-h*.5;fire.scale.y=h
-    }
-    if(power)for(let n=0;n<16;n++){
-     const v=(now-q.launch)*1.5+n/16;
-     const u=v%1;
-     cues.bead(n%2?white:colors[k],x+.37*cos(n*4)*u,y-.71-u*2,-.45,.023+.126*u*power,.036+.052*u,.051)
-    }
-    for(let j=0;j<13;j++){
-     const u=(j/13+q.shown/28)%1;
-     cues.bead(colors[k],x+(j%2?1:-1)*(1.01+.49*rand(81+j)),2.91-u*4.73,-.63,.013,.052+.102*power,.015)
-    }
-    if(a.arrive!=null&&a.scores[k]===moon){
-     for(let j=0;j<25;j++){
-      const v=unit((now-a.arrive)/1.2),ang=j*2*PI/25;
-      cues.bead(j%3?gold:colors[k],x+sin(ang)*v*2,y+cos(ang)*v*2-v,.41,.077,.077,.07)
-     }
-    }
-   });
-   cues.finish()
-  }
- }
+ const climb=m=>-2.3+3.7*unit(m/moon);
+ const type=(c,text,x,y,size,fill,wide)=>{
+  c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+  c.font='1000 '+size+'px ui-rounded,system-ui';c.strokeStyle='#1d1240';c.lineWidth=max(2.5,size*.24);
+  c.strokeText(text,x,y,wide);c.fillStyle=fill;c.fillText(text,x,y,wide)
+ };
+ // Boilers, gauges and metres are part of the scene. Type only names seats.
  function heatHud(w,i,{ctx:c,project}){
-  c.save();c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
-  const a=w.play,t=clock(w);
-  for(const k of [0,1]){
-   const q=a.boilers[k],dir=k?1:-1;
-   const [x,y,u]=project(tower(k)-dir*1.12,.11,rocketY(q));
-   c.font='1000 '+max(11,u*.325)+'px system-ui';
-   c.strokeStyle=hex(ink);c.lineWidth=max(3,u*.10);
-   c.fillStyle=hex(t-q.maxAt<.49?gold:white);
-   const text=a.scores[k]+'m';
-   c.strokeText(text,x,y,1.28*u);c.fillText(text,x,y,1.28*u)
-  }
+  c.save();
   w.b.forEach((p,j)=>{
    if(p.left)return;
-   const [x,y,u]=project(p.x,.36,-3.01);
-   const mine=i===j;
-   c.font='900 '+max(9,u*.225)+'px system-ui';c.strokeStyle=hex(ink);c.lineWidth=max(2,u*.065);
-   c.fillStyle=hex(mine?gold:white);
-   const tag=mine?'YOU':'P'+(j+1);
-   c.strokeText(tag,x,y,.68*u);c.fillText(tag,x,y,.68*u);
-   const px=project(p.x,.32,-1.864)[1],r=max(1.6,u*.044);
-   c.fillStyle=hex(ink);c.fillRect(x-6.42*r,px-r*1.64,12.84*r,r*3.28);
-   for(let m=0;m<6;m++)dot(c,x+(m-2.5)*r*2,px,r*.78,p.steam>m?p.steam===chamber?gold:colors[p.team]:0x767998)
+   const b=bay(w,j),mine=i===j,[x,y,u]=project(b.x,.62*b.k,b.y-.07*b.k);
+   const go=mine&&p.steam===chamber&&w.play.arrive==null;
+   type(c,go?'BLAST!':mine?'YOU':'P'+(j+1),x,y,max(mine?11:9,u*b.k*(go?.25:mine?.2:.17)),go?hex(gold):mine?'#5bffe4':hex(white),u*b.k)
   });
   c.restore()
  }
  function heatFlat(c,w,project){
-  const a=w.play,now=clock(w);
-  const u=project(0,0)[2];
+  const a=w.play,s=scaffold(w),u=project(0,0)[2];
+  const box=(x0,y0,x1,y1,col)=>{const [l,t]=project(x0,0,y1),[r,b]=project(x1,0,y0);c.fillStyle=hex(col);c.fillRect(l,t,r-l,b-t)};
   for(let j=0;j<59;j++){
    const [x,y]=project(rand(j+2)*10-5,0,rand(j*11)*5-2);
    dot(c,x,y,.024*u,j%3?0xaeceff:gold)
   }
-  const [mx,my]=project(0,0,1.98);
-  dot(c,mx+.1*u,my+.1*u,.97*u,0x666697);dot(c,mx,my,.93*u,0xffefb2);
-  for(let n=0;n<6;n++)dot(c,mx+.54*u*cos(5*n),my+.524*u*sin(5*n),u*(.07+.13*rand(n+4)),0xeecf97);
+  const [mx,my]=project(0,0,2.8);
+  dot(c,mx,my,.98*u,0xffefb2);
+  for(let n=0;n<6;n++)dot(c,mx+.6*u*cos(5*n),my+.56*u*sin(5*n),u*(.07+.13*rand(n+4)),0xeecf97);
+  box(-.05,quay,.05,1.9,0xffae57);
+  for(const k of [0,1])for(let r=0;r<s.rows;r++){
+   const y=quay+r*deck*s.k,x0=k?shaft:-s.outer,x1=k?s.outer:-shaft;
+   box(x0,y,x1,y+deck*s.k-.1,k?0x21355f:0x55233f);box(x0,y-.14*s.k,x1,y,paint[k])
+  }
+  for(const [i,p] of w.b.entries()){
+   if(p.left)continue;
+   const b=bay(w,i),[x,y,v]=project(b.x,0,b.y+.48*b.k),r=.4*b.k*v,full=p.steam===chamber;
+   box(b.x-.32*b.k,b.y+1*b.k,b.x+.32*b.k,b.y+1.08*b.k,0xffd27a);
+   dot(c,x,y,r*(1+.02*p.steam),full?0xff6a2a:0xc8733c);dot(c,x,y,r*.84,ink);
+   for(let m=0;m<chamber;m++){const q=PI*(.75+.3*m);dot(c,x+cos(q)*r*.6,y+sin(q)*r*.6,r*.19,p.steam>m?full?gold:colors[p.team]:0x4a4568)}
+  }
   for(const k of [0,1]){
-   const q=a.boilers[k],x=tower(k),power=pulse(q,now);
-   const [bx,by]=project(x,0,-2.82),[cx,cy]=project(x,0,2.16);
-   c.fillStyle=hex(paint[k]);c.fillRect(bx-2.45*u,by,4.90*u,.36*u);
-   for(let j=-9;j<=9;j++){
-    c.fillStyle=hex(j%2?white:paint[k]);c.fillRect(cx+(j-.5)*.235*u,cy-.106*u,.238*u,.12*u)
-   }
-   const [rx,ry]=project(x,0,rocketY(q));
-   for(const d of [-1,1])dot(c,rx+d*u*.37,ry+.4*u,.226*u,paint[k]);
-   for(let n=0;n<7;n++)dot(c,rx,ry+(.60+n*(.063+.095*power))*u,.268*u*(1-n*.12),n%2?gold:0xff6923);
-   c.fillStyle=hex(white);c.beginPath();c.ellipse(rx,ry,.414*u,.65*u,0,0,2*PI);c.fill();
-   c.fillStyle=hex(paint[k]);c.beginPath();c.moveTo(rx-.36*u,ry-.337*u);c.lineTo(rx,ry-.9*u);c.lineTo(rx+.36*u,ry-.337*u);c.fill();
-   dot(c,rx,ry,.26*u,ink);dot(c,rx,ry,.215*u,0x39beff);dot(c,rx-.06*u,ry-.07*u,.059*u,white);
+   const q=a.boilers[k],x=lane(k),power=unit(1-(clock(w)-q.launch)/.55);
+   const [rx,ry]=project(x,0,climb(q.shown));
+   for(const d of [-1,1])dot(c,rx+d*u*.34,ry+.44*u,.2*u,paint[k]);
+   for(let n=0;n<7;n++)dot(c,rx,ry+(.62+n*(.063+.095*power))*u,.25*u*(1-n*.12),n%2?gold:0xff6923);
+   c.fillStyle=hex(white);c.beginPath();c.ellipse(rx,ry,.4*u,.66*u,0,0,2*PI);c.fill();
+   c.fillStyle=hex(paint[k]);c.beginPath();c.moveTo(rx-.34*u,ry-.337*u);c.lineTo(rx,ry-.9*u);c.lineTo(rx+.34*u,ry-.337*u);c.fill();
+   dot(c,rx,ry-.12*u,.2*u,ink);dot(c,rx,ry-.12*u,.16*u,0x39beff);
+   type(c,a.scores[k]+'m',rx,ry+.34*u,max(13,u*.31),hex(white),u*.95)
   }
  }
  F.add(60,{
@@ -560,7 +368,9 @@
    how:'Run through the swarm. Dash into a rival to steal up to two. Reach any lantern to save your catch.',
    points:'One point per firefly saved. Carry up to five. Only unbanked bugs can be stolen!'}),
   init:initNight,speed:(w,p)=>p.boost?0:4.72,skill:dash,step:nightStep,bot:nightBot,
-  hint:nightHint,banner:nightBanner,art:nightArt,hud:nightHud,fallback:nightFlat
+  hint:nightHint,banner:nightBanner,hud:nightHud,fallback:nightFlat,ready:nightReady,
+  // Shared with the 3D view, so what is drawn is exactly what is caught.
+  wing,homes,shelter,limit
  });
  F.add(61,{
   title:'Boiler Buddies',kind:'team',sides:crews,seconds:30,action:'Pump',controls:['Pump','Blast'],
@@ -569,7 +379,9 @@
   lesson:()=>({goal:'Race your rocket to the moon!',
    how:'Tap or hold Pump to fill your six bars, then hit Blast! Fast taps fill them quicker.',
    points:'First team to 100 m wins. Full power goes furthest. If time runs out, the higher rocket wins.'}),
-  init:startHeat,ready:()=>true,tapReplay:heatReplay,skill:pump,step:heatStep,bot:heatBot,speed:()=>0,scenePose:station,pose:pumpPose,
-  banner:heatBanner,hint:heatHint,art:heatArt,hud:heatHud,fallback:heatFlat
+  init:startHeat,ready:()=>true,tapReplay:heatReplay,skill:pump,step:heatStep,bot:heatBot,speed:()=>0,scenePose:station,
+  banner:heatBanner,hint:heatHint,hud:heatHud,fallback:heatFlat,
+  // Shared with the 3D view: one set of bays, lanes and heights.
+  scaffold,bay,lane,climb,plate,chamber,frame
  });
 })();

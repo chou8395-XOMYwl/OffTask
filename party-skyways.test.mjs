@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
 import {partyApi} from './worker/party-api.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import './public/party-motion.js';
 import './public/party-director.js';
+import {check,rig} from './scripts/spot-check.mjs';
 
 const C=globalThis.PartyCore,F=C.festival,cloud=F.games[52],fruit=F.games[53];
 let seed=3719;
@@ -138,6 +137,40 @@ for(const n of [1,4,12]){
  assert.equal(pending.b[i].score,5);
  assert(Number.isFinite(height(pending,commit+220)))
 }
+// Keep the seat badges clear of the TV toolbar and phone timing prompt.
+for(const [W,H,me,n] of [[1280,720,-1,2],[1280,720,-1,4],[1280,720,-1,12],[390,844,0,2],[320,568,0,4]]){
+ const {spot,env}=rig(53,{W,H}),s=room(53,n),w=s.world,labels=[];
+ for(let t=0;t<=24;t++)spot.frame(5+t*.045,{people:s.people,world:{...w,visualT:.5},me,now:w.born+500,phase:'action'});
+ const paint=new Proxy({measureText:()=>({width:24}),fillText(label,x,y){if(me<0?/^P[0-9]+$/.test(label):label==="YOU")labels.push(y)}},{get:(o,k)=>o[k]??(()=>{})});
+ env.Spot.overlay[53](w,me,{ctx:paint,project:(...args)=>spot.project(...args)});
+ assert.equal(labels.length,me<0?n:1);
+ assert(labels.every(y=>y+8<H*(1-spot.cam.safe.bottom)),'Overlay covers a rocket seat');
+}
+// The Spotlight view draws its own taller world. Verify the rendered
+// outer seats too, including the unsettled tap and the room's echo.
+for(const [W,H,me,still] of [[320,568,0,false],[844,390,11,false],[1280,720,-1,false],[390,844,11,true]]){
+ const {spot}=rig(53,{W,H,still}),s=room(53,12),w=s.world,a=w.play,i=me<0?11:me;
+ const frame=ms=>{
+  spot.frame(5+ms/1000,{people:s.people,world:{...w,visualT:ms/1000},me,now:w.born+ms,phase:'action'});
+  const seat=spot.cast.seats[i],[x,y]=spot.project(seat.x,seat.z,seat.y+.35);
+  assert(x>12&&x<W-12&&y>0&&y<H,'outer rider must stay in frame');
+  return seat.y
+ };
+ const grounded=frame(0),launch=a.beat+120,commit=a.settle;
+ step(s,.6);C.drive(w,i,[1,0],'skill',600,0);
+ for(const t of [600,a.open-20,a.open,a.beat,launch])assert.equal(frame(t),grounded);
+ step(s,launch/1000);C.drive(w,i,[1,0],'skill',launch,0);
+ assert(frame(launch+16)>grounded+.08,'3D rider must respond on the first frame');
+ assert.equal(spot.cast.seats[(i+1)%12].y,grounded,'idle rivals stay grounded');
+ const springs=spot.ctx.memo('springs')[i];
+ assert.equal(springs.streak,1,'the last perfect millisecond counts');
+ const before=frame(commit+50);
+ step(s,(commit+50)/1000);
+ assert.equal(frame(commit+50),before,'settling a jump must not move it');
+ assert.equal(springs.streak,1,'only one launch per press');
+ assert.equal(w.b[i].height,5);
+ assert.equal(spot.cast.seats[(i+1)%12].y,grounded)
+}
 // Normal gold taps must suffice for 60 m even if nobody is perfect.
 for(let seed=1;seed<=12;seed++){
  const s=room(53,2),w=s.world,a=w.play;
@@ -230,16 +263,15 @@ for(const g of [52,53])for(let n=1;n<=12;n++){
  assert.deepEqual(tv.world.play,phone.world.play);
  C.update(active,active.until);assert.equal(active.phase,'done')
 }
-// Real Three geometry and the fallback each receive identical time,
-// projection and seat state. Never mutate the room during a draw.
-const THREE=createRequire(import.meta.url)('./public/party-three.js'),noop=()=>{};
+// The Spotlight view of each game: framing, purity, finite numbers, budget.
+check(52);check(53);
+// The guide and the canvas fallback receive identical time, projection and
+// seat state. Never mutate the room during a draw.
+const noop=()=>{};
 const ctx=new Proxy({createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
-const env={THREE,PartyCore:C,document:{createElement:()=>({getContext:()=>ctx})}};
-env.window=env;
-runInNewContext(readFileSync('public/party-art.js','utf8').replace('window.PartyArt={','window.PartyArt={arenaTools,'),env);
 for(const g of [52,53])for(const reduce of [false,true]){
  globalThis.matchMedia=()=>({matches:reduce});
- const game=F.games[g],root=new THREE.Group(),render=game.art(root,env.PartyArt.arenaTools);
+ const game=F.games[g];
  for(const n of [1,4,12]){
   const s=room(g,n,true),w=s.world;
   for(const t of [0,.4,1.3,2.9,3.6,3.95,4.35,8.05,14.55,22.85,28.9,game.seconds]){
@@ -249,20 +281,15 @@ for(const g of [52,53])for(const reduce of [false,true]){
     const shot=PartyDirector.frame(g,W,H,i>=0,false,n>7,false,n);
     const u=H/shot.height;
     const project=(x,z,y=.14)=>[W/2+x*u,H*shot.center+u*(z*Math.sin(shot.pitch)+(shot.lift-y)*Math.cos(shot.pitch)),u];
-    render(w,t,i);game.hud(w,i,{ctx,project});game.fallback(ctx,w,project,i);
+    game.hud(w,i,{ctx,project});game.fallback(ctx,w,project,i);
     assert(game.banner(w)&&game.hint(w,i));
     for(const p of w.b){
      const v=game.scenePose?.(w,p,w.b.indexOf(p));const h=v?.y??game.height(w,p),[x,y]=project(v?.x??p.x,v?.z??p.z,h);
      assert(Number.isFinite(h+x+y));assert(x>0&&x<W&&y>0&&y<H)
     }
-    root.updateMatrixWorld(true);
-    root.traverseVisible(o=>{
-     assert(o.matrixWorld.elements.every(Number.isFinite));
-     if(o.isInstancedMesh)assert(o.count<=o.instanceMatrix.count&&o.instanceMatrix.array.every(Number.isFinite))
-    })
    }
    assert.deepEqual(copy,w)
   }
  }
 }
-console.log('Cloudburst and Rocket Orchard passed 1–12 seats, accuracy tiebreaks, safe edges, shoves, timed landings, shared finishes, idle inputs, replays, TV, Remote, 3D and canvas.');
+console.log('Cloudburst and Rocket Orchard passed 1–12 seats, accuracy tiebreaks, safe edges, shoves, timed landings, shared finishes, idle inputs, replays, TV, Remote, Spotlight views and canvas.');
