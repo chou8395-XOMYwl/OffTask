@@ -53,6 +53,9 @@
    const packet={skill:'skill',vector,pressedAt:Math.round(clock()),button:k};
    if(w.g===49){packet.stage=w.play.round;packet.mode=w.play.mode}
    send(packet);
+   if(globalThis.Spot?.handles(game.id)){
+    Spot.press({game:game.id,axis:vector,button:k,ready:game.def.ready?.(w,w.b[s.me],s.me)??true});return
+   }
    if(game.id===51&&k>=2)return;
    if(vector[0]||vector[1]||game.def.stick){
     const tone=game.id===53?[303,546,808]:

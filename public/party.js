@@ -1257,6 +1257,7 @@ const five=globalThis.PartyFive?.create({skills,chime,roomNow:now,state:()=>stat
   if(start)pending.push('skill');
   if(axis[1]===value)queueDrive();else setAxis(0,value)
  }});
+globalThis.Spot?.audio.bind({audio:()=>audio,muted:()=>muted});
 const reduceMotion=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 let rehearsal;
 const handset=globalThis.PartyHandset?.create({$,esc,face,sheet:()=>{
@@ -2048,6 +2049,7 @@ function effect(a){
    if(bumperWait(w,self,start)>0)return;
    localMoves.special={start,previous:self.stamp}
   }
+  if(globalThis.Spot?.handles(w.g))Spot.press({game:w.g,axis:axis.slice(),button:0,ready:C.festival.games[w.g].ready?.(w,self,state.me)??!self.wait});
   if(analogSpotlight(w.g)){
    // A second thumb can trigger a dash just as the first lets go. Use
    // the direction at contact even if the room is still processing a move.

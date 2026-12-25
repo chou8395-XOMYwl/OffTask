@@ -1,0 +1,3 @@
+/* The Spotlight engine paints its own sky and frames its own safe area. */
+body.arena[data-spotlight]:not([data-spotlight=""]) main #world:not(:has(#fallback)) #stage{mask-image:none;-webkit-mask-image:none}
+body[data-spotlight]:not([data-spotlight=""]) #skills button:active{transform:scale(.93)}

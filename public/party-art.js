@@ -3914,8 +3914,14 @@ function create(canvas){
   cam.position.set(pan.x,pan.y+distance*sin(pitch),pan.z+distance*cos(pitch));
   cam.lookAt(pan.x,pan.y,pan.z);cam.updateProjectionMatrix();cam.updateMatrixWorld()
  }
- let effects,cheerSquad;
+ let effects,cheerSquad,spot,spotting=false;
  function frame(t,opts){
+  // The Spotlight Ten have their own engine, sharing this WebGL context.
+  if(globalThis.Spot?.handles(opts.world?.g)){
+   spot??=Spot.create(renderer,canvas,{T,puppet,inks,tokens});
+   spotting=true;zz.hidden=true;placed.length=0;spot.frame(t,opts);return
+  }
+  if(spotting){spotting=false;spot.leave();resize()}
   for(const car of karts)if(car)car.visible=false;
   const {people,arenaState:data,me,focus,phase}=opts;
   // Lower the 3D pixel cost only after sustained missed frames. Controls
@@ -4480,7 +4486,7 @@ function create(canvas){
   duel??=PartyDuels.create(renderer,canvas,{...arenaTools,puppet,inks,toyModel});
   duel.visible=true;duel.frame(s,root,ms)
  }
- return {match,race,labels:placed,cones:globalThis.PartyConeArt&&cones,headshots,frame,inks,get tilt(){return sin(pitch)},project(x,z,y=.14){xyz.set(x,y,z).project(cam);return [(xyz.x+1)*w/2,(1-xyz.y)*h/2,cam===lens?unit*cam.zoom*distance/(distance-z*cos(pitch)-(y-cam.position.y+distance*sin(pitch))*sin(pitch)):unit]}}
+ return {match,race,labels:placed,cones:globalThis.PartyConeArt&&cones,headshots,frame,inks,get spot(){return spot},info:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}),get tilt(){return spotting?spot.tilt:sin(pitch)},project(x,z,y=.14){if(spotting)return spot.project(x,z,y);xyz.set(x,y,z).project(cam);return [(xyz.x+1)*w/2,(1-xyz.y)*h/2,cam===lens?unit*cam.zoom*distance/(distance-z*cos(pitch)-(y-cam.position.y+distance*sin(pitch))*sin(pitch)):unit]}}
 }
 window.PartyArt={create,inks,colors:coats,heading,actorVisible}
 })();
