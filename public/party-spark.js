@@ -147,7 +147,7 @@
  function dive(w,p){
   // The first 100 ms after a cooldown accepts an early tap, so the timer
   // carries that grace and the fastest rhythm stays the same.
-  p.wait=1.2;p.diveUntil=w.t+.48;p.boost=.33;
+  p.wait=1.23;p.diveUntil=w.t+.48;p.boost=.33;
   const m=hypot(p.mx,p.mz);
   if(m>=.12){
    p.glideX=p.mx/m;p.glideZ=p.mz/m;p.glideUntil=w.t+.16
@@ -229,7 +229,7 @@
   return targets(w).filter(q=>p!==q&&targetable(w,q)&&len(p,q)<=reach(w.play))
  }
  function pulse(w,p){
-  p.pulseAt=w.t;p.burstAt=w.t+.10;p.wait=1.15;
+  p.pulseAt=w.t;p.burstAt=w.t+.10;p.wait=1.19;
   F.fx(w,p,'punch')
  }
  function magneticStep(w){
@@ -243,7 +243,7 @@
    if(!active(p)||p.rescue||p.burstAt==null||p.burstAt>w.t+.001)continue;
    p.burstAt=null;
    const list=nearby(w,p);
-   if(!list.length){F.say(w,p,'Closer!',.3);p.wait=.57}
+   if(!list.length){F.say(w,p,'Closer!',.3);p.wait=.67}
    for(const q of list){
     const dist=len(p,q)-.00001*rnd(a,3000+i+13*Math.round(w.t*20));
     if(impacts.has(q)&&impacts.get(q).dist<dist)continue;

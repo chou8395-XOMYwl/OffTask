@@ -11,12 +11,15 @@
   const still=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   juice.still=still;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
-  let W=0,H=0,sized='',active=null,view=null,room=null,born=null,game=-1,last=0,tier=0,slow=0,count=0;
-  const seen=new Map(),memory=new Map();
+  let W=0,H=0,sized='',active=null,view=null,room=null,born=null,game=-1,last=0,tier=0,slow=0,crawl=0,count=0;
+  const seen=new Map(),fired=new Map(),memory=new Map();
   const ctx={T,kit,fx:juice,cam,cast,still,scene,dust:0xffffff,
    // edge('key',value): true once each time the value changes. The first
    // sight of a key is silent, so joining late never replays old events.
    edge(key,value){const had=seen.has(key),old=seen.get(key);seen.set(key,value);ctx.before=old;return had&&old!==value},
+   // Survives a value that flickers on a slow link: once per key, or once
+   // per `every` seconds when given.
+   once(key,every=Infinity){const at=fired.get(key);if(at!==undefined&&ctx.time-at<every)return false;fired.set(key,ctx.time);return true},
    // Did this happen just now, in room seconds? Guards against long polls.
    fresh:(at,within=.7)=>at!=null&&ctx.t-at>=-.12&&ctx.t-at<within,
    // Per-view scratch space, emptied whenever a new round begins.
@@ -51,8 +54,9 @@
   function pace(gap,busy){
    // Lower the resolution only after sustained slow frames. Text stays sharp.
    if(!busy||gap<=0||gap>.3)return;
-   count++;if(gap>.026)slow++;
-   if(count>=75){if(slow>=26&&tier<3)tier++;count=slow=0}
+   // A steady 30 Hz display is fine. Only a struggling one gives up shadows.
+   count++;if(gap>.026)slow++;if(gap>.045)crawl++;
+   if(count>=75){if(slow>=26&&tier<2||crawl>=26&&tier<3)tier++;count=slow=crawl=0}
   }
   function enter(g,w){
    if(g!==game){
@@ -66,7 +70,7 @@
     kit.dress(view.look);juice.vignette(view.vignette??.2)
    }
    if(born!==w.born){
-    born=w.born;seen.clear();memory.clear();presses.length=0;
+    born=w.born;seen.clear();fired.clear();memory.clear();presses.length=0;
     juice.reset();cast.reset();cam.reset();active=null;view.enter?.(w,ctx)
    }
   }
@@ -88,7 +92,7 @@
     s.points=[{x:l,z:n},{x:r,z:n},{x:l,z:f},{x:r,z:f},{x:(l+r)/2,z:n,y:b.top??1.5}];
     if(s.x===undefined)s.x=(l+r)/2
    }
-   if(follow&&me){const m=max(0,b.x+.5-span/2);s.x=clamp(me.x,-m,m)}
+   if(follow&&me){const m=max(0,b.x+.8-span/2);s.x=clamp(me.x,-m,m)}
    s.span=span;s.tilt??=typeof view.tilt==='function'?view.tilt(W/H,phone):(view.tilt??50)+(tall?12:0);
    return s
   }
@@ -159,7 +163,7 @@
    }
   }
   const api={frame,project:cam.project,cam,ctx,kit,cast,fx:juice,scene,skip:false,
-   get tilt(){return Math.sin(cam.state.pitch)},leave(){sized='';for(const el of tools.tokens||[])el.hidden=true},
+   get tilt(){return Math.sin(cam.state.pitch)},leave(){sized='';tier=count=slow=crawl=0;for(const el of tools.tokens||[])el.hidden=true},
    get tier(){return tier},set tier(v){tier=v;sized=''}};
   return api
  }
@@ -174,5 +178,7 @@
   }
   if(presses.length<6)presses.push(e)
  };
+ // Is the 3D engine really on screen? False for the 2D fallback and paired pads.
+ S.live=()=>(globalThis.performance?.now()??0)-painted<500;
  S.handles=g=>g>=52&&g<=61&&!!views[g]
 })();

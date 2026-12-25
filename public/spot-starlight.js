@@ -477,7 +477,7 @@
    const k=e.button===1||e.button===2?e.button:e.axis?.[1]<-.5?1:e.axis?.[0]>.5?2:0,again=p.signal===k,car=set.cars[k];
    car.y.kick(-2.6);ctx.cast.hop(ctx.me,.2);ctx.fx.ring({x:G().yard.track[k],z:2,y:.2,r:1.7,from:1.1,color:again&&!p.express?ink.gold:0xffffff,life:.3,width:.2});
    ctx.fx.burst({x:G().yard.track[k],z:1.5,y:.4,n:7,color:[LANE[k],0xffffff],speed:2.4,up:3.2,size:.09,life:.4,shape:'strip'});
-   ctx.cam.kick((k-1)*.5,1,.05);ctx.sound('59punch',{i:ctx.me,pitch:[1,1.19,1.41][k]});return false
+   ctx.cam.kick((k-1)*.5,1,.05);ctx.sound('59punch',{i:ctx.me,pitch:1.15});return false
   },
   watch(w,ctx){
    const q=this.state(w,ctx),{a,m,t,u,hidden,r,L,win}=q,{fx,cam,cast,set}=ctx,X=G().yard.track,me=ctx.me;
@@ -510,7 +510,7 @@
    for(const [i,p] of w.b.entries()){
     if(p.left)continue;
     if(ctx.edge('check'+i,p.checkIn)&&p.checkIn&&i!==me&&!a.result)ctx.sound('59punch',{i,vol:.35,pitch:1.1});
-    if(ctx.edge('express'+i,p.express)&&p.express===a.round){const s=cast.seats[i];if(s){fx.burst({x:s.x,z:s.z,y:1.2,n:9,color:[ink.gold,0xffffff],speed:2.4,up:3.6,life:.6,size:.1,shape:'strip'});if(i===me)fx.pop({x:clamp(s.x,-3.4,3.4),z:s.z,y:1.7,text:'EXPRESS!',color:ink.gold,size:.5,life:.8})}ctx.sound('59star',{i,vol:.8});ctx.buzz('hit',i)}
+    if(ctx.edge('express'+i,p.express)&&p.express===a.round&&ctx.once('express'+i+'/'+a.round)){const s=cast.seats[i];if(s){fx.burst({x:s.x,z:s.z,y:1.2,n:9,color:[ink.gold,0xffffff],speed:2.4,up:3.6,life:.6,size:.1,shape:'strip'});if(i===me)fx.pop({x:clamp(s.x,-3.4,3.4),z:s.z,y:1.7,text:'EXPRESS!',color:ink.gold,size:.5,life:.8})}ctx.sound('59star',{i,vol:.8});ctx.buzz('hit',i)}
    }
    if(ctx.edge('leap',a.result&&a.round)&&a.result){ctx.sound('59whistle',{x:X[win],pitch:1.12});ctx.sound('whoosh',{x:X[win],pitch:.7})}
    if(a.result&&!m.landed&&r>=IMPACT){

@@ -488,7 +488,7 @@
     }
     r.lift=p.lift;
     if(ctx.edge('pumps'+i,p.pumps)&&p.pumps>ctx.before){r.pend.splice(0,p.pumps-ctx.before);if(!(i===ctx.me&&ctx.time-r.local<.5))stroke(ctx,r,i,p.steam)}
-    if(ctx.edge('full'+i,p.steam===6)&&p.steam===6){
+    if(ctx.edge('full'+i,p.steam===6)&&p.steam===6&&ctx.once('full'+i,.6)){
      const b=g.bay(w,i);r.jolt.kick(6);
      fx.glow({x:b.x,y:b.y+.5*b.k,z:.6,r:1.1*b.k,color:0xffb52e,life:.3});
      if(i===ctx.me||!phone)ctx.sound('61ready',{x:b.x,i,vol:phone?.8:.35,pitch:1+.05*(i%4)});
@@ -540,7 +540,10 @@
    const {drums,brass,iron,beads,glow,dial,segs,puffs,bars,flame,halos}=set;
    const halo=(x,y,z,r,c)=>halos.put(c,x,y,z,r*2,1,r*2,0,0,PI/2);
    const key=[s.k,s.rows,...w.sides].join();let house=set.bays[key];
-   if(!house){for(const q of Object.values(set.bays))q.visible=false;house=set.bays[key]=scaffolding(ctx.kit,ctx.kit.group(set.moon.parent),s,w.sides)}
+   if(!house){
+    // Crews change between rounds. Keep one layout, not every one ever seen.
+    for(const [k,q] of Object.entries(set.bays)){q.removeFromParent();q.traverse(o=>o.geometry?.dispose());delete set.bays[k]}
+    house=set.bays[key]=scaffolding(ctx.kit,ctx.kit.group(set.moon.parent),s,w.sides)}
    for(const q of Object.values(set.bays))q.visible=q===house;
    // --- Boilers ---
    const heat=[0,0];

@@ -435,7 +435,7 @@
  }
  // The 3D view draws its own guide once it is built. Without WebGL this
  // collar and arrow remain.
- const drawn=(w,i,o)=>!!globalThis.Spot?.overlay?.[w.g]?.(w,i,o);
+ const drawn=(w,i,o)=>!!globalThis.Spot?.live?.()&&!!globalThis.Spot.overlay?.[w.g]?.(w,i,o);
  function hud(w,i,{ctx:c,project}){
   if(drawn(w,i,{ctx:c,project}))return;
   const t=clock(w),a=w.play;

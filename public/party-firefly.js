@@ -63,7 +63,7 @@
   }
   const d=hypot(dx,dz)||1;
   p.dx=dx/d;p.dz=dz/d;
-  p.burstX=p.dx;p.burstZ=p.dz;p.boost=lungeTime;p.wait=1.12;p.swiped=false;
+  p.burstX=p.dx;p.burstZ=p.dz;p.boost=lungeTime;p.wait=1.22;p.swiped=false;
   F.fx(w,p,'jump')
  }
  function nightStep(w){

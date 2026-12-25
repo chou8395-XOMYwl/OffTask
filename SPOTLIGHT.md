@@ -36,6 +36,7 @@ Spot.add(52,{
 - `ctx.t` is smooth room time (compare with `w.play` times). `ctx.time`/`ctx.dt` are wall clock, for idle motion.
 - `ctx.me` is −1 on a TV. `ctx.tall`, `ctx.phone`, `ctx.still` (reduced motion), `ctx.preview` (rules demo).
 - Detect events with `ctx.edge('key'+i, value)`, plus `ctx.fresh(at)` when the event has a room time. Never fire from a per-frame condition.
+- `ctx.once('key')` fires once a round even if a slow link makes the value flicker. Use it with `edge` on predicted fields.
 - `press` runs on the very frame the thumb lands, before the network. Confirmed results belong in `watch`.
 - `actor` in `pose`: `{base, lean, body, model:{root,rig,head,arms,feet}, x,y,z,size,yaw}`. Transform `lean`/`body`; they are reset each frame.
 - Vertical games use `F.games[g].scenePose` for actor positions; the engine respects it.

@@ -19,7 +19,7 @@
    const p=w.b[me],ack=p.actionSeq?.skill||0,round=w.play.round??w.play.turn;
    while(unconfirmed.length){
     const a=unconfirmed[0];
-    if(a.seq>ack&&a.born===w.born&&a.round===round&&now-a.at<=300)break;
+    if(a.seq>ack&&a.born===w.born&&a.round===round&&now-a.at<=700)break;
     unconfirmed.shift()
    }
    if(!unconfirmed.length)return;

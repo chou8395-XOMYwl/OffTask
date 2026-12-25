@@ -2049,7 +2049,12 @@ function effect(a){
    if(bumperWait(w,self,start)>0)return;
    localMoves.special={start,previous:self.stamp}
   }
-  if(globalThis.Spot?.handles(w.g))Spot.press({game:w.g,axis:axis.slice(),button:0,ready:C.festival.games[w.g].ready?.(w,self,state.me)??!self.wait});
+  if(globalThis.Spot?.handles(w.g)){
+   // Recharge keeps running between snapshots. Judge the press by the
+   // clock on this phone, as the room will, not by the last reply.
+   const age=Math.max(0,Math.floor((now()-w.at)/50))*.05,p={...self,wait:Math.max(0,(self.wait||0)-age-1e-6)};
+   Spot.press({game:w.g,axis:axis.slice(),button:0,ready:C.festival.games[w.g].ready?.({...w,t:w.t+age},p,state.me)??!p.wait})
+  }
   if(analogSpotlight(w.g)){
    // A second thumb can trigger a dash just as the first lets go. Use
    // the direction at contact even if the room is still processing a move.

@@ -656,7 +656,7 @@
    for(const [i,p] of w.b.entries()){
     if(p.left)continue;
     const x=lane53(n,i),y=deck[i]??padAt(n,p.height),mine=i===ctx.me;
-    if(ctx.edge('tap'+i,p.pressTurn)&&p.pressTurn===a.turn){
+    if(ctx.edge('tap'+i,p.pressTurn)&&p.pressTurn===a.turn&&ctx.once('tap'+i+'/'+a.turn)){
      const best=p.amount===5;
      ctx.sound('53lock',{x,i,pitch:best?1.35:1,vol:ctx.me<0?.4:1});
      if(mine||ctx.me<0)fx.ring({x,z:0,y:y+.04,r:s*(best?2.1:1.6),color:best?ink.gold:ink.mint,life:.3,width:.4});
