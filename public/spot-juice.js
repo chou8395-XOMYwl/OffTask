@@ -113,8 +113,12 @@
   // pop({x,y,z,text,color,size,life,rise})
   function pop(o){
    const art=wordmark(String(o.text),hex(o.color??0xffffff));if(!art)return;
+   // Points landing together climb a ladder instead of printing over each other.
+   let y=o.y??1.4,step=0;
+   for(const q of pops)if(q.age<min(q.life,.5)&&Math.abs(q.x-o.x)<.9&&Math.abs(q.z-o.z)<1)step++;
+   y+=min(4,step)*.46;
    const k=pops[popAt=(popAt+1)%pops.length];
-   Object.assign(k,{age:0,life:o.life??.85,x:o.x,y:o.y??1.4,z:o.z,rise:o.rise??.75,size:o.size??.5,ratio:art.ratio});
+   Object.assign(k,{age:0,life:o.life??.85,x:o.x,y,z:o.z,rise:o.rise??.75,size:o.size??.5,ratio:art.ratio});
    k.m.material.map=art.tex;k.m.material.needsUpdate=true
   }
   // --- Full-screen flash and a constant soft vignette ---
@@ -162,7 +166,7 @@
    for(const k of glows){k.age+=dt;const u=k.age/k.life;if(k.m.visible=u<1){k.m.scale.setScalar(k.r*2*(.7+.3*ease.out(u)));k.m.material.opacity=k.alpha*(1-u)**1.5}}
    for(const k of marks){k.age+=dt;const u=k.age/k.life;if(k.m.visible=u<1)k.m.material.opacity=k.alpha*(1-ease.in(u))}
    for(const k of pops){k.age+=dt;const u=k.age/k.life;if(k.m.visible=u<1){
-    const grow=api.still?1:u<.3?ease.back(u/.3):1,s=k.size*max(.01,grow);
+    const grow=api.still?1:u<.3?ease.back(u/.3):1,s=max(k.size,window?.min??0)*max(.01,grow);
     const reach=window?max(0,window.half-s*k.ratio/2-.1):99;
     k.m.position.set(window?clamp(k.x,window.x-reach,window.x+reach):k.x,k.y+(api.still?.4:k.rise*ease.out(u)),k.z);k.m.scale.set(s*k.ratio,s,1);k.m.material.opacity=clamp((1-u)*4)}}
    drawTails(dt);

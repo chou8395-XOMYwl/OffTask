@@ -20,7 +20,7 @@
   let w=s.world;const poses=motion.frame(at),b=w.b.map((p,i)=>({...p,...poses[i]}));
   w={...w,b,visualT:w.t+Math.max(0,Math.min(.65,(at-w.at)/1000))};
   def.preview?.(w,false);
-  if(scene.spot)scene.spot.skip=!paint;
+  if(scene.spot){scene.spot.skip=!paint;if(scene.spot.tier)scene.spot.tier=0}
   scene.frame((at-BORN)/1000+5,{people:s.people,game:g,me,arenaState:{b,f:[],edge:5},world:w,phase:'action',now:at,labels:true,winners:[]});
   if(!paint)return;
   const W=world.clientWidth,H=world.clientHeight;guide.width=W;guide.height=H;ctx.clearRect(0,0,W,H);

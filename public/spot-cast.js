@@ -12,6 +12,8 @@
   const back=new T.Mesh(new T.RingGeometry(.7,1.09,40).rotateX(-PI/2),new T.MeshBasicMaterial({color:S.ink.night,transparent:true,opacity:.5,depthWrite:false}));
   back.renderOrder=1;root.add(back);
   const arrow=new T.Mesh(new T.ConeGeometry(.15,.27,4).rotateX(PI),new T.MeshBasicMaterial({color:S.ink.mint}));root.add(arrow);
+  // A dark shell keeps the pointer visible against mint and pale scenery.
+  const shell=new T.Mesh(arrow.geometry,new T.MeshBasicMaterial({color:S.ink.night,side:T.BackSide}));shell.scale.setScalar(1.45);arrow.add(shell);
   function seat(i){
    if(seats[i])return seats[i];
    const base=kit.group(root),lean=kit.group(base),body=kit.group(lean);

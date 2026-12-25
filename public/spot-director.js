@@ -135,11 +135,13 @@
    }
    common(w);view.watch?.(w,ctx);
    const s=shot(w,w.b[me],phone);cam.update(dt,s,phone&&view.follow!==false?w.b[me]:null,still);
-   cast.update(w,ctx,view);view.draw(w,ctx,room.userData.set);juice.update(dt,ctx.gap,{x:cam.state.x,half:cam.state.span/2});
+   cast.update(w,ctx,view);view.draw(w,ctx,room.userData.set);juice.update(dt,ctx.gap,{x:cam.state.x,half:cam.state.span/2,min:(W<600?17:22)/cam.state.unit});
    names(w,opts,phone);
    if(!api.skip)renderer.render(scene,cam.cam)
   }
+  const taken=[];
   function names(w,opts,phone){
+   taken.length=0;
    const tags=tools.tokens||[],def=globalThis.PartyCore.festival.games[w.g],n=w.b.length;
    for(let i=0;i<tags.length;i++){
     const el=tags[i],a=cast.seats[i],p=w.b[i],show=!!(opts.labels&&!phone&&p&&!p.left&&!p.out&&a?.base.visible&&view.names!==false&&!def.scenePose);
@@ -149,7 +151,11 @@
     if(el.textContent!==text)el.textContent=text;
     el.className='tag index';
     const [x,y]=cam.project(a.x,a.z+.62,a.y*.0+.02);
-    el.style.transform='translate(-50%,-50%) translate('+Math.round(clamp(x,26,W-26))+'px,'+Math.round(clamp(y,16,H-14))+'px)'
+    // In a scrum, tags stack downward instead of covering one another.
+    const font=clamp(W*.0117,13,22),half=text.length*font*.3+9,line=font+8,X=clamp(x,half,W-half);let Y=clamp(y,16,H-14);
+    for(let k=0;k<5&&taken.some(q=>abs(q.x-X)<q.half+half&&abs(q.y-Y)<line);k++)Y+=line*.9;
+    taken.push({x:X,y:Y,half});
+    el.style.transform='translate(-50%,-50%) translate('+Math.round(X)+'px,'+Math.round(Y)+'px)'
    }
   }
   const api={frame,project:cam.project,cam,ctx,kit,cast,fx:juice,scene,skip:false,
