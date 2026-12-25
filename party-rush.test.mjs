@@ -1,17 +1,11 @@
 // Original party stages. Exercise actual room snapshots and fixed-step
 // motion, both views, restored rounds, input timing and scoring boundaries.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {createRequire} from 'node:module';
-import {runInNewContext} from 'node:vm';
 import './worker/party-api.mjs';
 import './public/party-motion.js';
+import {check} from './scripts/spot-check.mjs';
 const C=globalThis.PartyCore,F=C.festival;
-const T=createRequire(import.meta.url)('./public/party-three.js');
 const noop=()=>{},ctx=new Proxy({createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
-const env={THREE:T,PartyCore:C,document:{createElement:()=>({getContext:()=>ctx})}};
-env.window=env;
-runInNewContext(readFileSync('public/party-art.js','utf8').replace('window.PartyArt={','window.PartyArt={arenaTools,'),env);
 function room(g,n,mode='remote',seed=908){
  const s={people:C.names.slice(0,n).map((name,char)=>({name,char})),input:{},practice:n===1,partyMode:mode};
  C.lobby(s,10000);assert.ok(C.intro(s,g,10000));C.update(s,s.until);
@@ -146,8 +140,7 @@ for(const g of [56,57]){
 let samples=0;
 for(const g of [56,57])for(const mode of ['couch','remote']){
  globalThis.matchMedia=()=>({matches:mode==='remote'});
- const game=F.games[g],root=new T.Group(),frame=game.art(root,env.PartyArt.arenaTools);
- const children=root.children.length;
+ const game=F.games[g];
  for(let n=1;n<=12;n++){
   const s=room(g,n,mode,1021+n),w=s.world;
   let copy;
@@ -170,12 +163,8 @@ for(const g of [56,57])for(const mode of ['couch','remote']){
     assert.deepEqual(v.play,w.play);
     const before=JSON.stringify(v),k=me<0?121:33;
     const project=(x,z,y=0)=>[k*(5+x),k*(4+.7*z-.58*y),k];
-    frame(v,v.t,me);game.hud(v,me,{ctx,project});game.fallback(ctx,v,project,me);
-    assert.ok(game.banner(v)&&game.hint(v,me));assert.equal(root.children.length,children);
-    for(const o of root.children)if(o.isInstancedMesh&&o.visible){
-     assert.ok(o.count<=o.instanceMatrix.count);
-     assert.ok(o.instanceMatrix.array.subarray(0,o.count*16).every(Number.isFinite));
-    }
+    game.hud(v,me,{ctx,project});game.fallback(ctx,v,project,me);
+    assert.ok(game.banner(v)&&game.hint(v,me));
     assert.equal(JSON.stringify(v),before,'render side effect');
     assert.ok(v.b.every(p=>Number.isFinite(p.score)&&Number.isFinite(p.x+p.z)));
     samples++
@@ -213,3 +202,5 @@ console.log('Tide Riders & Fuse Garden passed 1–12 seats, TV and remote, '+sam
  assert(words.some(([name])=>name==='SURGE'));
  assert(words.every(([,x,y])=>y<project(x,-1.6)[1]&&y>=project(x,-3.5,.12)[1]))
 }
+// The 3D stages, through the real engine: framing, purity and draw calls.
+check(56);check(57);

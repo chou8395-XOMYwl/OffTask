@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
-import {createRequire} from 'node:module';
 import './worker/party-api.mjs';
 import './public/party-motion.js';
+import {check} from './scripts/spot-check.mjs';
 const C=globalThis.PartyCore,F=C.festival;
 let seed=273;
 const save=Math.random;
@@ -111,18 +109,15 @@ for(const late of [false,true]){
  put(p,0,0);put(q,2.74,0);tap(w,0);tick(s,350);
  assert.equal(!!q.rescue,late);assert.equal(p.score>0,late)
 }
-// Actual arena displays. Use the production three.js scene tools and a
-// finite-coordinate canvas proxy to catch broken props or fallback paths.
-const THREE=createRequire(import.meta.url)('./public/party-three.js');
-const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??((...args)=>{
+// The no-WebGL drawing and the 2D overlay, through a finite-coordinate
+// canvas proxy that catches a broken prop, cue or edge badge.
+const ctx=new Proxy({canvas:{width:390},createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??((...args)=>{
  for(const v of args)if(typeof v==='number')assert(Number.isFinite(v),String(k))
 })});
-const sandbox={THREE,PartyCore:C,document:{createElement:()=>({getContext:()=>ctx})}};
-sandbox.window=sandbox;
-runInNewContext(readFileSync('public/party-art.js','utf8').replace('window.PartyArt={','window.PartyArt={arenaTools,'),sandbox);
 let frames=0;
 for(const g of [54,55]){
- const game=F.games[g],root=new THREE.Group(),art=game.art(root,sandbox.PartyArt.arenaTools);
+ const game=F.games[g];
+ assert(!game.art,'the 3D stage lives in spot-spark.js');
  for(const n of [1,4,12]){
   const s=room(g,n,true),w=s.world;
   for(let t=0;t<30000;t+=250){
@@ -130,11 +125,6 @@ for(const g of [54,55]){
    const before=JSON.stringify(w);
    for(const i of [-1,n-1]){
     const u=i<0?88:33,project=(x,z,y=.14)=>[u*(5.4+x),u*(4.7+z*.82-y*.64),u];
-    art(w,w.t,i);root.updateMatrixWorld(true);
-    root.traverseVisible(o=>{
-     assert(o.matrixWorld.elements.every(Number.isFinite));
-     if(o.isInstancedMesh)assert(o.count<=o.instanceMatrix.count)
-    });
     game.fallback(ctx,w,project,i);game.foreground?.(ctx,w,project,i);game.hud(w,i,{ctx,project,text(){}});frames++
    }
    assert.equal(JSON.stringify(w),before)
@@ -158,4 +148,6 @@ for(const g of [54,55]){
  }
 }
 Math.random=save;
+// The real 3D views, from a small phone to a full TV, in the engine gate.
+check(54);check(55);
 console.log('Stampede Station and Magnet Mayhem passed 1–12 seats, shared scoring, case steals, radial blasts, idle rooms, rejoin and '+frames+' TV/phone render checks.');

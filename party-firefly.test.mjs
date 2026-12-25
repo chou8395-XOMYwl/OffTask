@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
 import {DatabaseSync} from 'node:sqlite';
 import {partyApi} from './worker/party-api.mjs';
+import {check} from './scripts/spot-check.mjs';
 import './public/party-motion.js';
 import './public/party-guide.js';
 
@@ -121,19 +120,16 @@ for(const g of [60,61])for(let n=1;n<=12;n++){
 Math.random=old;
 console.log('Both games completed on the same room clock with 1–12 bot seats.');
 
-// Draw the actual three-dimensional models, canvas fallback and HUD
-// from the same snapshots. Catch invalid transforms and drawing writes.
-const THREE=createRequire(import.meta.url)('./public/party-three.js'),noop=()=>{};
+// Draw the canvas fallback and HUD from the same snapshots. Catch
+// invalid coordinates and any drawing code that writes to the room.
+const noop=()=>{};
 const ctx=new Proxy({createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??((...args)=>{
  for(const n of args)if(typeof n==='number')assert(Number.isFinite(n),String(k))
 })});
-const sandbox={THREE,PartyCore:C,document:{createElement:()=>({getContext:()=>ctx})}};
-sandbox.window=sandbox;
-runInNewContext(readFileSync('public/party-art.js','utf8').replace('window.PartyArt={','window.PartyArt={arenaTools,'),sandbox);
 let count=0;
 for(const g of [60,61]){
- const game=F.games[g],root=new THREE.Group(),render=game.art(root,sandbox.PartyArt.arenaTools);
- for(const n of [1,4,12]){
+ const game=F.games[g];
+ for(const n of [1,2,4,7,12]){
   const s=init(g,n),w=s.world;
   s.people.forEach(v=>v.bot=true);
   for(const t of [0,.45,.75,1.15,2.5,3.7,4.85,5.35,6.05,8,16.3,22.8,24.1,28.75,30]){
@@ -141,19 +137,40 @@ for(const g of [60,61]){
    for(const i of [-1,n-1]){
     const project=(x,z,y=0)=>[300+x*50,250+z*42-y*31,50];
     const snap=clone(w),before=JSON.stringify(snap);
-    render(snap,t,i);root.updateMatrixWorld(true);
-    root.traverseVisible(o=>{
-     assert(o.matrixWorld.elements.every(Number.isFinite));
-     if(o.isInstancedMesh)assert(o.instanceMatrix.array.every(Number.isFinite))
-    });
     game.fallback(ctx,snap,project,i);
     game.hud(snap,i,{ctx,project,people:s.people});
+    if(game.scenePose)for(const [j,p] of snap.b.entries())for(const v of Object.values(game.scenePose(snap,p,j)))assert(v===true||Number.isFinite(v));
     assert.equal(JSON.stringify(snap),before);count++
    }
   }
  }
 }
-console.log('Checked '+count+' rendered frames in 3D and canvas with TV and player overlays.');
+console.log('Checked '+count+' canvas frames with TV and player overlays.');
+
+// A dash covers the ground it always did, but front-loaded: no step is
+// shorter than the one after it, and it hands back a running start.
+{
+ const s=init(60,2),w=s.world,p=w.b[0];
+ w.play.flies.forEach(b=>b.up=99);Object.assign(p,{x:-2,z:0});
+ tap(w,0,1);
+ const xs=[p.x];for(let k=1;k<=5;k++){at(s,k*.05);xs.push(p.x)}
+ const steps=xs.slice(1).map((x,k)=>x-xs[k]);
+ assert(steps.every((d,k)=>!k||d<steps[k-1]));
+ assert(Math.abs(xs[5]-xs[0]-2.17)<.01);assert(p.vx>4)
+}
+// Boiler bays: every seat has its own place inside the frame at every
+// room size and screen shape, and both crews share one scale.
+for(const aspect of [.8,1.4,2.2,3.9])for(let n=1;n<=12;n++){
+ const w={sides:Array.from({length:n},(_,i)=>i%2)},g=F.games[61],s=g.scaffold(w,aspect),seen=new Set();
+ for(let i=0;i<n;i++){
+  const b=g.bay(w,i,aspect);seen.add(b.x.toFixed(3)+','+b.y.toFixed(3));
+  assert(Math.abs(b.x)<s.outer&&Math.abs(b.x)>s.shaft&&b.y>=s.ground&&b.y<s.top&&b.k===s.k)
+ }
+ assert.equal(seen.size,n);assert(s.top<=3.07)
+}
+// The 3D views: framing, purity, finite transforms and draw calls.
+check(60);check(61);
+console.log('Both 3D views hold every seat in frame on phone, TV and reduced motion.');
 
 // Practice uses a throwaway copy. A host-started real round must
 // clear every warm-up catch, pump, score and latched control.

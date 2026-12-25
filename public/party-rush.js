@@ -8,38 +8,7 @@
  const paint=[0xff288e,0x92dd1a,0xff8b14,0x228afa,0xb678ff,0x05cdaa,0xff4e4e,0x1275db,0xe6d10a,0x9834ff,0x35bb63,0xff63d4];
  const css=c=>'#'+c.toString(16).padStart(6,'0');
  const active=p=>!p.left&&p.started;
- // Five instanced layers shared by all riders or flowerbeds. Reuse the
- // same primitive list for the lightweight, no-WebGL court.
- function makeArt(root,A,g,draw,colors){
-  const {T,deck}=A;
-  deck(root,...colors);
-  const still=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-  const pools=[],pose=new T.Object3D(),color=new T.Color();
-  function pool(name,geo,n,bright=false){
-   const o=new T.InstancedMesh(geo,bright?new T.MeshBasicMaterial():new T.MeshPhongMaterial({shininess:21}),n);
-   o.name='rush'+g+name;o.frustumCulled=false;
-   o.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(o);pools.push(o);
-   return (c,x,y,z,a,b,d,turn=0,tilt=0,lean=0)=>{
-    if(!(a>0&&b>0&&d>0)||o.count>=n)return;
-    pose.position.set(x,y,z);pose.rotation.set(tilt,turn,lean,'YXZ');
-    pose.scale.set(a,b,d);pose.updateMatrix();
-    o.setMatrixAt(o.count,pose.matrix);o.setColorAt(o.count++,color.setHex(c))
-   }
-  }
-  const tools={still,oval:pool('ovoids',new T.SphereGeometry(1,10,7),540),
-   block:pool('planks',new T.BoxGeometry(1,1,1),264),
-   disk:pool('discs',new T.CylinderGeometry(1,1,1,22),160),
-   ring:pool('rims',new T.TorusGeometry(1,.071,6,32).rotateX(PI/2),68,true),
-   glow:pool('spark',new T.SphereGeometry(1,7,4),448,true)};
-  return (w,t,i)=>{
-   for(const o of pools)o.count=0;
-   draw(w,i,tools);
-   for(const o of pools){
-    o.visible=o.count>0;if(!o.visible)continue;
-    o.instanceMatrix.needsUpdate=true;o.instanceColor.needsUpdate=true
-   }
-  }
- }
+ // No-WebGL court. The real stages live in spot-rush.js.
  function flat(ctx,w,project,me,draw){
   const still=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   function blob(c,x,y,z,a,b,d,turn=0){
@@ -408,14 +377,6 @@
     const [u,v,k]=project(x,z,.12);
     const ready=w.b.some((p,i)=>(i===me||me<0)&&!p.left&&p.finishMs==null&&
      p.wait<=0&&w.play.tides[p.nextGate]===g&&abs(p.x-x)<=g.half&&p.z-z<2.14&&p.z-z>=0);
-    const [a,b]=project(x-g.half,z,.11),[c,d]=project(x+g.half,z,.11);
-    // Draw only the tips above the water. The rest of the gate is
-    // already under the riders, so a crossing cannot cover a face.
-    const dx=(c-a)*.12,dy=(d-b)*.12;
-    ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(a+dx,b+dy);
-    ctx.moveTo(c-dx,d-dy);ctx.lineTo(c,d);
-    ctx.strokeStyle=css(ink);ctx.lineWidth=max(4,.108*k);ctx.stroke();
-    ctx.strokeStyle=css(ready?gold:teal);ctx.lineWidth=max(2,.069*k);ctx.stroke();
     if(ready){
      // Leave a band of clear water between the signal and even the
      // leading board's head. Keep the text inside the back rail.
@@ -443,16 +404,8 @@
   result:raceResult,live:n=>n>=finish?raceResult(n):floor(n/10)+'m',
   height:flight,speed:()=>0,ready:(w,p)=>p.finishMs==null&&p.wait<=0,
   init:surfInit,skill:surfSkill,step:surfStep,bot:surfBot,hint:surfHint,banner:surfBanner,
-  art:(root,A)=>makeArt(root,A,56,surfDraw,[0x168cd2,0x0b568f,0x99fff3]),
-  fallback:(c,w,proj,i)=>flat(c,w,proj,i,surfDraw),hud:surfHud,
-  pose(w,p,i,avatar,m,still){
-   if(still||p.finishMs!=null)return;
-   const h=unit((time(w)-p.catchAt)/.66);
-   avatar.position.y+=.023*sin(time(w)*7+i)+.18*sin(PI*h);
-   avatar.rotation.x+=.16*sin(PI*h)+.24*sin(tau*airPhase(w,p));
-   avatar.rotation.z+=.48*sin(PI*unit((time(w)-(p.splashAt??-8))/.63));
-   m.arms.forEach((arm,j)=>arm.rotation.z=(j?1:-1)*(.12+.25*p.carve+.2*sin(PI*h)))
-  }
+  track:{crest,speed:2.49},
+  fallback:(c,w,proj,i)=>flat(c,w,proj,i,surfDraw),hud:surfHud
  });
 
  // Fuse Garden. Flowers grow on their own. Pop a sunflower to send a
@@ -695,9 +648,9 @@
   ctx.save();
   for(const b of a.beds){
    if(b.by<0)continue;
-   const [x,y,u]=project(b.x,b.z,.59);
+   const [x,y,u]=project(b.x,b.z,1.42);
    if(labels?.some(q=>abs(q.x-x)<q.half+.36*u&&abs(q.y-y)<max(11,.22*u)))continue;
-   if(w.b.some(p=>!p.left&&len(p,b)<.57))continue;
+   if(w.b.some(p=>!p.left&&abs(p.x-b.x)<.6&&b.z-p.z>.2&&b.z-p.z<1.5))continue;
    const mine=i>=0&&i===b.by;
    // A player can always distinguish their own chain; the TV names
    // just the source, keeping the secondary bursts free of text.
@@ -714,13 +667,7 @@
    points:'One point per rival you hit. Flowers grow back on their own.'}),
   init:gardenInit,before:prepareGarden,speed:()=>4.82,skill:pop,step:gardenStep,bot:gardenBot,
   hint:gardenHint,banner:gardenBanner,
-  art:(root,A)=>makeArt(root,A,57,gardenDraw,[0x169565,0x174952,0xaeec68]),
-  fallback:(c,w,proj,i)=>flat(c,w,proj,i,gardenDraw),hud:gardenHud,
-  pose(w,p,i,avatar,m,still){
-   if(still)return;
-   const age=time(w)-p.fired;
-   if(age>=0&&age<.3)avatar.rotation.x+=.69*sin(PI*age/.3);
-   if(time(w)-p.wonAt<.26)avatar.position.y+=.17*sin(PI*unit((time(w)-p.wonAt)/.26))
-  }
+  track:{closest:closestBloom},
+  fallback:(c,w,proj,i)=>flat(c,w,proj,i,gardenDraw),hud:gardenHud
  });
 })();

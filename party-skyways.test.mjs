@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
-import {readFileSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
 import './worker/party-api.mjs';
 import './public/party-motion.js';
 import './public/party-director.js';
+import {check} from './scripts/spot-check.mjs';
 
 const C=globalThis.PartyCore,F=C.festival,cloud=F.games[52],fruit=F.games[53];
 let seed=3719;
@@ -130,16 +128,15 @@ for(const g of [52,53])for(let n=1;n<=12;n++){
  assert.deepEqual(tv.world.play,phone.world.play);
  C.update(active,active.until);assert.equal(active.phase,'done')
 }
-// Real Three geometry and the fallback each receive identical time,
-// projection and seat state. Never mutate the room during a draw.
-const THREE=createRequire(import.meta.url)('./public/party-three.js'),noop=()=>{};
+// The Spotlight view of each game: framing, purity, finite numbers, budget.
+check(52);check(53);
+// The guide and the canvas fallback receive identical time, projection and
+// seat state. Never mutate the room during a draw.
+const noop=()=>{};
 const ctx=new Proxy({createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
-const env={THREE,PartyCore:C,document:{createElement:()=>({getContext:()=>ctx})}};
-env.window=env;
-runInNewContext(readFileSync('public/party-art.js','utf8').replace('window.PartyArt={','window.PartyArt={arenaTools,'),env);
 for(const g of [52,53])for(const reduce of [false,true]){
  globalThis.matchMedia=()=>({matches:reduce});
- const game=F.games[g],root=new THREE.Group(),render=game.art(root,env.PartyArt.arenaTools);
+ const game=F.games[g];
  for(const n of [1,4,12]){
   const s=room(g,n,true),w=s.world;
   for(const t of [0,.4,1.3,2.9,3.6,3.95,4.35,8.05,14.55,22.85,28.9,game.seconds]){
@@ -149,20 +146,15 @@ for(const g of [52,53])for(const reduce of [false,true]){
     const shot=PartyDirector.frame(g,W,H,i>=0,false,n>7,false,n);
     const u=H/shot.height;
     const project=(x,z,y=.14)=>[W/2+x*u,H*shot.center+u*(z*Math.sin(shot.pitch)+(shot.lift-y)*Math.cos(shot.pitch)),u];
-    render(w,t,i);game.hud(w,i,{ctx,project});game.fallback(ctx,w,project,i);
+    game.hud(w,i,{ctx,project});game.fallback(ctx,w,project,i);
     assert(game.banner(w)&&game.hint(w,i));
     for(const p of w.b){
      const v=game.scenePose?.(w,p,w.b.indexOf(p));const h=v?.y??game.height(w,p),[x,y]=project(v?.x??p.x,v?.z??p.z,h);
      assert(Number.isFinite(h+x+y));assert(x>0&&x<W&&y>0&&y<H)
     }
-    root.updateMatrixWorld(true);
-    root.traverseVisible(o=>{
-     assert(o.matrixWorld.elements.every(Number.isFinite));
-     if(o.isInstancedMesh)assert(o.count<=o.instanceMatrix.count&&o.instanceMatrix.array.every(Number.isFinite))
-    })
    }
    assert.deepEqual(copy,w)
   }
  }
 }
-console.log('Cloudburst and Rocket Orchard passed 1–12 seats, accuracy tiebreaks, safe edges, shoves, timed landings, shared finishes, idle inputs, replays, TV, Remote, 3D and canvas.');
+console.log('Cloudburst and Rocket Orchard passed 1–12 seats, accuracy tiebreaks, safe edges, shoves, timed landings, shared finishes, idle inputs, replays, TV, Remote, Spotlight views and canvas.');

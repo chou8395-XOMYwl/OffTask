@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
 import {DatabaseSync} from 'node:sqlite';
 import {partyApi} from './worker/party-api.mjs';
+import {check} from './scripts/spot-check.mjs';
 const C=globalThis.PartyCore,F=C.festival;
 function room(g,n){
  const s={people:C.names.slice(0,n).map((name,char)=>({name,char})),input:{}};
@@ -232,52 +231,52 @@ for(const g of [58,59])for(let n=1;n<=12;n++){
 }
 console.log('Dye conservation, theft, zip, late delivery, all six routes, Express ticket replay, secret choices, restores and idle seats passed.');
 
-// Reuse production models and real transforms without the GPU. Check
-// rendering both tracks and stitched paths leaves the simulation untouched.
-const THREE=createRequire(import.meta.url)('./public/party-three.js'),noop=()=>{};
-const ctx=new Proxy({createRadialGradient:()=>({addColorStop:noop}),createLinearGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
-const sandbox={THREE,PartyCore:C,document:{createElement:()=>({getContext:()=>ctx})}};
-sandbox.window=sandbox;
-runInNewContext(readFileSync('public/party-art.js','utf8').replace('window.PartyArt={','window.PartyArt={arenaTools,'),sandbox);
+// The canvas fallback and the overlay draw every phase, in both seats,
+// and leave the simulation untouched.
+const noop=()=>{};
+const ctx=new Proxy({createRadialGradient:()=>({addColorStop:noop}),createLinearGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop,set:()=>true});
 let count=0;
-for(const g of [58,59])for(const reduced of [false,true]){
- const original=globalThis.matchMedia,game=F.games[g];
- const root=new THREE.Group();
- globalThis.matchMedia=()=>({matches:reduced});
- const render=game.art(root,sandbox.PartyArt.arenaTools);
- if(original)globalThis.matchMedia=original;else delete globalThis.matchMedia;
- const s=room(g,12),w=s.world;
+for(const g of [58,59]){
+ const game=F.games[g],s=room(g,12),w=s.world;
  for(const p of s.people)p.bot=true;
- let dark=false;
+ let dark=false,revealed=false;
  for(let j=0;j<600;j+=4){
   C.tick(s,w.at+200);
-  const seat=j%8?11:-1,a=w.play,saved=JSON.stringify(w);
+  const seat=j%8?11:-1,saved=JSON.stringify(w);
   const project=(x,z,y=0)=>[250+38*x,200+33*z-y*21,38];
-  render(w,w.t,seat);game.fallback(ctx,w,project,seat);
+  game.fallback(ctx,w,project,seat);
   game.hud(w,seat,{ctx,project,text:noop});
   assert.equal(JSON.stringify(w),saved);
-  root.updateMatrixWorld(true);
-  let draws=0;
-  root.traverseVisible(o=>{
-   if(!o.isMesh)return;
-   draws++;
-   assert(o.matrixWorld.elements.every(Number.isFinite));
-   if(o.isInstancedMesh){
-    assert(o.count<=o.instanceMatrix.count,o.name+' at capacity');
-    assert(o.instanceMatrix.array.every(Number.isFinite))
-   }
-  });
-  assert(draws<50,'excessive prop batches '+draws);
   if(g===59){
-   const actor=root.getObjectByName('Night whistle');
-   if(!actor.visible)dark=true;
-   if(a.result){
-    assert(actor.visible);
-    assert.equal(actor.position.x,3.14*(game.route(a)[5]-1))
-   }
+   const {dim,progress}=game.yard;
+   if(dim(w.play,progress(w.play,w.t)))dark=true;
+   if(w.play.result)revealed=true
   }
   count++
  }
- if(g===59)assert(dark)
+ if(g===59)assert(dark&&revealed)
 }
-console.log(count+' TV and remote model frames passed including overlays, flat fallback, smoke and reduced motion.');
+// The zip covers its full reach, never runs backwards and ends at rest.
+{
+ const {stitch}=F.games[58];
+ let last=0;
+ for(let t=0;t<=.3001;t+=.01){const d=stitch(t);assert(d>=last-1e-9);last=d}
+ assert(Math.abs(last-3.3)<1e-6);assert.equal(stitch(9),stitch(.3))
+}
+// Until the reveal, the picture of a TV and of a rival's phone must be
+// identical whichever lane a hidden ticket holds.
+{
+ const s=room(59,4),w=s.world,labels=[];
+ const spy=new Proxy({fillText:(v,...at)=>labels.push([v,...at])},{get:(o,k)=>o[k]??noop,set:(o,k,v)=>(k==='fillText'||labels.push([k,v]),true)});
+ const shots=[0,1,2].map(lane=>{
+  const t=JSON.parse(JSON.stringify(s));t.world.at=w.at;C.tick(t,w.at+900);choose(t.world,0,lane);
+  return [-1,2].map(me=>{
+   labels.length=0;const seen=view(t,me).world;
+   F.games[59].hud(seen,me,{ctx:spy,project:(x,z,y=0)=>[x*70,z*60-y*35,70]});
+   return JSON.stringify([labels,F.games[59].scenePose(seen,seen.b[0],0,me)])
+  })
+ });
+ assert.deepEqual(shots[1],shots[0]);assert.deepEqual(shots[2],shots[0])
+}
+check(58);check(59);
+console.log(count+' fallback frames, the zip curve, hidden tickets and both Spotlight views passed.');
