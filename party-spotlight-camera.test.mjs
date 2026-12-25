@@ -50,7 +50,7 @@ for(let game=52;game<=61;game++){
  }
 }
 // The objective takes precedence over a cluster of off-screen rivals.
-for(const [game,expected] of [[54,'CASE'],[52,'SAFE'],[60,'BANK'],[55,'×2']]){
+for(const [game,expected] of [[54,'CASE'],[52,'SAFE'],[60,'BANK'],[55,'2 FOES'],[56,'×2']]){
  const w=world(game,3),labels=[];
  Object.assign(w.play,{owner:1,axis:'x',center:4.2,result:false});
  w.b[0].x=-3.8;w.b[0].swarm=1;w.b[1].x=4.5;w.b[2].x=4;
